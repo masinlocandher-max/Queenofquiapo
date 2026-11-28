@@ -1,0 +1,24 @@
+{
+  "instagram": null,
+  "videos": {
+    "screening": {
+      "src": null,
+      "poster": null,
+      "captions": null,
+      "duration": null,
+      "label": "Queen of Quiapo 2027 screening announcement video"
+    },
+    "anthem": {
+      "src": null,
+      "poster": null,
+      "captions": null,
+      "duration": "1:30",
+      "label": "Queen of Quiapo lyric video, the pageant OST",
+      "eyebrow": "Pageant OST",
+      "title": "Queen of Quiapo",
+      "credit": "FMB",
+      "line": "One night. One crown.",
+      "subtitle": null
+    }
+  }
+}

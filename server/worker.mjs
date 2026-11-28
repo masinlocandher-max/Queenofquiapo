@@ -64,7 +64,7 @@ export default {
     if(section||area==='org'||area==='judge')headers['X-Robots-Tag']='noindex, nofollow';
     if(type.startsWith('text/html')){
       // Every page loads only same-origin scripts. Enforce once sign-in is confirmed to work under the policy (QOQ_CSP=enforce).
-      headers[env.QOQ_CSP==='enforce'?'Content-Security-Policy':'Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'";
+      headers[env.QOQ_CSP==='enforce'?'Content-Security-Policy':'Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'";
       headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(), payment=()';
     }
     if(type.startsWith('text/calendar'))headers['Content-Disposition']='attachment; filename="'+key.split('/').pop()+'"';
