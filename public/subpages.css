@@ -108,3 +108,15 @@
 @media (prefers-reduced-motion: reduce) {
   .subpage { scroll-behavior: auto; }
 }
+/* Past queens gallery (About page) */
+.past-queens .past-queen-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:clamp(12px,2.4vw,22px);margin-top:18px}
+@media (min-width:700px){.past-queens .past-queen-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+.past-queen{margin:0;background:#fff;border:1px solid #ddd2e6;border-radius:6px;overflow:hidden;display:flex;flex-direction:column}
+.past-queen img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;background:#ece4f3}
+.past-queen figcaption{padding:.8rem .9rem 1rem;display:grid;gap:.2rem}
+.past-queen-year{font:550 10px/1.5 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#71627d}
+.past-queen strong{font:400 19px/1.25 Georgia,'Times New Roman',serif;color:#241d33;font-weight:400;overflow-wrap:anywhere}
+.past-queen small{font:400 12px/1.4 system-ui,sans-serif;color:#6d5d77}
+.pearl-site .story-part.past-queens h2{grid-row:auto}
+.pearl-site .story-part.past-queens .past-queen-grid{grid-column:1/-1}
+@media (min-width:700px){.pearl-site .past-queens .past-queen-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}

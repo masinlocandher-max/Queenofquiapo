@@ -1,6 +1,7 @@
 import {readFile,writeFile,cp,mkdir,readdir} from 'node:fs/promises';
 import {join,relative,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {pastWinnersSection} from './past-winners.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const source=join(root,'public');
@@ -17,6 +18,10 @@ async function collect(dir){
   }
 }
 await collect(source);
+// Past winners are published from config/past-winners.json only when each has a photo, a credit and a permission record.
+const about = assets['/about/index.html'];
+if (!about[1].includes('<!-- past-winners -->')) throw Error('The About page is missing its <!-- past-winners --> marker');
+about[1] = about[1].replace('<!-- past-winners -->', await pastWinnersSection(root, process.env.QOQ_PAST_WINNERS_CONFIG || undefined));
 const api=await readFile(join(root,'server/api.mjs'),'utf8');
 const helpers=(await Promise.all(['storage','competition','payments','access'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');
 const router=await readFile(join(root,'server/worker.mjs'),'utf8');
