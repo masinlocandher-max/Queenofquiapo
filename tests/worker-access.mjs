@@ -117,3 +117,22 @@ test('secrets only go directly to the configured HTTPS Supabase origin for RPC a
   assert.equal(calls.length,2);
   for(const {url,init} of calls){assert.equal(new URL(url).origin,baseEnv.QOQ_SUPABASE_URL);assert.equal(init.redirect,'manual');}
 });
+
+test('public homepage carries the pageant share preview and staff entrance preserves branded access', async () => {
+  const home = await call(main,'/');
+  assert.equal(home.status,200);
+  const html = await home.text();
+  assert.match(html, /property="og:site_name" content="Queen of Quiapo"/);
+  assert.match(html, /property="og:url" content="https:\/\/queenofquiapo\.com\/"/);
+  assert.match(html, /property="og:image" content="https:\/\/queenofquiapo\.com\/assets\/brand\.webp"/);
+  const image = await call(main,'/assets/brand.webp');
+  assert.equal(image.status,200);
+  assert.match(image.headers.get('content-type'), /^image\/webp/);
+  for (const host of [org,judge]) {
+    const entry = await call(host,'/');
+    assert.equal(entry.status,401);
+    const page = await entry.text();
+    assert.match(page, /href="\/access\//);
+    assert.doesNotMatch(page, /ChatGPT/);
+  }
+});

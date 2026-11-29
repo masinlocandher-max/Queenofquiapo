@@ -5,7 +5,7 @@ function accessGate(request,area,status,env={}) {
   const back=encodeURIComponent(where);
   // The site's own sign-in comes first; ChatGPT is an optional alternative where the hosting offers it.
   const signin=status===401||status===403?'<p><a href="/access/?return_to='+back+'" style="display:inline-block;padding:.8rem 1.2rem;border-radius:999px;background:#3c2a5c;color:#fff;text-decoration:none">Sign in with your '+(area==='org'?'email and password':'email and access code')+'</a></p>'+
-    (env.QOQ_CHATGPT_SIGNIN==='off'?'':'<p style="font-size:15px">or <a target="_top" href="/signin-with-chatgpt?return_to='+back+'">sign in with ChatGPT</a> (optional)</p>'):'';
+    (env.QOQ_CHATGPT_SIGNIN==='off'?'':'<p style="font-size:15px">or <a target="_top" href="/signin-with-chatgpt?return_to='+back+'">use the previous sign-in method</a> (optional; opens separately)</p>'):'';
   const message=status===401?'Sign in with your assigned '+label+' account.':status===503?'This area is temporarily unavailable. Please try again in a minute.':'This account does not have '+label+' access. Sign in with a different account.';
   return new Response('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Private access · Queen of Quiapo</title><main style="max-width:32rem;margin:16vh auto;padding:1rem;font:17px/1.55 system-ui;color:#282537"><h1>Private access</h1><p>'+message+'</p>'+signin+'</main>',{status,headers});
 }

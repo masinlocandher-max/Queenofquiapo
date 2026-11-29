@@ -25,7 +25,7 @@
     const has = Boolean(access?.organizer?.hasPassword);
     pill(el('pw-pill'), has ? 'Password set' : 'No password', has ? 'good' : 'warn');
     el('pw-status').textContent = has ? 'You can sign in with your email and password from any device. Password last changed ' + when(access.organizer.updatedAt) + '.'
-      : 'You are signed in with ChatGPT. Set a password so you can sign in from any phone or computer without it.';
+      : 'Set a password to sign in directly from any phone or computer.';
     el('pw-summary').textContent = has ? 'Change password' : 'Set a password';
     el('pw-current-label').hidden = !(me?.via === 'session');
     el('pw-form').current.required = me?.via === 'session';

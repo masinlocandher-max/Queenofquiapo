@@ -88,7 +88,7 @@
       [t.final ? (t.verified === false ? 'blocked' : true) : false, 'Tabulation locked and verified', t.final ? (t.verified === false ? 'MISMATCH — do not announce' : 'Report ' + t.digest.slice(0, 16)) : 'Pending'],
       [Boolean(t.certifiedAt), 'Results certified', t.certifiedAt ? when(t.certifiedAt) + ' by ' + t.certifiedBy : 'Pending'],
       [Boolean(t.publishedAt), 'Results published', t.publishedAt ? when(t.publishedAt) : 'Not published'],
-      [state.access ? Boolean(state.access.organizer?.hasPassword) : false, 'Organizer password set', state.access?.organizer?.hasPassword ? 'You can sign in without ChatGPT' : 'Set one under Your sign-in, so access does not depend on ChatGPT'],
+      [state.access ? Boolean(state.access.organizer?.hasPassword) : false, 'Organizer password set', state.access?.organizer?.hasPassword ? 'You can sign in directly' : 'Set a password under Your sign-in'],
       [state.access ? (state.access.judges.length > 0 && state.access.judges.every(j => j.hasCode)) : false, 'Every judge has an access code', state.access ? state.access.judges.filter(j => j.hasCode).length + ' of ' + state.access.judges.length + ' issued' : 'Loading…'],
       [Boolean(s.packagesApprovedAt), 'Voting packages approved', s.packagesApprovedAt ? when(s.packagesApprovedAt) : 'Six proposed packages await approval'],
       [s.paymentsEnabled ? true : false, 'Online payment', s.paymentsEnabled ? 'Switched on' : 'Coming soon — no provider is live and no payment can be taken'],
