@@ -10,7 +10,7 @@ function supabaseOrigin(env) {
 }
 async function qoqRpc(env,name,parameters) {
   if(!env.QOQ_SUPABASE_URL||!env.QOQ_PUBLISHABLE_KEY||!env.QOQ_SERVER_SECRET) reject(503,'Pageant operations are temporarily unavailable.');
-  const result=await fetch(supabaseOrigin(env)+'/rest/v1/rpc/'+name,{redirect:'error',
+  const result=await fetch(supabaseOrigin(env)+'/rest/v1/rpc/'+name,{redirect:'manual',
     method:'POST',headers:{'Content-Type':'application/json',apikey:env.QOQ_PUBLISHABLE_KEY},
     body:JSON.stringify({...parameters,p_secret:env.QOQ_SERVER_SECRET})
   });

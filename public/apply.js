@@ -18,6 +18,26 @@
     set: (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch {} },
     drop: key => { try { sessionStorage.removeItem(key); } catch {} }
   };
+  function renderReview() {
+    const target = $('application-review');
+    if (!target) return;
+    const list = document.createElement('dl');
+    list.className = 'review-group';
+    const fields = [...TEXT_FIELDS, 'portrait', 'swimsuit'];
+    const labels = ['Legal name','Pageant name','Email address','Mobile number','City or municipality','Height (cm)','Bust (in)','Waist (in)','Hips (in)','Talent or skill','Pageant experience','Why you want to join','Close-up portrait','Full-body photo'];
+    fields.forEach((name, index) => {
+      const input = form.elements.namedItem(name);
+      if (!input) return;
+      const row = document.createElement('div'), label = document.createElement('dt'), value = document.createElement('dd');
+      label.textContent = labels[index];
+      value.textContent = (input.type === 'file' ? input.files?.[0]?.name : input.value.trim()) || 'Not provided';
+      row.append(label, value); list.append(row);
+    });
+    target.replaceChildren(list);
+  }
+  form.addEventListener('input', renderReview);
+  form.addEventListener('change', renderReview);
+  document.addEventListener('DOMContentLoaded', renderReview, {once: true});
   const when = value => new Intl.DateTimeFormat('en-PH', {dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila'}).format(new Date(value));
   const mb = bytes => (bytes / 1048576).toFixed(bytes < 1048576 ? 2 : 1) + ' MB';
 
@@ -204,7 +224,7 @@
         const record = {reference: data.reference, submittedAt: data.submittedAt || null, edition: data.edition || null, key: token,
           venue: windowInfo?.screeningVenue || null, note: status === 409 ? data.error : ''};
         store.set(KEYS.receipt, record); store.drop(KEYS.draft); store.drop(KEYS.id);
-        form.reset(); showReceipt(record);
+        form.reset(); renderReview(); showReceipt(record);
         $('receipt-title').focus(); receipt.scrollIntoView({block: 'start'});
         return;
       }
@@ -240,7 +260,7 @@
   $('receipt-another').addEventListener('click', () => {
     if (!window.confirm('Start a new application, for example for another candidate on this phone? Keep this receipt first: print it or copy the reference number and key.')) return;
     store.drop(KEYS.receipt); token = newId(); store.set(KEYS.id, token); form.elements.submissionId.value = token;
-    form.reset(); $('draft-restored').hidden = true; photos.forEach(input => { clearPreview(input); showPhotoMessage(input, ''); });
+    form.reset(); renderReview(); $('draft-restored').hidden = true; photos.forEach(input => { clearPreview(input); showPhotoMessage(input, ''); });
     receipt.hidden = true; $('withdrawn').hidden = true; form.hidden = false;
     $('candidate-details').scrollIntoView({block: 'start'}); form.elements.legalName.focus({preventScroll: true});
   });

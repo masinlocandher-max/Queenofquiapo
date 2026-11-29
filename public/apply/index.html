@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090c20">
+  <meta name="theme-color" content="#fbf4ee">
   <meta name="description" content="Apply for Queen of Quiapo. Send your candidate details, measurements and two photographs for screening.">
   <meta property="og:title" content="Apply Now · Queen of Quiapo">
   <meta property="og:description" content="Prepare your close-up and full-body photos and complete your candidate application.">
@@ -18,12 +18,13 @@
   <link rel="stylesheet" href="/refinement.css">
   <link rel="stylesheet" href="/pageant.css">
   <link rel="stylesheet" href="/voting.css">
+  <link rel="stylesheet" href="/application-journey.css">
 </head>
 <body class="pearl-site page-apply subpage application">
 <a class="skip" href="#application">Skip to application</a>
 <header class="mast"><div class="mast-inner">
     <a class="mast-brand" href="/" aria-label="Queen of Quiapo homepage"><img src="/assets/icon.png" alt="" width="32" height="32"><span>Queen of Quiapo<small>FAITH · TRADITION · GRACE</small></span></a>
-    <nav class="desk-nav" aria-label="Main navigation"><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
     <button class="menu-trigger icon-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-label="Open navigation" data-open="menu-dialog"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 5h24M2 15h24"/></svg></button>
   </div></header>
 <main>
@@ -36,7 +37,7 @@
   </div></header>
   <div class="application-wrap" id="application">
     <noscript><p class="application-notice">Please enable JavaScript in your browser to send your application and receive your reference number.</p></noscript>
-    <nav class="form-index" aria-label="Application sections"><h2>Application sections</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Send application</a></li></ol></nav>
+    <nav class="form-index" aria-label="Application sections"><h2>Application sections</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol></nav>
     <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
       <input type="hidden" name="submissionId">
       <div class="application-notice" id="apply-closed" role="status" hidden></div>
@@ -91,6 +92,7 @@
         </div>
       </fieldset>
       <fieldset class="form-part send"><legend id="submit"><span>05</span> Send your application</legend>
+        <details open><summary>Check your details and photos</summary><div id="application-review"></div></details>
         <p class="section-help">Your details and photos are for private screening review. Any public use of your profile or photos, including for voting, requires separate permission.</p>
         <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that the Queen of Quiapo organizers may review my details and photos for screening and contact me about this application. <a href="/privacy/" target="_blank" rel="noopener">How we protect your information</a></span></label>
         <button class="pearl" type="submit" id="submit-application" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#apply"/></svg>Submit application</button>
@@ -131,11 +133,11 @@
     </section>
   </div>
 </main>
-<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav></div>
+<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav></div>
   <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/voting-rules/">Voting Rules</a><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
 </footer>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
   <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" aria-label="Close navigation" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <nav aria-label="Mobile navigation"><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
 </dialog>
 </body></html>

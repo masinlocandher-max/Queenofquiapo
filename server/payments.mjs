@@ -56,6 +56,7 @@ function normalizedEvent(event) {
   const amount = event.amountCentavos;
   if (amount != null && (!Number.isSafeInteger(amount) || amount < 0)) return null;
   if (event.providerRef != null && (typeof event.providerRef !== 'string' || event.providerRef.length > 200)) return null;
+  if (event.currency != null && (typeof event.currency !== 'string' || !/^[A-Z]{3}$/.test(event.currency))) return null;
   return {eventId: event.eventId, type: event.type, orderRef: event.orderRef, amountCentavos: amount ?? null,
     currency: typeof event.currency === 'string' ? event.currency.toUpperCase().slice(0, 3) : null, providerRef: event.providerRef || null};
 }
@@ -66,8 +67,17 @@ async function paymentWebhook(request, env, path, area) {
   const provider = paymentProvider(env, area);
   if (!provider || path !== '/api/payments/webhook/' + provider.name) reject(404, 'Not found.');
   if (Number(request.headers.get('content-length')) > 65536) reject(413, 'Request is too large.');
-  const raw = await request.text();
-  if (raw.length > 65536) reject(413, 'Request is too large.');
+  const reader = request.body?.getReader();
+  if (!reader) reject(400, 'Missing payment event.');
+  let size = 0; const chunks = [];
+  for (;;) {
+    const {done,value} = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > 65536) { await reader.cancel(); reject(413, 'Request is too large.'); }
+    chunks.push(value);
+  }
+  const raw = await new Blob(chunks).text();
   const event = normalizedEvent(await provider.verify(request, raw, env));
   if (!event) reject(401, 'Signature verification failed.');
   // A database failure surfaces as 503 so the provider retries; the event id makes the retry safe.

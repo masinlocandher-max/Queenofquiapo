@@ -24,7 +24,7 @@ async function election(t, purchases) {
 const finalize = async db => { ok(await points(db, owner, 'organizer.closeVoting')); ok(await points(db, owner, 'organizer.finalizeVoting')); };
 
 test('the most points in the final snapshot wins; nothing is public until the organizer announces it', {skip}, async t => {
-  const {db} = await election(t, [[0, 'Starter'], [0, 'Supporter'], [0, 'Champion'], [1, 'Diamond']]);   // Alma 16,000 · Bituin 25,000
+  const {db} = await election(t, [[0, 'Quartz'], [0, 'Amethyst'], [0, 'Sapphire'], [1, 'Emerald']]);   // Alma 16,000 · Bituin 25,000
   assert.deepEqual(await award(db, null, 'public.peoplesChoice'), {published: false});
   assert.match((await award(db, owner, 'organizer.publishPeoplesChoice')).error.message, /Finalize/);        // still open: totals can change
   ok(await points(db, owner, 'organizer.closeVoting'));
@@ -46,7 +46,7 @@ test('the most points in the final snapshot wins; nothing is public until the or
 });
 
 test('a tie at the top is never broken by the system', {skip}, async t => {
-  const {db} = await election(t, [[0, 'Champion'], [1, 'Supporter'], [1, 'Supporter'], [2, 'Starter']]);   // Alma 10,000 = Bituin 10,000
+  const {db} = await election(t, [[0, 'Sapphire'], [1, 'Amethyst'], [1, 'Amethyst'], [2, 'Quartz']]);   // Alma 10,000 = Bituin 10,000
   await finalize(db);
   assert.match((await award(db, owner, 'organizer.publishPeoplesChoice')).error.message, /tied/);
   ok(await award(db, owner, 'organizer.publishPeoplesChoice', {acknowledgeTie: true}));
@@ -55,7 +55,7 @@ test('a tie at the top is never broken by the system', {skip}, async t => {
 });
 
 test('the award does not touch the judges\' result, and a later refund does not rewrite it', {skip}, async t => {
-  const {db, ids} = await election(t, [[0, 'Crown']]);
+  const {db, ids} = await election(t, [[0, 'Diamond']]);
   await finalize(db);
   ok(await award(db, owner, 'organizer.publishPeoplesChoice'));
   ok(await points(db, null, 'payment.event', {provider: 'sandbox', eventId: 'refund', type: 'refunded', orderRef: exec(db, 'select public_ref from qoq_private.orders'), amountCentavos: 1000000, currency: 'PHP'}));
