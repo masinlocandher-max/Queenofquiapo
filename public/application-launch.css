@@ -37,9 +37,6 @@
 .launch-application .launch-apply-intro .subpage-lead{max-width:43ch}
 .launch-application .launch-apply-actions{display:flex;align-items:center;justify-content:flex-start;gap:.45rem 1.2rem;flex-wrap:wrap}
 .launch-application .launch-apply-actions .quiet-link{min-height:44px;font-size:.875rem;text-decoration:underline;text-underline-offset:.3em}
-.launch-application .launch-start-link{display:none}
-.launch-application:has(#journey-progress:not([hidden])) .launch-start-link{display:inline-flex}
-.launch-application:has(#journey-progress:not([hidden])) .launch-availability-link{display:none}
 .launch-application .launch-prep{
   min-width:0;padding:clamp(1.15rem,3vw,1.75rem);
   border:1px solid #ddbbb0;border-left:3px solid #8e3554;border-radius:7px;background:#fffaf4
@@ -85,3 +82,38 @@
   .launch-home .launch-dates .hero-date-copy>span{font-size:.56rem}
   .launch-home .launch-dates .hero-location{display:none}
 }
+
+/* The terms gate is a native modal. The application itself never lives inside it. */
+.application .application-requirements{
+  box-sizing:border-box;width:min(calc(100% - 1.5rem),40rem);max-width:none;
+  max-height:calc(100% - 1.5rem);max-height:calc(100dvh - 1.5rem);
+  padding:0;border:1px solid #d5aaa4;border-radius:12px;
+  background:#fffaf5;color:#4a1a2d;overflow:auto;overscroll-behavior:contain;
+  box-shadow:0 22px 80px #25101855
+}
+.application-requirements::backdrop{background:#27101dcc}
+.application-requirements form{display:grid;gap:1.1rem;padding:clamp(1.05rem,4vw,1.85rem)}
+.requirements-header{display:flex;justify-content:space-between;align-items:start;gap:.6rem 1rem}
+.requirements-header .eyebrow{margin:0 0 .45rem}
+.requirements-header h2{margin:0;font:400 clamp(1.65rem,5.5vw,2.65rem)/1.09 var(--serif);letter-spacing:-.035em}
+.requirements-header h2:focus{outline:0}
+.application-requirements h3{margin:0 0 .45rem;color:#4a1a2d;font:650 1rem/1.4 var(--sans)}
+.application-requirements p,.requirements-photo-list dd{margin:.34rem 0 0;font:.875rem/1.55 var(--sans);color:#63414f}
+.application-requirements a{color:#762346;text-decoration:underline;text-underline-offset:.2em}
+.requirements-photo-list{display:grid;gap:.55rem;margin:.65rem 0}
+.requirements-photo-list div{padding:.65rem .8rem;border-left:3px solid #a6586a;background:#f8ebe7}
+.requirements-photo-list dt{font:650 .875rem/1.45 var(--sans)}
+.requirements-photo-list dd{margin:.12rem 0 0}
+.requirements-links{display:flex;flex-wrap:wrap;gap:.45rem 1rem}
+.requirements-footer{display:grid;gap:.55rem;justify-items:start;padding-top:.85rem;border-top:1px solid #e6cdc4}
+.requirements-consent{display:flex;align-items:start;gap:.68rem;font:550 .875rem/1.55 var(--sans);cursor:pointer}
+.requirements-consent input{width:1.35rem;height:1.35rem;flex:none;margin:.1rem 0 0;accent-color:#822345}
+.requirements-footer .pearl{min-height:44px}
+.requirements-footer .pearl:disabled{cursor:not-allowed;opacity:.65}
+.application-requirements .requirements-preview{margin:0;padding:.75rem .8rem;background:#f8ebe7;border-left:3px solid #a6586a}
+.application-requirements :is(button,input,a):focus-visible,.launch-application :is(#application-start,#application-requirements-read):focus-visible{outline:3px solid #822345;outline-offset:3px}
+.launch-application .field-grid select{display:block;width:100%;min-width:0;min-height:47px;margin-top:6px;padding:12px;border:1px solid #bf9b93;border-radius:6px;background:#fffaf6;color:#442432;font:400 16px/1.4 var(--sans)}
+.launch-application .field-grid select:focus-visible{outline:3px solid #822345;outline-offset:3px}
+.launch-application .launch-terms-confirmation{margin:1rem 0}
+@media(min-width:600px){.requirements-photo-list{grid-template-columns:1fr 1fr}}
+@media print{.application-requirements{display:none!important}}

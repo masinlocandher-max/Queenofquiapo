@@ -35,8 +35,9 @@
       <h1>Candidate <em>application</em></h1>
       <p class="subpage-lead">Check whether applications are open, see what to prepare, or look up an application you’ve already submitted.</p>
       <div class="subpage-actions launch-apply-actions">
-        <a class="pearl launch-availability-link" href="#application">Check availability</a>
-        <a class="pearl launch-start-link" href="#application">Start application</a>
+        <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start application</button>
+        <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
+        <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Read requirements and terms</button>
         <a class="quiet-link" href="/apply/status/">Check application status</a>
       </div>
     </div>
@@ -44,7 +45,7 @@
       <p class="eyebrow">BEFORE YOU START</p>
       <h2 id="launch-prep-title">What to prepare</h2>
       <ul class="application-prep">
-        <li>Your contact details, height and vital statistics.</li>
+        <li>Your contact details, date of birth, nationality, height and vital statistics.</li>
         <li>A close-up with light makeup and a full-body swimsuit photo, both on a white background.</li>
         <li>JPG, PNG or WebP files from your phone.</li>
       </ul>
@@ -52,10 +53,12 @@
     </aside>
   </div></header>
   <div class="application-wrap" id="application">
-    <noscript><p class="application-notice">Please enable JavaScript in your browser to send your application and receive your reference number.</p></noscript>
+    <noscript><p class="application-notice">Read the <a href="/terms/#application-terms">Application Terms</a>. Enable JavaScript to check availability and use the online form.</p></noscript>
     <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
     <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
       <input type="hidden" name="submissionId">
+      <input type="hidden" name="termsVersion">
+      <input type="hidden" name="consent">
       <div class="application-state" id="application-state"><div><h2>Application availability</h2><p id="availability-message" role="status">Checking application availability…</p></div><button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button></div>
       <div class="journey-progress" id="journey-progress" hidden><p id="step-label" role="status"></p><progress id="step-progress" max="5" value="1" aria-label="Application progress"></progress></div>
       <p class="form-guide" id="application-guide" hidden>All fields are required unless marked optional. Keep this page open. Your answers and photos are not saved as a draft.</p>
@@ -66,7 +69,10 @@
           <label>Pageant name<input type="text" name="femaleName" required maxlength="120" autocomplete="nickname" aria-describedby="female-name-note"><small id="female-name-note">The name you would like the screening team to use.</small></label>
           <label>Email address<input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" aria-describedby="email-note"><small id="email-note">Use an address you check regularly.</small></label>
           <label>Mobile number <small class="optional">(optional)</small><input type="tel" name="mobile" inputmode="tel" maxlength="32" autocomplete="tel"></label>
-          <label class="wide">City or municipality you represent<input type="text" name="locality" required maxlength="120" autocomplete="address-level2"></label>
+          <label>City or municipality you represent<input type="text" name="locality" required maxlength="120" autocomplete="address-level2"></label>
+          <label>Nationality<input type="text" name="nationality" required maxlength="100"></label>
+          <div><label for="birth-date">Date of birth</label><input id="birth-date" type="date" name="birthDate" min="1900-01-01" max="2027-01-04" autocomplete="bday" aria-describedby="screening-age" required><small id="screening-age" role="status">Age is calculated on January 4, 2027, the screening date.</small></div>
+          <label>Do you have a passport? <small class="optional">(optional)</small><select name="passportStatus" aria-describedby="passport-note"><option value="">Prefer not to say</option><option value="yes">Yes</option><option value="no">No</option></select><small id="passport-note">Status only. No passport number, expiry date or document is needed. A passport is not required to apply.</small></label>
         </div>
       </fieldset>
       <fieldset class="form-part" hidden><legend id="measurements"><span>02</span> Height and vital stats</legend>
@@ -113,7 +119,7 @@
         <div id="application-review"></div>
         <p class="section-help">Your details and photos are for private screening review. Any public use of your profile or photos requires separate permission.</p>
         <p class="section-help"><a href="/privacy/" target="_blank" rel="noopener">Read the Privacy Notice (opens a new tab)</a>. Submitting an application does not confirm selection as an official candidate.</p>
-        <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that the Queen of Quiapo organizers may review my details and photos for screening and contact me about this application.</span></label>
+        <p class="section-help launch-terms-confirmation">You agreed to the <a href="/terms/#application-terms" target="_blank" rel="noopener">Application Terms (opens a new tab)</a> before starting.</p>
         <button class="pearl" type="submit" id="submit-application" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#apply"/></svg>Submit application</button>
         <progress id="submit-meter" class="submit-meter" max="100" value="0" aria-label="Application upload" hidden></progress>
         <p id="submit-progress" class="submit-message" role="status" aria-live="polite"></p>
@@ -155,6 +161,32 @@
 <footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav></div>
   <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
 </footer>
+<dialog id="application-requirements" class="application-requirements" aria-labelledby="requirements-title">
+  <form id="requirements-form">
+    <header class="requirements-header">
+      <div><p class="eyebrow">QUEEN OF QUIAPO · 2027</p><h2 id="requirements-title" tabindex="-1" autofocus>Requirements and Terms</h2></div>
+      <button class="journey-secondary" id="requirements-close" type="button" aria-label="Close requirements and terms">Close</button>
+    </header>
+    <section aria-labelledby="requirements-photos">
+      <h3 id="requirements-photos">Two photos on a plain white background</h3>
+      <dl class="requirements-photo-list">
+        <div><dt>Close-up headshot</dt><dd>Show your face clearly, with light makeup.</dd></div>
+        <div><dt>Full-body swimsuit photo</dt><dd>Wear a swimsuit and show your whole body, from head to toe.</dd></div>
+      </dl>
+      <p>Use JPG, PNG or WebP. For screening day, wear a maroon cocktail dress, light natural makeup and a slicked-back ponytail. See the <a href="/schedule/#guide" target="_blank" rel="noopener">Screening Guide (opens a new tab)</a>.</p>
+    </section>
+    <section aria-labelledby="requirements-terms">
+      <h3 id="requirements-terms">Application terms</h3>
+      <p>Give accurate information and submit only photos of yourself that you have permission to provide. The organizers use your information and photos for screening and to contact you about your application. They need separate permission for publicity or sharing with an international pageant. Applying does not guarantee selection or travel.</p>
+      <p class="requirements-links"><a href="/terms/#application-terms" target="_blank" rel="noopener">Application Terms (opens a new tab)</a><a href="/privacy/" target="_blank" rel="noopener">Privacy Notice (opens a new tab)</a></p>
+    </section>
+    <div class="requirements-footer" id="requirements-consent-area" hidden>
+      <label class="requirements-consent"><input id="requirements-agreement" type="checkbox" required><span>I agree to the Application Terms and to the use of my information and photos for screening and application contact.</span></label>
+      <button class="pearl" id="requirements-continue" type="submit" disabled>Continue to form</button>
+    </div>
+    <p class="requirements-preview" id="requirements-preview" role="status" hidden></p>
+  </form>
+</dialog>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
   <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" aria-label="Close navigation" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
   <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav>

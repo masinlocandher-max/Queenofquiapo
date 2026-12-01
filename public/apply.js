@@ -11,6 +11,30 @@
   const formIndex = document.querySelector('.form-index'), meter = el('submit-meter');
   let current = 0, available = false, started = false, sending = false, touched = false, pendingBody = null;
   const titles = ['Candidate details', 'Height and vital stats', 'Your pageant profile', 'Required photographs', 'Review and send'];
+  const requirements = el('application-requirements'), requirementsForm = el('requirements-form');
+  const agreement = el('requirements-agreement'), termsContinue = el('requirements-continue');
+  const startApplication = el('application-start'), readRequirements = el('application-requirements-read'), resumeApplication = el('application-resume');
+  let requirementsTrigger = null, agreementMode = false;
+  const termsVersion = 'screening-2027-v2';
+  const screeningDate = '2027-01-04', earliestBirthDate = '1900-01-01';
+  const manilaCalendar = new Intl.DateTimeFormat('en-PH',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Manila'});
+  const todayParts = Object.fromEntries(manilaCalendar.formatToParts().map(part => [part.type,part.value]));
+  const today = [todayParts.year,todayParts.month,todayParts.day].join('-');
+  const birthLimit = today < screeningDate ? today : screeningDate;
+  const birthInput = el('birth-date');
+  birthInput.max = birthLimit;
+  function ageAtScreening(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < earliestBirthDate || value > birthLimit) return null;
+    const born = new Date(value + 'T00:00:00Z');
+    if (!Number.isFinite(born.getTime()) || born.toISOString().slice(0,10) !== value) return null;
+    return 2027 - Number(value.slice(0,4)) - (value.slice(5) > '01-04' ? 1 : 0);
+  }
+  function showAge() {
+    const age = ageAtScreening(birthInput.value);
+    el('screening-age').textContent = age === null ? 'Age is calculated on January 4, 2027, the screening date.' : 'Age on January 4, 2027: ' + age + ' years.';
+  }
+  birthInput.addEventListener('input',showAge);
+  birthInput.addEventListener('change',showAge);
   const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp'];
   const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const referencePattern = /^QOQ-[A-F0-9]{16}$/;
@@ -108,18 +132,19 @@
   }
 
   function validate(scope) {
-    for (const input of scope.querySelectorAll('input,textarea')) {
+    for (const input of scope.querySelectorAll('input,textarea,select')) {
       if (input.type === 'file' && input.files[0] && !prepared.has(input.id)) {
         if (!input.validity.customError) photoError(input,preparing.has(input.id) ? 'Wait for the photo to finish preparing.' : 'Choose this photo again.');
       }
       else {
         input.setCustomValidity('');
         if (input.required && ['text','email'].includes(input.type) && !input.value.trim()) input.setCustomValidity('Please complete this field.');
+        else if (input.name === 'birthDate' && input.value && ageAtScreening(input.value) === null) input.setCustomValidity('Enter a valid date of birth that is not in the future.');
         else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) input.setCustomValidity('Enter a complete email address, such as name@example.com.');
       }
       input.setAttribute('aria-invalid', String(!input.validity.valid));
     }
-    return scope.querySelector('input:invalid,textarea:invalid');
+    return scope.querySelector('input:invalid,textarea:invalid,select:invalid');
   }
   form.addEventListener('input', event => {
     touched = true;
@@ -138,7 +163,7 @@
   function review() {
     const host = el('application-review'); host.replaceChildren();
     const groups = [
-      [['Legal name','legalName'],['Pageant name','femaleName'],['Email address','email'],['Mobile number','mobile'],['City or municipality','locality']],
+      [['Legal name','legalName'],['Pageant name','femaleName'],['Email address','email'],['Mobile number','mobile'],['City or municipality','locality'],['Nationality','nationality'],['Date of birth','birthDate'],['Passport status','passportStatus']],
       [['Height (cm)','heightCm'],['Bust (in)','bustIn'],['Waist (in)','waistIn'],['Hips (in)','hipsIn']],
       [['Talent or skill','talent'],['Pageants or titles','experience'],['Why you want to join','motivation']],
       [['Close-up portrait','portrait'],['Full-body swimsuit photo','swimsuit']]
@@ -150,7 +175,11 @@
       for (const [label, name] of fields) {
         const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), input = form.elements.namedItem(name);
         dt.textContent = label;
-        dd.textContent = input.type === 'file' ? (input.files[0]?.name || 'No photo selected') : (input.value.trim() || 'Not provided');
+        const age = name === 'birthDate' ? ageAtScreening(input.value) : null;
+        dd.textContent = input.type === 'file' ? (input.files[0]?.name || 'No photo selected')
+          : name === 'birthDate' && age !== null ? input.value + ' · Age on screening day: ' + age
+          : name === 'passportStatus' && input.value ? input.selectedOptions[0].textContent
+          : (input.value.trim() || 'Not provided');
         row.append(dt, dd); list.append(row);
       }
       section.append(heading, list, edit); host.append(section);
@@ -178,6 +207,56 @@
   el('step-next').addEventListener('click', () => { if (checkStep(current)) showStep(current + 1); });
   formIndex.setAttribute('aria-disabled','true');
 
+  function syncApplicationControls() {
+    startApplication.hidden = !available || started || !receipt.hidden || !el('withdrawn').hidden;
+    resumeApplication.hidden = !started || !receipt.hidden || !el('withdrawn').hidden;
+    readRequirements.hidden = false;
+    const mayAgree = agreementMode && available && !started && receipt.hidden && el('withdrawn').hidden;
+    el('requirements-consent-area').hidden = !mayAgree;
+    const preview = el('requirements-preview');
+    preview.hidden = mayAgree;
+    preview.textContent = !available
+      ? 'Applications are not open. You can read the requirements, but cannot enter information or submit.'
+      : 'This is a read-only preview. No information is collected here.';
+    termsContinue.disabled = !mayAgree || !agreement.checked;
+  }
+  function openRequirements(trigger, canAgree) {
+    if (requirements.open) return;
+    requirementsTrigger = trigger;
+    agreementMode = canAgree;
+    agreement.checked = false;
+    requirements.returnValue = '';
+    syncApplicationControls();
+    requirements.showModal();
+    requirements.scrollTop = 0;
+    el('requirements-title').focus({preventScroll:true});
+  }
+  readRequirements.addEventListener('click', () => openRequirements(readRequirements,false));
+  startApplication.addEventListener('click', () => { if (available && !started && receipt.hidden) openRequirements(startApplication,true); });
+  el('requirements-close').addEventListener('click', () => requirements.close());
+  agreement.addEventListener('change',syncApplicationControls);
+  requirementsForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (termsContinue.disabled || !available || !agreementMode || !agreement.checked || started || !receipt.hidden) return;
+    form.elements.termsVersion.value = termsVersion;
+    form.elements.consent.value = 'yes';
+    started = true;
+    formIndex.removeAttribute('aria-disabled');
+    el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = false;
+    el('step-next').disabled = button.disabled = false;
+    showStep(0,false);
+    syncApplicationControls();
+    requirements.close('continue');
+  });
+  requirements.addEventListener('close', () => {
+    if (requirements.returnValue === 'continue') showStep(0);
+    else (requirementsTrigger?.hidden ? readRequirements : requirementsTrigger)?.focus({preventScroll:true});
+    requirementsTrigger = null;
+    agreementMode = false;
+    agreement.checked = false;
+    syncApplicationControls();
+  });
+
   function showReceipt(result, note = '', focus = true) {
     tab.set(savedReceipt,{reference:result.reference,edition:result.edition || null,submittedAt:result.submittedAt || null,key:submissionToken});
     tab.drop(marker);
@@ -186,10 +265,10 @@
     el('receipt-edition').textContent = result.edition || 'Queen of Quiapo 2027';
     el('receipt-time').textContent = formatTime(result.submittedAt) || 'Recorded by the screening team';
     el('receipt-note').textContent = note; el('receipt-note').hidden = !note;
-    photos.forEach(clearPreview); form.reset(); form.elements.submissionId.value = submissionToken;
+    photos.forEach(clearPreview); form.reset(); form.elements.submissionId.value = submissionToken; showAge();
     el('application-review').replaceChildren();
     pendingBody = null; touched = false;
-    form.hidden = formIndex.hidden = true; receipt.hidden = false;
+    form.hidden = formIndex.hidden = true; receipt.hidden = false; syncApplicationControls();
     if (focus) { el('receipt-title').focus(); receipt.scrollIntoView({block:'start'}); }
   }
   async function recoverReceipt() {
@@ -213,6 +292,7 @@
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
     available = false; button.disabled = el('step-next').disabled = true; el('availability-retry').hidden = true;
     el('availability-message').textContent = 'Checking application availability…';
+    syncApplicationControls();
     try {
       const response = await fetch('/api/applications/availability', {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
       const data = await response.json();
@@ -224,19 +304,14 @@
         ? (closes ? 'Applications close on ' + closes + ' (Philippine time).' : 'Applications are open for screening.')
         : (opens && new Date(data.opensAt) > new Date() ? 'Applications open on ' + opens + ' (Philippine time).' : 'Applications are not open at this time. Check the pageant schedule for updates.');
       el('availability-retry').hidden = available;
-      if (available && !started && receipt.hidden) {
-        started = true;
-        formIndex.removeAttribute('aria-disabled');
-        el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = false;
-        showStep(0,false);
-      }
     } catch {
       el('availability-message').textContent = 'We could not check application availability. Check your connection and try again.';
       el('availability-retry').hidden = false;
     } finally {
       checking = false; clearTimeout(timeout);
       el('step-next').disabled = !started || sending || Boolean(pendingBody);
-      button.disabled = sending || (!available && !pendingBody);
+      button.disabled = sending || !started || (!available && !pendingBody);
+      syncApplicationControls();
     }
   }
   el('availability-retry').addEventListener('click', checkAvailability);
@@ -253,7 +328,6 @@
     el('step-back').disabled = el('step-next').disabled = locked;
     // Leave the submit button usable for an exact retry after a lost acknowledgement.
     steps[4].disabled = false;
-    form.elements.consent.disabled = locked;
     el('application-review').querySelectorAll('button').forEach(b => { b.disabled = locked; });
     formIndex.setAttribute('aria-disabled', String(locked));
   }
@@ -277,7 +351,7 @@
   }
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (!started || sending) return;
+    if (!started || sending || form.elements.consent.value !== 'yes' || form.elements.termsVersion.value !== termsVersion) return;
     if (current < 4) { if (checkStep(current)) showStep(current + 1); return; }
     const retrying = Boolean(pendingBody);
     if (!pendingBody) {
@@ -303,7 +377,7 @@
           error.hidden = false; error.focus(); return;
         }
         if (status === 409 && /applications are not open/i.test(result?.error || '')) {
-          available = false; el('availability-message').textContent = 'Applications are not open at this time. Your entries remain in this tab.'; el('availability-retry').hidden = false;
+          available = false; syncApplicationControls(); el('availability-message').textContent = 'Applications are not open at this time. Your entries remain in this tab.'; el('availability-retry').hidden = false;
         }
         throw Error(message);
       }
@@ -364,7 +438,7 @@
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) throw Error(result?.error || 'We could not confirm withdrawal. Please try again.');
       tab.drop(savedReceipt); tab.drop(marker); el('receipt-key').textContent = '';
-      receipt.hidden = true; el('withdrawn').hidden = false; el('withdrawn-title').focus();
+      receipt.hidden = true; el('withdrawn').hidden = false; syncApplicationControls(); el('withdrawn-title').focus();
     } catch (failure) {
       withdrawError.textContent = failure.name === 'AbortError' || failure instanceof TypeError ? 'Your connection was interrupted. Please try again to confirm withdrawal.' : failure.message;
       withdrawError.hidden = false; withdrawError.focus();
