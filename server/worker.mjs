@@ -6,7 +6,7 @@ function accessGate(request,area,status,env={}) {
   const label = area === 'org' ? 'Organizer' : 'Judge';
   const title = status === 401 ? label + ' access' : status === 403 ? 'Use your assigned account' : 'Please try again shortly';
   const message = status === 401 ? 'Sign in with the email assigned to you for Queen of Quiapo 2027.' : status === 403 ? 'You are signed in, but this account is not assigned to this '+label.toLowerCase()+' area.' : 'We could not check access to this area. Your records have not been displayed.';
-  const alternate=env.QOQ_CHATGPT_SIGNIN==='off'?'':'<p><a target="_top" href="/signin-with-chatgpt?return_to='+encodeURIComponent(where)+'">Use the previous sign-in method</a></p>';
+  const alternate=env.QOQ_CHATGPT_SIGNIN==='off'?'':'<p><a target="_top" href="/signin-with-chatgpt?return_to='+encodeURIComponent(where)+'">Use the previous sign-in method</a> (optional)</p>';
   const action = status === 503 ? '<a class="primary" href="'+where+'">Try again</a>'
     : '<a class="primary" href="/access/?return_to='+encodeURIComponent(where)+'">Sign in with email and '+(area==='org'?'password':'access code')+'</a>'+alternate;
   return new Response(request.method==='HEAD'?null:`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${label} access · Queen of Quiapo</title><link rel="icon" href="/assets/icon.png"><style>
