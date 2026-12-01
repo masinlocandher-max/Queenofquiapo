@@ -9,6 +9,19 @@
     radial-gradient(ellipse at 50% 73%,#b98170a6 0%,#8b4b5554 31%,transparent 61%),
     linear-gradient(161deg,#2c0e1a 5%,#512333 62%,#32131f 100%);
 }
+/* Fabric is part of the stage, below both the church silhouette and the content. */
+.home-hero--reigning::before {
+  content:"";
+  position:absolute;
+  inset:auto -7% 0;
+  height:min(69vw,34rem);
+  z-index:-1;
+  pointer-events:none;
+  background:url('/assets/maroon-hero-drape.webp') center bottom / 100% 100% no-repeat;
+  opacity:.64;
+  -webkit-mask-image:linear-gradient(transparent,#000 30%);
+  mask-image:linear-gradient(transparent,#000 30%);
+}
 .home-hero--reigning .home-hero__church {
   left:-5%;
   right:auto;
@@ -143,6 +156,13 @@
     background-image:
       radial-gradient(ellipse at 73% 57%,#d1a58b9c 0%,#a469635e 22%,#87414d42 39%,transparent 64%),
       linear-gradient(111deg,#2c0e1a 0%,#421a29 47%,#542534 78%,#331421 100%);
+  }
+  .home-hero--reigning::before {
+    inset:0;
+    height:auto;
+    opacity:.61;
+    -webkit-mask-image:none;
+    mask-image:none;
   }
   .home-hero--reigning .home-hero__church {width:min(40rem,52%);bottom:-7%;opacity:.08}
   .home-hero--reigning .home-reign-grid {

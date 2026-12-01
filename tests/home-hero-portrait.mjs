@@ -33,3 +33,15 @@ test('both responsive portrait files have actual WebP alpha and bounded weights'
     assert.equal(webp.readUIntLE(27,3) + 1,h);
   }
 });
+
+test('the satin overlay is a lightweight transparent decoration, separate from the hero portrait', async () => {
+  const response = await get('/assets/maroon-hero-drape.webp');
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-type'),'image/webp');
+  const webp = Buffer.from(await response.arrayBuffer());
+  assert.equal(webp.subarray(8,16).toString(),'WEBPVP8X');
+  assert.equal(webp[20] & 0x10,0x10,'overlay alpha');
+  assert.ok(webp.length < 60000);
+  const css = await (await get('/home-hero.css')).text();
+  assert.match(css,/url\(['"]?\/assets\/maroon-hero-drape\.webp/);
+});
