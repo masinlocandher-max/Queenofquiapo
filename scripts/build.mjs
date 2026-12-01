@@ -3,6 +3,7 @@ import {join,relative,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {pastWinnersSection} from './past-winners.mjs';
 import {videoSections} from './videos.mjs';
+import {applyLayout} from './layout.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const source=join(root,'public');
@@ -30,6 +31,13 @@ const videos = await videoSections(root, process.env.QOQ_VIDEOS_CONFIG || undefi
 for (const [name, marker] of [['screening', '/schedule/index.html'], ['anthem', '/index.html']]) {
   if (!assets[marker][1].includes('<!-- video:' + name + ' -->')) throw Error(marker + ' is missing its <!-- video:' + name + ' --> marker');
   assets[marker][1] = assets[marker][1].replace('<!-- video:' + name + ' -->', videos[name] || '');
+}
+// Shared header, menu and footer for every public page that carries the layout markers.
+for (const [url, asset] of Object.entries(assets)) {
+  if (!url.endsWith('.html')) continue;
+  const route = url.replace(/index\.html$/, '');
+  asset[1] = applyLayout(route, asset[1]);
+  if (asset[1].includes('<!-- site:')) throw Error(url + ' has an unfilled layout marker');
 }
 const api=await readFile(join(root,'server/api.mjs'),'utf8');
 const helpers=(await Promise.all(['storage','competition','payments','access','application-email'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');

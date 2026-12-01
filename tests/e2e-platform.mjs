@@ -47,7 +47,7 @@ test('Resend receipt and approval are distinct, committed, private and safe to r
   const email = 'one@example.invalid', submissionId = randomUUID();
   const submit = (overrides={}) => send(main,'/api/applications',{method:'POST',body:applicationForm({submissionId,email,...overrides}),context});
   control.resend = init => {
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');   // Cloudflare rejects 'error'
     assert.equal(init.headers.Authorization,'Bearer re_synthetic_key');
     assert.match(init.headers['Idempotency-Key'],/^qoq-application-v1\/[a-z0-9-]{36}$/);
     assert.equal(exec(db,'select count(*) from qoq_private.applications'),'1');
