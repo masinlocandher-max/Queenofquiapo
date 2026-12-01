@@ -32,7 +32,18 @@
     <label>New password<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="200"><small>At least 12 characters. A short sentence is easier to remember than a jumble.</small></label>
     <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="12" maxlength="200"></label>
     <div class="action-row"><button class="btn" type="submit" disabled>Save password</button><button class="plain" type="button" data-cancel>Cancel</button></div>
-  </form></details></section>
+  </form></details>
+  <section class="edit-panel" id="alias-setup" aria-labelledby="alias-heading" hidden>
+    <div class="card-heading"><h3 id="alias-heading">Event account sign-in</h3><span class="pill" id="alias-pill"></span></div>
+    <p class="help" id="alias-intro">Set up a separate login without changing your current account.</p>
+    <form id="alias-form" method="post" action="/api/access/alias-setup" hidden>
+      <label>Event email<input id="alias-email" type="email" autocomplete="username" readonly></label>
+      <label>Queen of Quiapo site password<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="200"><small>Choose a unique password of at least 12 characters. Do not use the Gmail password.</small></label>
+      <label>Confirm site password<input name="again" type="password" autocomplete="new-password" required minlength="12" maxlength="200"></label>
+      <div class="action-row"><button class="btn" type="submit" disabled>Set event account password</button></div>
+    </form>
+    <p id="alias-feedback" class="status" role="status"></p>
+  </section></section>
   <section class="card board"><div class="card-heading"><h3>Edition</h3></div><dl class="facts" id="edition-facts"></dl><p class="small">Dates come from the edition record. Items marked “to be announced” have not been confirmed by the organizers.</p>
   <details class="edit-panel" id="edition-editor"><summary>Record confirmed details</summary><form id="edition-form">
     <p class="help">Fill in only what is confirmed. Leave a field empty to keep it “to be announced”. Times are Philippine time.</p>
@@ -126,7 +137,8 @@
   <form id="inbox-search" class="inline-form"><label>Search<input name="q" type="search" maxlength="120" placeholder="Name, email, locality or reference"></label><label>Order<select name="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></label><button class="btn quiet" type="submit">Search</button><a class="plain" href="/api/reviewer/export.csv" download>Export CSV</a></form>
   <div id="rows" class="list"></div><button type="button" class="plain" id="more" hidden>Load more applications</button></div>
 <section id="detail" hidden><button type="button" class="plain" id="back">Back to applications</button><h3 id="candidate" tabindex="-1"></h3><p><span class="pill" id="app-status"></span> <span class="small" id="app-dup"></span></p>
-<div class="card decision"><h4>Screening decision</h4><div class="action-row" id="app-actions"></div><label>Note for the record <span class="optional">Optional</span><textarea id="app-note" rows="2" maxlength="1000"></textarea></label><div class="action-row"><button type="button" class="plain" id="app-add-note">Save note only</button><button type="button" class="btn" id="app-promote" hidden>Add to official roster</button></div><p class="small">Status changes are private. Nothing is shown to the applicant or the public from this screen.</p></div>
+<div class="card decision"><h4>Screening decision</h4><div class="action-row" id="app-actions"></div><label>Note for the record <span class="optional">Optional</span><textarea id="app-note" rows="2" maxlength="1000"></textarea></label><div class="action-row"><button type="button" class="plain" id="app-add-note">Save note only</button><button type="button" class="btn" id="app-promote" hidden>Add to official roster</button></div><p class="small">Review notes stay private. When email delivery is enabled, approving an applicant after screening queues a private acceptance email. Approval does not publish their name.</p></div>
+<div class="card" id="app-email" hidden><h4>Application emails</h4><p class="small" id="app-email-status" role="status"></p><button type="button" class="plain" id="app-email-retry" hidden>Check and retry queued emails</button></div>
 <dl id="fields"></dl><div class="pictures" id="pictures"></div><h4>History</h4><ol class="history" id="app-history"></ol>
 <details class="remove"><summary>Remove this application</summary><p>This erases the applicant’s information, review history and both photos. Use it for withdrawal or data-erasure requests.</p><button class="plain danger" id="remove" type="button">Permanently remove application</button></details></section></section>
 

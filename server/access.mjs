@@ -1,8 +1,8 @@
 // Staff sign-in that does not need a ChatGPT account.
 //
-//   Organizer: the REVIEWER_EMAIL address + a password (12+ characters).
+//   Organizer: a REVIEWER_EMAIL or QOQ_ORGANIZER_EMAIL address + a site password (12+ characters).
 //   Judges:    their assigned email + an access code the organizer issues, resets or revokes from the desk.
-//   ChatGPT sign-in, where the hosting provides it, still works as an optional alternative.
+//   ChatGPT sign-in remains an optional alternative for the legacy REVIEWER_EMAIL only, where hosting provides it.
 //
 // Secrets are hashed here with PBKDF2-SHA256 (100,000 iterations, random salt); the database stores only the hash.
 // A successful sign-in sets a host-only cookie (__Host-, HttpOnly, Secure, SameSite=Strict) signed with a key
@@ -69,7 +69,24 @@ async function readSession(request, env) {
       session.exp <= now || session.iat > now + 60 || session.exp - session.iat !== SESSION_HOURS[session.r] * 3600) return null;
   return session;
 }
-const isReviewer = (env, email) => Boolean(email && env.REVIEWER_EMAIL && email === env.REVIEWER_EMAIL.trim().toLowerCase());
+const matchesConfiguredEmail = (email, configured) =>
+  Boolean(email && typeof configured === 'string' && email === configured.trim().toLowerCase());
+const isLegacyReviewer = (env, email) => matchesConfiguredEmail(email, env.REVIEWER_EMAIL);
+const validStaffEmail = email => email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+const organizerAliasEmail = env => {
+  const email = typeof env.QOQ_ORGANIZER_EMAIL === 'string' ? env.QOQ_ORGANIZER_EMAIL.trim().toLowerCase() : '';
+  return validStaffEmail(email) && !isLegacyReviewer(env, email) ? email : '';
+};
+const canUseOrganizerPassword = (env, email) => isLegacyReviewer(env, email) || Boolean(email && email === organizerAliasEmail(env));
+function checkedOrganizerPassword(value, email) {
+  const password = typeof value === 'string' ? value : '';
+  if (password.length < 12 || password.length > 200) reject(422, 'Use a password of at least 12 characters.');
+  const local = email.split('@')[0];
+  if ((local.length >= 4 && password.toLowerCase().includes(local)) || /^(.)\1+$/.test(password)) {
+    reject(422, 'Choose a password that does not contain your email name or repeat one character.');
+  }
+  return password;
+}
 
 // Establishes who is calling, once per request. ChatGPT identity headers are set by the hosting platform, never by a browser.
 async function resolveIdentity(request, env) {
@@ -79,7 +96,7 @@ async function resolveIdentity(request, env) {
   if (session) {
     try {
       const check = await accessRpc(env, 'verify', {email: session.e, role: session.r, generation: session.g, sessionId: session.j});
-      if (check.valid === true) identity = {actor: 'qoq:' + session.r + ':' + session.e, email: session.e, organizer: session.r === 'organizer' && isReviewer(env, session.e), via: 'session', role: session.r, session};
+      if (check.valid === true) identity = {actor: 'qoq:' + session.r + ':' + session.e, email: session.e, organizer: session.r === 'organizer' && canUseOrganizerPassword(env, session.e), via: 'session', role: session.r, session};
     } catch { identity = {...identity, unavailable: true}; }
   }
   identities.set(request, identity);
@@ -89,7 +106,7 @@ function headerIdentity(request, env) {
   const enabled = env.QOQ_CHATGPT_SIGNIN !== 'off';
   const actor = enabled && request.headers.get('oai-authenticated-user-id');
   const email = ((enabled && request.headers.get('oai-authenticated-user-email')) || '').trim().toLowerCase();
-  return actor && email ? {actor, email, organizer: isReviewer(env, email), via: 'chatgpt', role: null} : {actor: '', email: '', organizer: false, via: null, role: null};
+  return actor && email ? {actor, email, organizer: isLegacyReviewer(env, email), via: 'chatgpt', role: null} : {actor: '', email: '', organizer: false, via: null, role: null};
 }
 
 const accessRpc = (env, action, data, identity = {actor: '', email: '', organizer: false}) =>
@@ -101,6 +118,30 @@ async function access(request, env, path, area) {
   if (path === '/api/access/me') {
     if (request.method !== 'GET') reject(405, 'Method not allowed.');
     return json({signedIn: Boolean(identity.actor), email: identity.email || null, via: identity.via, role: identity.role, organizer: identity.organizer});
+  }
+  if (path === '/api/access/alias-setup') {
+    if (!['org', 'preview'].includes(area)) reject(404, 'Not found.');
+    if (!['GET', 'POST'].includes(request.method)) reject(405, 'Method not allowed.');
+    if (!identity.actor) reject(401, 'Sign in to manage access.');
+    // Only the existing organizer can add the configured event login. The event account cannot bootstrap or reset itself.
+    if (!identity.organizer || !isLegacyReviewer(env, identity.email)) reject(403, 'This setup is reserved for the original organizer.');
+    const email = organizerAliasEmail(env);
+    if (request.method === 'GET') {
+      if (!email) return json({available: false});
+      const found = await qoqRpc(env, 'qoq_has_organizer_password', {p_email: email});
+      return json({available: true, email, passwordSet: found.passwordSet === true});
+    }
+    requireSameOrigin(request);
+    if (!email) reject(404, 'No additional organizer email is configured.');
+    await edgeLimit(request, env, 'organizer-alias-setup', 12, 600);
+    const input = await smallJson(request);
+    if (Object.keys(input).length !== 1 || !Object.hasOwn(input, 'password')) reject(422, 'Enter only the event account password.');
+    const hash = await hashSecret(checkedOrganizerPassword(input.password, email));
+    const result = await qoqRpc(env, 'qoq_add_organizer_password', {
+      p_actor: identity.actor, p_owner_email: identity.email, p_alias_email: email, p_password_hash: hash
+    });
+    if (result.created !== true) reject(409, 'A password is already set for this event account. It has not been changed.');
+    return json({created: true}, 201);
   }
   if (request.method !== 'POST') reject(405, 'Method not allowed.');
   requireSameOrigin(request);
@@ -116,9 +157,9 @@ async function access(request, env, path, area) {
     if (!['organizer', 'judge'].includes(role)) reject(404, 'Not found.');
     const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
     const secret = typeof input.secret === 'string' ? (role === 'judge' ? normalizeCode(input.secret) : input.secret) : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 || !secret || secret.length > 200) reject(422, 'Enter your email and ' + (role === 'judge' ? 'access code.' : 'password.'));
+    if (!validStaffEmail(email) || !secret || secret.length > 200) reject(422, 'Enter your email and ' + (role === 'judge' ? 'access code.' : 'password.'));
     const wrong = role === 'judge' ? 'That email and access code do not match an assigned judge.' : 'That email and password are not correct.';
-    const known = role === 'organizer' && !isReviewer(env, email) ? {} : await accessRpc(env, 'credential', {email, role});
+    const known = role === 'organizer' && !canUseOrganizerPassword(env, email) ? {} : await accessRpc(env, 'credential', {email, role});
     if (known.locked) reject(429, 'Too many attempts. Try again in 15 minutes.');
     const ok = await verifySecret(secret, known.hash);   // runs the full hash even when the account does not exist
     if (!known.hash) reject(401, wrong);
@@ -141,10 +182,7 @@ async function access(request, env, path, area) {
     return json({code});
   }
   if (path === '/api/access/password') {
-    const next = typeof input.password === 'string' ? input.password : '';
-    if (next.length < 12 || next.length > 200) reject(422, 'Use a password of at least 12 characters.');
-    const local = identity.email.split('@')[0];
-    if ((local.length >= 4 && next.toLowerCase().includes(local)) || /^(.)\1+$/.test(next)) reject(422, 'Choose a password that does not contain your email name or repeat one character.');
+    const next = checkedOrganizerPassword(input.password, identity.email);
     const current = await accessRpc(env, 'credential', {email: identity.email, role: 'organizer'});
     if (identity.session && current.generation !== identity.session.g) reject(401, 'The password changed. Sign in again.');
     // The alternate login can bootstrap an unset password, but cannot replace an existing one without knowing it.

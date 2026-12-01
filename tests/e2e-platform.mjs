@@ -21,19 +21,82 @@ function platform(t, extraEnv = {}) {
   throttle.exec(readFileSync(new URL('../drizzle/0001_throttle.sql', import.meta.url), 'utf8'));
   t.after(() => { dropDb(db); throttle.close(); });
   const upstream = fakeSupabase(db, media);
-  const control = {failRpc: null, loseAck: null};
+  const control = {failRpc: null, loseAck: null, resend: null};
   t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (String(url) === 'https://api.resend.com/emails') {
+      assert.ok(control.resend, 'Unexpected call to Resend');
+      return control.resend(init);
+    }
     if (control.failRpc && String(url).includes('/rpc/') && control.failRpc(JSON.parse(init.body))) return Response.json({message: 'upstream down'}, {status: 500});
     if (control.loseAck && String(url).includes('/rpc/') && control.loseAck(JSON.parse(init.body))) { await upstream(url, init); return Response.json({message: 'connection reset'}, {status: 502}); }
     return upstream(url, init);
   });
   const env = {QOQ_PUBLIC_VOTING_ENABLED:'yes',REVIEWER_EMAIL: 'owner@example.invalid', QOQ_SUPABASE_URL: 'https://synthetic.supabase.co', QOQ_PUBLISHABLE_KEY: 'public-test-key', QOQ_SERVER_SECRET: secret,
     QOQ_RATE_SALT: 'salt', DB: {prepare: sql => ({bind: (...a) => ({first: async () => throttle.prepare(sql).get(...a), run: async () => throttle.prepare(sql).run(...a)})})}, ...extraEnv};
-  const send = (host, path, {method = 'GET', headers = {}, json, body} = {}) => worker.fetch(new Request(host + path, {method,
-    headers: {origin: host, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env);
+  const send = (host, path, {method = 'GET', headers = {}, json, body, context} = {}) => worker.fetch(new Request(host + path, {method,
+    headers: {origin: host, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env, context);
   const act = async (host, name, headers, data = {}) => { const r = await send(host, '/api/competition/' + name, {method: 'POST', headers, json: data}); return {status: r.status, body: await r.json()}; };
   return {db, media, env, send, act, control};
 }
+
+test('Resend receipt and approval are distinct, committed, private and safe to retry', {skip}, async t => {
+  const {db, send, control, env} = platform(t,{QOQ_APPLICATION_EMAIL_ENABLED:'yes',QOQ_RESEND_API_KEY:'re_synthetic_key'});
+  const pending = [], mail = [];
+  const context = {waitUntil: p => pending.push(p)};
+  const flush = async () => await Promise.all(pending.splice(0));
+  const email = 'one@example.invalid', submissionId = randomUUID();
+  const submit = (overrides={}) => send(main,'/api/applications',{method:'POST',body:applicationForm({submissionId,email,...overrides}),context});
+  control.resend = init => {
+    assert.equal(init.redirect,'error');
+    assert.equal(init.headers.Authorization,'Bearer re_synthetic_key');
+    assert.match(init.headers['Idempotency-Key'],/^qoq-application-v1\/[a-z0-9-]{36}$/);
+    assert.equal(exec(db,'select count(*) from qoq_private.applications'),'1');
+    const body = JSON.parse(init.body);
+    assert.deepEqual(body.to,[email]);
+    assert.equal(body.from,'Queen of Quiapo <applications@mail.queenofquiapo.com>');
+    assert.equal(body.reply_to,'queenofquiapo@gmail.com');
+    const payload = JSON.stringify(body);
+    for (const privateValue of ['Juana Dela Cruz','09170000001','1999-01-05',submissionId]) assert.ok(!payload.includes(privateValue));
+    mail.push({body,key:init.headers['Idempotency-Key']});
+    return mail.length === 1 ? Response.json({message:'synthetic rate limit'},{status:429}) : Response.json({id:randomUUID()});
+  };
+  assert.equal((await submit({email:'one@example.invalid,two@example.invalid'})).status,422);
+  control.failRpc = data => data.p_action === 'create';
+  assert.equal((await submit()).status,503);
+  await flush(); assert.equal(mail.length,0);
+  control.failRpc = null;
+
+  const reply = await submit(); assert.equal(reply.status,201);
+  const {reference} = await reply.json();
+  await flush(); assert.equal(mail.length,1);
+  assert.match(mail[0].body.text,/receipt only/);
+  assert.ok(mail[0].body.text.includes(reference));
+  const one = '/api/reviewer/applications/'+reference;
+  const detail = async () => (await (await send(org,one,{headers:owner})).json()).application.applicationEmails;
+  const retry = (host, headers) => send(host,one+'/email',{method:'POST',headers,json:{to:['attacker@example.invalid']}});
+  assert.deepEqual(await detail(),{receipt:'queued'});
+  for (const [host,headers,result] of [[main,owner,404],[judgeHost,owner,404],[org,{},401],[org,stranger,403],[org,{...owner,origin:'https://evil.invalid'},403]]) assert.equal((await retry(host,headers)).status,result);
+  assert.equal((await submit()).status,200); await flush(); assert.equal(mail.length,1,'backoff applies before a retry');
+  exec(db,"update qoq_private.application_email_outbox set available_at=clock_timestamp()-interval '1 minute'");
+  assert.equal((await retry(org,owner)).status,200);
+  assert.deepEqual(mail[1],mail[0],'a retry sends the exact same message with the same idempotency key');
+  assert.deepEqual(await detail(),{receipt:'sent'});
+
+  const move = (status,headers=owner) => send(org,one+'/status',{method:'POST',json:{status},headers,context});
+  assert.equal((await move('approved')).status,409);
+  for (const status of ['under_review','qualified','screened']) assert.equal((await move(status)).status,200);
+  await flush(); assert.equal(mail.length,2);
+  assert.equal((await move('approved',stranger)).status,403);
+  assert.equal((await move('approved')).status,200);
+  await flush(); assert.equal(mail.length,3);
+  assert.match(mail[2].body.text,/confirmed that you passed initial screening/);
+  assert.notEqual(mail[2].key,mail[0].key);
+  assert.deepEqual(await detail(),{receipt:'sent',screening_passed:'sent'});
+  assert.equal((await retry(org,owner)).status,200); assert.equal(mail.length,3);
+  delete env.QOQ_APPLICATION_EMAIL_ENABLED;
+  assert.equal((await retry(org,owner)).status,409);
+  assert.equal(await detail(),undefined);
+});
 function applicationForm(overrides = {}) {
   const form = new FormData();
   const fields = {submissionId: randomUUID(), legalName: 'Juana Dela Cruz', femaleName: 'Reyna Juana', email: 'juana@example.invalid', mobile: '09170000001', locality: 'Quiapo, Manila',

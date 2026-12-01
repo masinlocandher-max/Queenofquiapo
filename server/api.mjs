@@ -205,17 +205,18 @@ async function applicationAvailability(env) {
     screeningStartsAt:window.screeningStartsAt,screeningEndsAt:window.screeningEndsAt,screeningVenue:window.screeningVenue};
 }
 
-async function recoverApplication(request, env) {
+async function recoverApplication(request, env, ctx) {
   requireSameOrigin(request);
   const token = request.headers.get('x-application-token') || '';
   if (!UUID.test(token)) reject(404,'No receipt was found for this form.');
   const requestKey = await digest(encode.encode(token));
   const row = await intakeRpc(env,'find',{requestKey});
   if (!row.reference) reject(404,'No receipt was found for this form.');
+  kickApplicationEmail(ctx,env,row.reference,'receipt');
   return json(applicationReceipt(row));
 }
 
-async function submit(request, env) {
+async function submit(request, env, ctx) {
   requireSameOrigin(request);
   const form = await readMultipart(request);
   const allowed = new Set(['legalName','femaleName','email','mobile','locality','heightCm','bustIn','waistIn','hipsIn',
@@ -243,7 +244,7 @@ async function submit(request, env) {
   if (passportStatus && !['yes','no'].includes(passportStatus)) reject(422,'Choose Yes or No for passport status, or leave it blank.');
   const email = field(form,'email',254).toLowerCase(), mobile = field(form,'mobile',32,true);
   const locality = field(form,'locality',120);
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) reject(422, 'Check your email address.');
+  if (!singleMailbox(email)) reject(422, 'Check your email address.');
   const profile = {legalName,femaleName,email,mobile,locality,heightCm:measurement(form,'heightCm'),bustIn:measurement(form,'bustIn'),
     waistIn:measurement(form,'waistIn'),hipsIn:measurement(form,'hipsIn'),talent:field(form,'talent',160,true),
     experience:field(form,'experience',240,true),motivation:field(form,'motivation',600,true),consentVersion:CONSENT_VERSION,
@@ -254,7 +255,10 @@ async function submit(request, env) {
     Object.values(profile),portraitHash,swimsuitHash,''
   ])));
   const prior = await find();
-  if (prior.reference) return receiptForRetry(prior, fingerprint);
+  if (prior.reference) {
+    kickApplicationEmail(ctx,env,prior.reference,'receipt');
+    return receiptForRetry(prior, fingerprint);
+  }
   if (!(await applicationAvailability(env)).open) reject(409,'Applications are not open.');
 
   const reference = 'QOQ-' + crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase();
@@ -267,19 +271,28 @@ async function submit(request, env) {
     await mediaStore(env).put(owned[1], swimsuit.bytes, {httpMetadata:{contentType:swimsuit.type}});
     inserting = true;
     const result = await qoqRpc(env,'qoq_intake_2027',{p_action:'create',p_data:{reference,requestKey,fingerprint,storageKey,profile,portraitType:portrait.type,swimsuitType:swimsuit.type}});
-    if (result.reference) return json(applicationReceipt(result),201);
+    if (result.reference) {
+      kickApplicationEmail(ctx,env,result.reference,'receipt');
+      return json(applicationReceipt(result),201);
+    }
   } catch (err) {
     if (inserting) {
       // A database acknowledgement can be lost after commit. Preserve a committed record and its uploads.
       const saved = await find();
-      if (saved?.reference === reference) return receiptForRetry(saved, fingerprint);
+      if (saved?.reference === reference) {
+        kickApplicationEmail(ctx,env,saved.reference,'receipt');
+        return receiptForRetry(saved, fingerprint);
+      }
     }
     await mediaStore(env).delete(owned);
     throw err;
   }
   await mediaStore(env).delete(owned);
   const winner = await find();
-  if (winner.reference) return receiptForRetry(winner,fingerprint);
+  if (winner.reference) {
+    kickApplicationEmail(ctx,env,winner.reference,'receipt');
+    return receiptForRetry(winner,fingerprint);
+  }
   reject(503, 'The application could not be saved. Please retry.');
 }
 
@@ -318,7 +331,7 @@ async function withdraw(request,env,reference) {
 }
 
 const APPLICATION_STATUSES = ['submitted','under_review','correction_requested','qualified','screened','approved','not_selected','withdrawn'];
-async function review(request, env, pathname) {
+async function review(request, env, pathname, ctx) {
   requireReviewer(request,env);
   const reviewer = eventIdentity(request, env).email;
   if (pathname === '/api/reviewer/export.csv') {
@@ -343,6 +356,14 @@ async function review(request, env, pathname) {
   const parts = suffix.split('/').slice(1);
   const [reference, kind] = parts;
   if (!REFERENCE.test(reference || '') || parts.length>2) reject(404, 'Application not found.');
+  if (request.method === 'POST' && kind === 'email') {
+    requireSameOrigin(request);
+    if (!applicationEmailEnabled(env)) reject(409,'Application email delivery is not enabled.');
+    await edgeLimit(request,env,'application-email',30,60);
+    await processApplicationEmail(env,reference,'receipt');
+    await processApplicationEmail(env,reference,'screening_passed');
+    return json({applicationEmails: await applicationEmailRpc(env,'summary',{reference})});
+  }
   if (request.method === 'POST' && ['status','note','promote'].includes(kind)) {
     // Review decisions. The reviewer identity comes from the verified sign-in, never from the request body.
     requireSameOrigin(request);
@@ -351,7 +372,9 @@ async function review(request, env, pathname) {
     const note = typeof input.note === 'string' ? input.note.slice(0,1000) : '';
     if (kind === 'status') {
       if (!APPLICATION_STATUSES.includes(input.status)) reject(422, 'Choose a valid status.');
-      return json(await intakeRpc(env,'setStatus',{reference,status:input.status,note,actor:reviewer}));
+      const result = await intakeRpc(env,'setStatus',{reference,status:input.status,note,actor:reviewer});
+      if (input.status === 'approved') kickApplicationEmail(ctx,env,reference,'screening_passed');
+      return json(result);
     }
     if (kind === 'note') return json(await intakeRpc(env,'note',{reference,note,actor:reviewer}));
     return json(await intakeRpc(env,'promote',{reference,actor:reviewer}));
@@ -373,15 +396,18 @@ async function review(request, env, pathname) {
   }
   const {storageKey,portraitType,swimsuitType,...application} = row;
   if (application.termsVersion===CONSENT_VERSION) application.ageAtScreening=ageOnScreeningDate(application.birthDate);
+  if (applicationEmailEnabled(env)) {
+    application.applicationEmails = await applicationEmailRpc(env,'summary',{reference}).catch(()=>null);
+  }
   return json({application});
 }
 
-export async function handleApi(request,env) {
+export async function handleApi(request,env,ctx) {
   try {
     const path = new URL(request.url).pathname;
     if (path === '/api/applications') {
       if (request.method !== 'POST') reject(405,'Method not allowed.');
-      return await submit(request,env);
+      return await submit(request,env,ctx);
     }
     if (path === '/api/applications/status') {
       if (request.method !== 'POST') reject(405,'Method not allowed.');
@@ -393,12 +419,12 @@ export async function handleApi(request,env) {
     }
     if (path === '/api/applications/receipt') {
       if (request.method !== 'POST') reject(405,'Method not allowed.');
-      return await recoverApplication(request,env);
+      return await recoverApplication(request,env,ctx);
     }
     if (request.method==='DELETE' && path.startsWith('/api/applications/')) {
       return await withdraw(request,env,path.slice('/api/applications/'.length));
     }
-    if (path===APPLICATIONS || path.startsWith(APPLICATIONS+'/') || path==='/api/reviewer/export.csv') return await review(request,env,path);
+    if (path===APPLICATIONS || path.startsWith(APPLICATIONS+'/') || path==='/api/reviewer/export.csv') return await review(request,env,path,ctx);
     reject(404,'Not found.');
   } catch (error) {
     if (error instanceof IntakeError) return json({error:error.message},error.status);

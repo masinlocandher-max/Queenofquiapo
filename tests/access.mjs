@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../dist/server/index.js';
-import {available, createDb, dropDb, exec, fakeSupabase, secret} from './helpers/db.mjs';
+import {available, createDb, dropDb, exec, fakeSupabase, rpc, secret} from './helpers/db.mjs';
 
 const skip = !available() && 'PostgreSQL test server is not available';
 const main = 'https://queenofquiapo.com', org = 'https://org.queenofquiapo.com', judgeHost = 'https://judge.queenofquiapo.com', preview = 'https://queen-of-quiapo.fbautisat23.chatgpt.site';
@@ -87,6 +87,94 @@ test('ten wrong attempts lock the account for fifteen minutes, even against the 
   assert.match(exec(db, "select count(*) from qoq_private.audit where action='access.locked'"), /^1$/);
   exec(db, "update qoq_private.credentials set locked_until=now()-interval '1 second'");
   assert.equal((await login(org, ownerEmail, ownerPassword, {ip: '203.0.113.52'})).status, 200);
+});
+
+test('an additional organizer email requires its own site password and preserves the existing organizer', {skip}, async t => {
+  const alias = 'organizer-alias@example.invalid', aliasPassword = 'Separate credential for the event desk';
+  const {db, env, send, login, act} = platform(t, {QOQ_ORGANIZER_EMAIL: '  Organizer-Alias@Example.invalid  '});
+  const aliasHeaders = {'oai-authenticated-user-id': 'alias-id', 'oai-authenticated-user-email': alias};
+  const password = (body, options = {}) => send(org, '/api/access/password', {method: 'POST', json: body, ...options});
+  setOrganizerPassword(db, ownerEmail, ownerPassword);
+
+  assert.equal((await send(org, '/', {headers: chatgptOwner})).status, 200);
+  assert.equal((await send(org, '/', {headers: aliasHeaders})).status, 403);
+  assert.equal((await password({password: 'Not a setup path by header'}, {headers: aliasHeaders})).status, 403);
+  assert.equal((await login(org, alias, aliasPassword)).status, 401);   // configuration alone grants nothing
+  setOrganizerPassword(db, alias, aliasPassword);
+  assert.equal((await login(org, alias, ownerPassword)).status, 401);
+  assert.equal((await login(judgeHost, alias, aliasPassword)).status, 401);   // an organizer password is not a judge code
+  assert.equal((await send(org, '/', {headers: aliasHeaders})).status, 403);  // even after provisioning
+  const owner = (await login(org, ownerEmail, ownerPassword)).cookie;
+  const signedIn = await login(org, alias.toUpperCase(), aliasPassword);
+  assert.equal(signedIn.status, 200);
+  assert.deepEqual(await (await send(org, '/api/access/me', {cookie: signedIn.cookie})).json(),
+    {signedIn: true, email: alias, via: 'session', role: 'organizer', organizer: true});
+  assert.equal((await send(org, '/', {cookie: signedIn.cookie})).status, 200);
+  assert.equal((await send(org, '/api/reviewer/applications', {cookie: signedIn.cookie})).status, 200);
+  assert.equal((await act(org, 'organizer.accessStatus', signedIn.cookie)).body.organizer.hasPassword, true);
+  assert.equal((await act(judgeHost, 'judge.ballot', signedIn.cookie)).status, 401);   // host binding
+  assert.equal((await password({password: 'A changed access phrase'}, {cookie: signedIn.cookie})).status, 401);
+  const changed = await password({current: aliasPassword, password: 'A changed access phrase'}, {cookie: signedIn.cookie});
+  assert.equal(changed.status, 200);
+  const aliasCookie = changed.headers.get('set-cookie').split(';')[0];
+  assert.equal((await send(org, '/', {cookie: signedIn.cookie})).status, 401);
+  assert.equal((await send(org, '/', {cookie: aliasCookie})).status, 200);
+  assert.equal((await send(org, '/', {cookie: owner})).status, 200);   // alias rotation does not reset the existing organizer
+
+  // Turning off the optional email revokes its organizer privileges, including for a live session.
+  delete env.QOQ_ORGANIZER_EMAIL;
+  assert.equal((await send(org, '/', {cookie: aliasCookie})).status, 403);
+  assert.equal((await login(org, alias, 'A changed access phrase')).status, 401);
+  assert.equal((await send(org, '/', {cookie: owner})).status, 200);
+  assert.equal((await send(org, '/', {headers: chatgptOwner})).status, 200);
+});
+
+test('only the original organizer can set the configured event password once from the desk', {skip}, async t => {
+  const alias = 'event-account@example.invalid', pw = 'A dedicated passphrase for the organizer desk', alternate = 'A different phrase for the event desk';
+  const {db, env, send, login} = platform(t, {QOQ_ORGANIZER_EMAIL: alias});
+  const endpoint = '/api/access/alias-setup';
+  const get = (headers = {}) => send(org, endpoint, {headers});
+  const post = (body, headers = chatgptOwner, host = org, cookie) => send(host, endpoint, {method: 'POST', headers, json: body, cookie});
+  const aliasHeaders = {'oai-authenticated-user-id': 'alias-id', 'oai-authenticated-user-email': alias};
+  assert.equal((await get()).status, 401);
+  assert.equal((await get(aliasHeaders)).status, 403);
+  assert.equal((await post({password: pw}, aliasHeaders)).status, 403);
+  assert.equal((await post({password: pw}, chatgptOwner, judgeHost)).status, 404);
+  assert.equal((await post({password: pw}, {...chatgptOwner, origin: 'https://outside.invalid'})).status, 403);
+  assert.equal((await post({email: 'different@example.invalid', password: pw})).status, 422);
+  assert.equal((await post({password: 'short'})).status, 422);
+  assert.equal((await post({password: 'event-account good length'})).status, 422);
+  assert.deepEqual(await (await get(chatgptOwner)).json(), {available: true, email: alias, passwordSet: false});
+  const html = await (await send(org, '/', {headers: chatgptOwner})).text();
+  assert.match(html, /<form id="alias-form" method="post" action="\/api\/access\/alias-setup" hidden/);
+  assert.match(html, /<button class="btn" type="submit" disabled>Set event account password<\/button>/);
+
+  // The legacy provider account has no site password and remains the same verified organizer afterwards.
+  assert.equal(exec(db, "select count(*) from qoq_private.credentials where role='organizer'"), '0');
+  const attempts = await Promise.all([post({password: pw}), post({password: alternate})]);
+  const statuses = attempts.map(r => r.status);
+  assert.deepEqual([...statuses].sort(), [201, 409]);
+  assert.deepEqual(await attempts[statuses.indexOf(201)].json(), {created: true});
+  assert.equal((await post({password: 'Another unrelated phrase'})).status, 409);   // never a reset
+  assert.deepEqual(await (await get(chatgptOwner)).json(), {available: true, email: alias, passwordSet: true});
+  assert.equal(exec(db, "select count(*) from qoq_private.credentials where role='organizer'"), '1');
+  assert.equal(exec(db, "select count(*) from qoq_private.audit where action='access.organizerAliasCreated'"), '1');
+  const winner = statuses[0] === 201 ? pw : alternate;
+  const loser = statuses[0] === 201 ? alternate : pw;
+  assert.equal((await login(org, alias, loser)).status, 401);
+  const activeAlias = await login(org, alias, winner);
+  assert.equal(activeAlias.status, 200);
+  assert.equal((await post({password: alternate}, {}, org, activeAlias.cookie)).status, 403);
+  assert.equal((await send(org, '/', {headers: chatgptOwner})).status, 200);
+
+  // Administrative writes require the private Worker secret. The direct denial is tested only on a disposable database.
+  const denied = await rpc(db, 'qoq_add_organizer_password', {p_secret: '', p_actor: 'test', p_owner_email: ownerEmail, p_alias_email: alias, p_password_hash: null});
+  assert.equal(denied.error?.code, '42501');
+
+  env.QOQ_ORGANIZER_EMAIL = ownerEmail;
+  assert.deepEqual(await (await get(chatgptOwner)).json(), {available: false});
+  assert.equal((await post({password: pw})).status, 404);
+  assert.equal((await send(org, '/', {headers: chatgptOwner})).status, 200);
 });
 
 test('judges sign in with an access code the organizer issues, resets and revokes', {skip}, async t => {

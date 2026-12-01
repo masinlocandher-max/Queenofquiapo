@@ -54,6 +54,60 @@
     perform(async () => { await post('password', {current: pw.current.value, password: pw.password.value}); pw.reset(); el('pw-editor').open = false; await load(); announce('Password saved. Other signed-in devices have been signed out.'); });
   });
 
+  const aliasForm = el('alias-form');
+  const aliasSubmit = aliasForm.querySelector('[type=submit]');
+  const aliasStatus = (message, error = false) => {
+    const target = el('alias-feedback');
+    target.textContent = message;
+    target.classList.toggle('error', error);
+  };
+  let aliasAvailable = false, aliasBusy = false, aliasChecked = false;
+  function renderAlias(data) {
+    aliasAvailable = data?.available === true && typeof data.email === 'string';
+    el('alias-setup').hidden = !aliasAvailable;
+    if (!aliasAvailable) return;
+    const set = data.passwordSet === true;
+    pill(el('alias-pill'), set ? 'Password set' : 'Setup available', set ? 'good' : 'warn');
+    el('alias-intro').textContent = set ? data.email + ' can sign in with its Queen of Quiapo site password. To test without signing out here, use a private browser window.'
+      : 'Set up a separate password for the event email. This does not change your own account.';
+    el('alias-email').value = data.email;
+    aliasForm.hidden = set;
+    aliasSubmit.disabled = set || aliasBusy;
+  }
+  async function loadAlias() {
+    const response = await fetch('/api/access/alias-setup', {credentials: 'same-origin', cache: 'no-store', headers: {Accept: 'application/json'}});
+    if (response.status === 403 || response.status === 404) { aliasChecked = true; renderAlias(null); return; }
+    if (!response.ok) throw Error();
+    renderAlias(await response.json());
+    aliasChecked = true;
+  }
+  aliasForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!aliasAvailable || aliasBusy || !aliasForm.reportValidity()) return;
+    if (aliasForm.password.value !== aliasForm.again.value) { aliasStatus('The two site passwords are different.', true); aliasForm.again.focus(); return; }
+    aliasBusy = true; aliasSubmit.disabled = true; aliasStatus('Setting the event account password…');
+    try {
+      const response = await fetch('/api/access/alias-setup', {method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: JSON.stringify({password: aliasForm.password.value})});
+      const body = await response.json().catch(() => null);
+      if (response.ok && body?.created === true) {
+        const email = el('alias-email').value;
+        aliasForm.reset(); renderAlias({available: true, email, passwordSet: true});
+        aliasStatus('Event account password set. Your original organizer access is unchanged.');
+      } else if (response.status === 409) {
+        aliasForm.reset(); await loadAlias();
+        aliasStatus('A password is already set. Nothing was changed.', true);
+      } else if (response.status < 500 && typeof body?.error === 'string') {
+        aliasStatus(body.error, true);
+      } else throw Error();
+    } catch {
+      aliasStatus('Setup could not be confirmed. Refresh the organizer desk to check whether the password was saved.', true);
+    } finally {
+      aliasBusy = false;
+      aliasSubmit.disabled = !aliasAvailable || aliasForm.hidden;
+    }
+  });
+
   function renderAward() {
     const voting = state.voting?.state?.voting;
     const ready = Boolean(award?.ready);
@@ -80,5 +134,10 @@
     state.access = access; renderAccess(); renderAward();
   }
   let loading = false;
-  window.QOQ.onChange(() => { if (loading) return; loading = true; load().catch(error => announce(error.message, true)).finally(() => { loading = false; }); });
+  window.QOQ.onChange(() => {
+    if (loading) return;
+    loading = true;
+    if (!aliasChecked) loadAlias().catch(() => {});
+    load().catch(error => announce(error.message, true)).finally(() => { loading = false; });
+  });
 })();

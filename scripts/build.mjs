@@ -32,7 +32,7 @@ for (const [name, marker] of [['screening', '/schedule/index.html'], ['anthem', 
   assets[marker][1] = assets[marker][1].replace('<!-- video:' + name + ' -->', videos[name] || '');
 }
 const api=await readFile(join(root,'server/api.mjs'),'utf8');
-const helpers=(await Promise.all(['storage','competition','payments','access'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');
+const helpers=(await Promise.all(['storage','competition','payments','access','application-email'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');
 const router=await readFile(join(root,'server/worker.mjs'),'utf8');
 if(!api.includes('function handleApi('))throw Error('Missing application API handler');
 await mkdir(join(root,'dist/server'),{recursive:true});

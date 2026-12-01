@@ -5,12 +5,20 @@
   const birthDateLabel = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
     ? new Intl.DateTimeFormat('en-PH', {dateStyle:'long', timeZone:'UTC'}).format(new Date(value + 'T00:00:00Z'))
     : null;
-  const names = {submitted:'Submitted', under_review:'Under review', correction_requested:'Correction requested', qualified:'Qualified for screening', screened:'Screening completed', approved:'Approved', not_selected:'Not selected', withdrawn:'Withdrawn'};
+  const names = {submitted:'Submitted', under_review:'Under review', correction_requested:'Correction requested', qualified:'Qualified for screening', screened:'Screening completed', approved:'Approved (screening passed)', not_selected:'Not selected', withdrawn:'Withdrawn'};
   const tones = {approved:'good', qualified:'good', screened:'good', not_selected:'bad', withdrawn:'bad', correction_requested:'warn', under_review:'warn'};
   const next = {submitted:['under_review','withdrawn'], under_review:['qualified','correction_requested','not_selected','withdrawn'], correction_requested:['under_review','not_selected','withdrawn'],
     qualified:['screened','not_selected','withdrawn'], screened:['approved','not_selected','withdrawn'], approved:['withdrawn'], not_selected:['under_review'], withdrawn:[]};
   let cursor = null, selected = null, filter = '', busy = false;
   const status = (text, error) => { el('status').textContent = text; el('status').classList.toggle('error-text', Boolean(error)); };
+  function showEmails(items) {
+    el('app-email').hidden = items === undefined;
+    if (items === undefined) return;
+    const labels = {queued:'Queued',sent:'Accepted by Resend',failed:'Needs attention',cancelled:'Cancelled',suppressed:'Skipped after repeated receipts to this address'};
+    const rows = [['receipt','Receipt'],['screening_passed','Screening acceptance']].filter(([kind]) => labels[items?.[kind]]);
+    el('app-email-status').textContent = items === null ? 'Email status is temporarily unavailable.' : rows.length ? rows.map(([kind,label]) => label + ' — ' + labels[items[kind]]).join('. ') + '.' : 'No automatic emails are recorded for this application.';
+    el('app-email-retry').hidden = !rows.some(([kind]) => items[kind] === 'queued');
+  }
   async function request(url, options = {}) {
     const response = await fetch(url, {cache:'no-store', credentials:'same-origin', ...options, headers:{Accept:'application/json', ...(options.body ? {'Content-Type':'application/json'} : {})}});
     if (response.status === 401 || response.status === 403) {
@@ -62,6 +70,7 @@
       }
       if (!actions.childElementCount) actions.append(make('p', 'No further status changes are available.', 'small'));
       el('app-promote').hidden = !(entry.status === 'approved' && !entry.candidateId);
+      showEmails(entry.applicationEmails);
       const data = [['Reference', reference], ['Received (PH time)', when(entry.submittedAt)], ['Legal name', entry.legalName], ['Pageant name', entry.femaleName],
         ['Date of birth', birthDateLabel(entry.birthDate)], ['Age on screening day', Number.isInteger(entry.ageAtScreening) ? entry.ageAtScreening : null], ['Nationality', entry.nationality],
         ['Passport', entry.passportStatus === 'yes' ? 'Has a passport' : entry.passportStatus === 'no' ? 'Does not have a passport' : 'Not provided'],
@@ -87,10 +96,22 @@
     catch (e) { status(e.message, true); el('status').scrollIntoView({block:'nearest'}); } finally { busy = false; }
   }
   function decide(target) {
-    if (['withdrawn','not_selected','approved'].includes(target) && !window.confirm('Mark this application as ' + names[target].toLowerCase() + '?')) return;
+    if (target === 'approved' && !window.confirm('Confirm this applicant passed screening? This queues a private acceptance email. It does not publish their name.')) return;
+    if (['withdrawn','not_selected'].includes(target) && !window.confirm('Mark this application as ' + names[target].toLowerCase() + '?')) return;
     act('status', {status: target, note: el('app-note').value.trim()}, 'Status updated to ' + names[target].toLowerCase() + '.');
   }
   el('app-add-note').addEventListener('click', () => { if (el('app-note').value.trim()) act('note', {note: el('app-note').value.trim()}, 'Note saved.'); });
+  el('app-email-retry').addEventListener('click', async () => {
+    if (!selected || el('app-email-retry').disabled) return;
+    const reference = selected;
+    el('app-email-retry').disabled = true;
+    try {
+      const data = await request(endpoint + '/' + encodeURIComponent(reference) + '/email', {method:'POST',body:'{}'});
+      if (selected === reference) showEmails(data.applicationEmails);
+    } catch (e) {
+      if (selected === reference) el('app-email-status').textContent = e.message;
+    } finally { el('app-email-retry').disabled = false; }
+  });
   el('app-promote').addEventListener('click', () => { if (window.confirm('Add this applicant to the official roster? Only her pageant name is copied. She stays unpublished until you assign a number, record her publicity clearance and publish.')) act('promote', {}, 'Added to the official roster. Finish her entry under Candidates.'); });
   el('back').addEventListener('click', () => { selected = null; el('detail').hidden = true; el('pictures').replaceChildren(); load(true); });
   el('more').addEventListener('click', () => load());

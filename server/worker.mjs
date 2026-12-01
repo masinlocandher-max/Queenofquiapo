@@ -20,7 +20,7 @@ const fanLink = /<a\b[^>]*\bhref="\/(?:about|vote|voting-rules|candidates|result
 const fanSection = /<section\b[^>]*\bdata-public-voting\b[^>]*>[\s\S]*?<\/section>/gi;
 
 export default {
-  async fetch(request,env) {
+  async fetch(request,env,ctx) {
     const url=new URL(request.url),area=domainArea(url.hostname),path=url.pathname;
     const common={'X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'};
     if(area!=='preview')common['Strict-Transport-Security']='max-age=31536000';
@@ -50,7 +50,7 @@ export default {
         if(path.startsWith('/api/applications')&&!['preview','public'].includes(area))return hidden();
         if(path==='/api/applications'&&request.method==='POST')await edgeLimit(request,env,'intake',60,600);   // Screening Day: many applicants on one venue Wi-Fi
         if(path.startsWith('/api/applications/')&&['POST','DELETE'].includes(request.method))await edgeLimit(request,env,'applicant',60,600);   // status checks and withdrawals
-        return await handleApi(request,env);
+        return await handleApi(request,env,ctx);
       }catch(e){return json({error:e instanceof IntakeError?e.message:'The service is temporarily unavailable. Please try again.'},e instanceof IntakeError?e.status:503);}
     }
     if(!['HEAD','GET'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...common,Allow:'GET, HEAD'}});
