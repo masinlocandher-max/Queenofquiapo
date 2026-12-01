@@ -1,4 +1,4 @@
-/* Public voting uses pageant programme typography, not product illustrations. */
+/* Voting visuals share the pageant's typography and single optimized gem atlas. */
 .stone-store {
   padding-block: clamp(3.25rem, 7vw, 6rem);
   background: #f2e4dd;
@@ -31,14 +31,30 @@
   border-radius: 3px;
   font: 600 .875rem/1.45 var(--sans);
 }
-.store-grid, .page-vote .package-grid {
+.store-how-title {
+  margin: 0 0 .8rem;
+  color: #481628;
+  font: 400 clamp(1.45rem, 3vw, 1.9rem)/1.2 var(--serif);
+}
+.store-how, .page-vote .package-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(.75rem, 2vw, 1.25rem);
   align-items: stretch;
 }
-.stone-product { display: block; min-width: 0; color: inherit; text-decoration: none; }
-.stone-product:focus-visible, .page-vote .choice:has(input:focus-visible) {
+.store-how { list-style: none; padding: 0; margin: 0; }
+.store-how li {
+  display: flex;
+  min-width: 0;
+  gap: .9rem;
+  padding: 1.15rem 1rem;
+  border-top: 1px solid #bd8c92;
+  background: #fff6ed;
+}
+.store-how li > span { color: #8a3151; font: 400 1.35rem/1.2 var(--serif); }
+.store-how strong { color: #481628; font: 650 .95rem/1.45 var(--sans); }
+.store-how li p { margin: .3rem 0 0; color: #674550; font: 400 .875rem/1.55 var(--sans); }
+.page-vote .choice:has(input:focus-visible) {
   outline: 3px solid #8a1648;
   outline-offset: 4px;
 }
@@ -51,11 +67,31 @@
   padding: clamp(.85rem, 1.7vw, 1.35rem);
   border: 1px solid #b98d89;
   border-top: 3px solid #76213c;
-  border-radius: 4px;
+  border-radius: 6px;
   text-align: left;
   color: #41152a;
   background: #fffaf4;
 }
+.ticket-art {
+  display: grid;
+  place-items: center;
+  min-block-size: clamp(5.4rem, 13vw, 8.6rem);
+  padding: .32rem;
+  isolation: isolate;
+  border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 58%, var(--gem-glow, #57384d), #260e22 72%, #240d20);
+}
+.ticket-gem {
+  width: clamp(4.7rem, 12vw, 7.7rem);
+  aspect-ratio: 1;
+  background: url('/assets/voting-gems.webp') var(--gem-x, 0%) var(--gem-y, 0%) / 300% 200% no-repeat;
+}
+.ticket-art--quartz   { --gem-x: 0%;   --gem-y: 0%;   --gem-glow: #635259; }
+.ticket-art--amethyst { --gem-x: 50%;  --gem-y: 0%;   --gem-glow: #5a365d; }
+.ticket-art--sapphire { --gem-x: 100%; --gem-y: 0%;   --gem-glow: #354569; }
+.ticket-art--emerald  { --gem-x: 0%;   --gem-y: 100%; --gem-glow: #34584d; }
+.ticket-art--ruby     { --gem-x: 50%;  --gem-y: 100%; --gem-glow: #692b47; }
+.ticket-art--diamond  { --gem-x: 100%; --gem-y: 100%; --gem-glow: #6a545a; }
 .ticket-heading { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
 .ticket-icon {
   width: 1.125rem;
@@ -108,8 +144,8 @@
   text-decoration: underline;
   text-underline-offset: .23em;
 }
-.stone-product:hover .editorial-ticket, .page-vote .choice:hover .editorial-ticket { border-color: #862149; }
-.stone-product:hover .ticket-action { text-decoration-thickness: 2px; }
+.page-vote .choice:hover .editorial-ticket { border-color: #862149; }
+.page-vote .choice:hover .ticket-action { text-decoration-thickness: 2px; }
 .page-vote .choice:has(input:checked) .editorial-ticket {
   border-color: #8b1947;
   box-shadow: 0 0 0 2px #8b1947;
@@ -152,13 +188,13 @@
   text-decoration: underline;
   text-underline-offset: .23em;
 }
-.store-loading { grid-column: 1/-1; font: 400 1rem/1.6 var(--sans); }
 @media (max-width: 760px) {
   .store-heading { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
-  .store-grid, .page-vote .package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .store-how { grid-template-columns: 1fr; gap: .6rem; }
+  .page-vote .package-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 360px) {
-  .store-grid, .page-vote .package-grid { grid-template-columns: minmax(0, 1fr); }
+  .page-vote .package-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .page-vote .linked-ticket {outline: 2px solid #8b1947; outline-offset: -1px; background: #fff0e8;}
