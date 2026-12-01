@@ -24,15 +24,19 @@ test('application requirements are available before the form and match the priva
   assert.match(read('public/apply.js'), /screening-2027-v2/);
 });
 
-test('both photo samples are bundled and described inside the requirements dialog', () => {
+test('the requirements show framing guides, not photos of a person, and imply no styling or body type', () => {
   const form = read('public/apply/index.html');
   const dialog = form.match(/<dialog id="application-requirements"[\s\S]*?<\/dialog>/)?.[0];
   assert.ok(dialog);
-  for (const photo of ['headshot', 'swimsuit']) {
-    const asset = `assets/screening-sample-${photo}.webp`;
-    assert.match(dialog, new RegExp(`<img[^>]*src="/${asset}"[^>]*alt="[^"]+"`));
-    const image = readFileSync(new URL(`../public/${asset}`, import.meta.url));
-    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+  assert.doesNotMatch(form, /screening-sample/);
+  for (const guide of ['headshot', 'fullbody']) {
+    assert.match(dialog, new RegExp(`<img[^>]*src="/assets/photo-guide-${guide}\\.svg"[^>]*alt="Photo guide, not a candidate:`));
+    const svg = read(`public/assets/photo-guide-${guide}.svg`);
+    assert.match(svg, /PHOTO GUIDE · NOT A CANDIDATE/);
+    assert.doesNotMatch(svg, /<script|href=|<image/i);
   }
-  assert.match(dialog, /don’t need to copy the pose or styling/);
+  assert.equal((dialog.match(/Photo guide · not a candidate/g) || []).length, 2);
+  assert.match(dialog, /no particular styling, shoes or body type is expected/);
+  assert.match(dialog, /<input id="requirements-agreement" type="checkbox" required>/);   // unchecked until the applicant agrees
+  assert.doesNotMatch(form, /ml-tucay/);                                                     // the reigning queen's portrait is never an example
 });

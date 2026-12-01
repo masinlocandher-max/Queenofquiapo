@@ -261,7 +261,6 @@
     tab.set(savedReceipt,{reference:result.reference,edition:result.edition || null,submittedAt:result.submittedAt || null,key:submissionToken});
     tab.drop(marker);
     el('receipt-reference').textContent = result.reference;
-    el('receipt-key').textContent = submissionToken;
     el('receipt-edition').textContent = result.edition || 'Queen of Quiapo 2027';
     el('receipt-time').textContent = formatTime(result.submittedAt) || 'Recorded by the screening team';
     el('receipt-note').textContent = note; el('receipt-note').hidden = !note;
@@ -400,11 +399,11 @@
     catch { el('receipt-feedback').textContent = 'Copy is unavailable. Select the reference number above, or download your receipt.'; }
   });
   el('receipt-clear').addEventListener('click', () => {
-    if (!window.confirm('Clear this receipt from this tab? Before clearing it, save your reference number and your private withdrawal key. Your application will not be withdrawn.')) return;
+    if (!window.confirm('Clear this receipt from this tab? Before clearing it, save or download your reference number. Your application will not be withdrawn.')) return;
     tab.drop(savedReceipt); tab.drop(marker);
-    el('receipt-reference').textContent = el('receipt-key').textContent = el('receipt-feedback').textContent = '';
+    el('receipt-reference').textContent = el('receipt-feedback').textContent = '';
     el('withdraw-options').open = false;
-    el('withdraw-error').hidden = true; el('withdraw-key-copy').textContent = 'Copy private key';
+    el('withdraw-error').hidden = true;
     submissionToken = crypto.randomUUID(); form.elements.submissionId.value = submissionToken;
     started = false; available = false;
     steps.forEach(part => { part.hidden = true; });
@@ -414,13 +413,8 @@
     checkAvailability();
     el('application-state').scrollIntoView({block:'start'});
   });
-  el('withdraw-key-copy').addEventListener('click', async () => {
-    const key = el('receipt-key'), control = el('withdraw-key-copy');
-    try { await navigator.clipboard.writeText(key.textContent); control.textContent = 'Private key copied'; }
-    catch { const range = document.createRange(); range.selectNodeContents(key); getSelection().removeAllRanges(); getSelection().addRange(range); control.textContent = 'Private key selected'; }
-  });
   el('receipt-download').addEventListener('click', () => {
-    const text = ['QUEEN OF QUIAPO 2027 — APPLICATION RECEIPT', 'Reference: ' + el('receipt-reference').textContent, 'Received: ' + el('receipt-time').textContent, 'Status: Submitted for screening', '', ...[...receipt.querySelectorAll(':scope > p')].filter(p => p.id !== 'receipt-feedback').map(p => p.textContent), '', 'Schedule: https://queenofquiapo.com/schedule/'].join('\n\n');
+    const text = ['QUEEN OF QUIAPO 2027 — APPLICATION RECEIPT', 'Reference: ' + el('receipt-reference').textContent, 'Received: ' + el('receipt-time').textContent, 'Status: Submitted for screening', '', ...[...receipt.querySelectorAll(':scope > p')].filter(p => p.id !== 'receipt-feedback').map(p => p.textContent), '', 'Check status (reference + email): https://www.queenofquiapo.com/apply/status/', 'Schedule: https://queenofquiapo.com/schedule/'].join('\n\n');
     const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})), link = document.createElement('a');
     link.href = url; link.download = el('receipt-reference').textContent + '-receipt.txt'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
     el('receipt-feedback').textContent = 'Receipt download requested. Keep the file with your application reference.';
@@ -437,7 +431,7 @@
       const response = await fetch(form.action + '/' + encodeURIComponent(reference), {method:'DELETE',signal:controller.signal,credentials:'same-origin',headers:{Accept:'application/json','X-Application-Token':submissionToken}});
       const result = await response.json().catch(() => null);
       if (!response.ok || result?.ok !== true) throw Error(result?.error || 'We could not confirm withdrawal. Please try again.');
-      tab.drop(savedReceipt); tab.drop(marker); el('receipt-key').textContent = '';
+      tab.drop(savedReceipt); tab.drop(marker);
       receipt.hidden = true; el('withdrawn').hidden = false; syncApplicationControls(); el('withdrawn-title').focus();
     } catch (failure) {
       withdrawError.textContent = failure.name === 'AbortError' || failure instanceof TypeError ? 'Your connection was interrupted. Please try again to confirm withdrawal.' : failure.message;

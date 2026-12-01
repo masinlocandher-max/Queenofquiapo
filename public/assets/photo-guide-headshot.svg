@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-labelledby="t d">
+  <title id="t">Photo guide · not a candidate: portrait headshot</title>
+  <desc id="d">A framing diagram. A plain outline of a head and shoulders sits centered on a white background, with a small gap above the head and the frame ending at the chest. Notes: face the camera at eye level, soft even light, plain white wall.</desc>
+  <rect width="400" height="480" fill="#ffffff"/>
+  <rect x="60" y="56" width="280" height="350" rx="6" fill="#fbf8f4" stroke="#b8913f" stroke-width="2" stroke-dasharray="8 6"/>
+  <g fill="#e9dfd8" stroke="#8a6f78" stroke-width="2.5">
+    <ellipse cx="200" cy="196" rx="58" ry="72"/>
+    <path d="M200 268c-26 0-40 8-44 26-66 10-92 44-96 112h280c-4-68-30-102-96-112-4-18-18-26-44-26z"/>
+  </g>
+  <g stroke="#7a1f3d" stroke-width="2" fill="none">
+    <path d="M354 76v40M346 84l8-8 8 8M346 108l8 8 8-8"/>
+    <path d="M110 200h-34M84 192l-8 8 8 8"/><path d="M290 200h34M316 192l8 8-8 8"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" fill="#4c0f24">
+    <text x="200" y="34" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1">PHOTO GUIDE · NOT A CANDIDATE</text>
+    <text x="200" y="434" text-anchor="middle" font-size="15">Face the camera at eye level</text>
+    <text x="200" y="456" text-anchor="middle" font-size="15">Soft, even light · plain white wall</text>
+  </g>
+  <text x="372" y="100" font-family="system-ui,sans-serif" font-size="12" fill="#7a1f3d" transform="rotate(90 372 100)">space above head</text>
+</svg>

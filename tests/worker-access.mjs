@@ -20,17 +20,18 @@ const action = (host, name, headers, data={},env) => call(host,'/api/competition
 
 test('application-only deployment hides the wider public site and voting endpoints without changing staff access', async t=>{
   const upstream=t.mock.method(globalThis,'fetch',async()=>Response.json({unexpected:true}));
-  for(const [host,path] of [[main,'/vote'],[main,'/vote/?candidate=old'],[main,'/candidates/'],[main,'/results/index.html'],[main,'/about/'],[preview,'/voting-rules/'],[vote,'/']]){
+  for(const [host,path] of [[main,'/vote'],[main,'/vote/?candidate=old'],[main,'/vote/?package=diamond#checkout'],[main,'/candidates/'],[main,'/results/index.html'],[preview,'/voting-rules/'],[vote,'/'],[vote,'/vote/']]){
     const response=await call(host,path);
     assert.equal(response.status,302,host+path);
     assert.equal(response.headers.get('location'),'https://www.queenofquiapo.com/apply/');
     assert.match(response.headers.get('cache-control'),/no-store/);
   }
-  for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
+  for(const path of ['/','/about/','/contact/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
     const response=await call(main,path);
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.doesNotMatch(html,/href="\/(?:vote|candidates|results|voting-rules|about)(?:\/|")/);
+    assert.doesNotMatch(html,/href="\/(?:vote|candidates|results|voting-rules|packages|checkout)(?:\/|")/);
+    assert.match(html,/href="\/about\/"/);   // About and the Quiapo story are restored in application-only mode
   }
   for(const host of [main,vote,preview,org,judge])for(const actionName of ['order.create','order.status','public.catalog','public.results','public.peoplesChoice']){
     assert.equal((await action(host,actionName,{})).status,404,host+' '+actionName);

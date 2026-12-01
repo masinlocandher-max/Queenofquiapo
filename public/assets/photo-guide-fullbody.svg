@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 480" role="img" aria-labelledby="t d">
+  <title id="t">Photo guide · not a candidate: full-body swimsuit photo</title>
+  <desc id="d">A framing diagram. A plain standing outline is shown whole from head to feet, with space above and below, on a white background. Notes: whole body in frame, head to feet; camera at chest height about three metres away; plain white wall.</desc>
+  <rect width="400" height="480" fill="#ffffff"/>
+  <rect x="110" y="48" width="180" height="370" rx="6" fill="#fbf8f4" stroke="#b8913f" stroke-width="2" stroke-dasharray="8 6"/>
+  <g fill="#e9dfd8" stroke="#8a6f78" stroke-width="2.5" stroke-linejoin="round">
+    <circle cx="200" cy="96" r="24"/>
+    <path d="M168 130h64c10 0 16 6 17 16l6 104c1 8-11 10-13 2l-10-80-4 86 4 132c0 8-12 9-14 1l-18-118-18 118c-2 8-14 7-14-1l4-132-4-86-10 80c-2 8-14 6-13-2l6-104c1-10 7-16 17-16z"/>
+  </g>
+  <g stroke="#7a1f3d" stroke-width="2" fill="none">
+    <path d="M316 70v330M308 78l8-8 8 8M308 392l8 8 8-8"/>
+  </g>
+  <g font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" fill="#4c0f24">
+    <text x="200" y="30" text-anchor="middle" font-size="15" font-weight="700" letter-spacing="1">PHOTO GUIDE · NOT A CANDIDATE</text>
+    <text x="200" y="444" text-anchor="middle" font-size="15">Whole body in frame, head to feet</text>
+    <text x="200" y="466" text-anchor="middle" font-size="15">Camera at chest height, about 3 m away</text>
+  </g>
+  <text x="336" y="200" font-family="system-ui,sans-serif" font-size="12" fill="#7a1f3d" transform="rotate(90 336 200)">head to feet</text>
+</svg>

@@ -3,60 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#fbf5f1">
-  <meta name="description" content="Queen of Quiapo 2027 application availability, screening requirements and private status lookup.">
-  <meta property="og:title" content="Candidate Application · Queen of Quiapo">
-  <meta property="og:description" content="Check application availability and prepare for Queen of Quiapo 2027 screening.">
-  <title>Candidate Application · Queen of Quiapo</title>
+  <meta name="theme-color" content="#4c0f24">
+  <meta name="description" content="Apply for Queen of Quiapo 2027. Requirements, Terms and Conditions, and the private candidate application.">
+  <meta property="og:title" content="Apply · Queen of Quiapo">
+  <meta property="og:description" content="Requirements and the candidate application for Queen of Quiapo 2027.">
+  <title>Apply · Queen of Quiapo</title>
   <link rel="icon" href="/assets/icon.png">
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/subpages.css">
-  <link rel="stylesheet" href="/application-form.css">
+  <link rel="stylesheet" href="/site.css">
   <script src="/script.js" defer></script>
   <script src="/apply.js" defer></script>
-  <link rel="stylesheet" href="/pearl.css">
-  <link rel="stylesheet" href="/refinement.css">
-  <link rel="stylesheet" href="/pageant.css">
-  <link rel="stylesheet" href="/voting.css">
-  <link rel="stylesheet" href="/application-journey.css">
-  <link rel="stylesheet" href="/application-launch.css">
 </head>
-<body class="pearl-site page-apply subpage application launch-application">
-<a class="skip" href="#application">Skip to application</a>
-<header class="mast"><div class="mast-inner">
-    <a class="mast-brand" href="/" aria-label="Queen of Quiapo homepage"><img src="/assets/icon.png" alt="" width="32" height="32"><span>Queen of Quiapo<small>FAITH · TRADITION · GRACE</small></span></a>
-    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav>
-    <button class="menu-trigger icon-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-label="Open navigation" data-open="menu-dialog"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 5h24M2 15h24"/></svg></button>
-  </div></header>
-<main>
-  <header class="subpage-hero launch-apply-hero"><div class="subpage-wrap launch-apply-wrap">
-    <div class="launch-apply-intro">
-      <p class="eyebrow">QUEEN OF QUIAPO · 2027</p>
-      <h1>Candidate <em>application</em></h1>
-      <p class="subpage-lead">Check whether applications are open, see what to prepare, or look up an application you’ve already submitted.</p>
-      <div class="subpage-actions launch-apply-actions">
-        <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start application</button>
-        <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
-        <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Read requirements and terms</button>
-        <a class="quiet-link" href="/apply/status/">Check application status</a>
-      </div>
+<body class="page-apply application-page">
+<!-- site:header -->
+<main id="content">
+  <header class="page-head"><div class="wrap">
+    <p class="eyebrow">Queen of Quiapo 2027 · Candidate application</p>
+    <h1>Apply</h1>
+    <p class="lede">Read the requirements and Terms first. The form opens once you agree.</p>
+    <div class="actions">
+      <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start an application</button>
+      <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
+      <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>View application requirements</button>
+      <a class="quiet-link" href="/apply/status/">Check application status</a>
     </div>
-    <aside class="launch-prep" aria-labelledby="launch-prep-title">
-      <p class="eyebrow">BEFORE YOU START</p>
-      <h2 id="launch-prep-title">What to prepare</h2>
-      <ul class="application-prep">
-        <li>Your contact details, date of birth, nationality, height and vital statistics.</li>
-        <li>A close-up with light makeup and a full-body swimsuit photo, both on a white background.</li>
-        <li>JPG, PNG or WebP files from your phone.</li>
-      </ul>
-      <p class="launch-prep-privacy">Screening photos stay private. <a href="/privacy/">Read the Privacy Notice</a>.</p>
-      <p class="launch-prep-privacy">Questions? <a href="mailto:queenofquiapo@gmail.com">Email the organizing team</a>.</p>
-    </aside>
   </div></header>
-  <div class="application-wrap" id="application">
-    <noscript><p class="application-notice">Read the <a href="/terms/#application-terms">Application Terms</a>. Enable JavaScript to check availability and use the online form.</p></noscript>
-    <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
-    <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
+  <div class="wrap apply-layout">
+    <div id="application">
+      <noscript><p class="application-notice">Read the <a href="/terms/#application-terms">Application Terms</a>. Enable JavaScript to check availability and use the online form.</p></noscript>
+      <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
+      <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
       <input type="hidden" name="submissionId">
       <input type="hidden" name="termsVersion">
       <input type="hidden" name="consent">
@@ -97,17 +72,17 @@
         <p class="section-help" id="photo-formats">Use a plain white background for both photos. The form prepares a smaller copy and removes camera and location metadata before uploading. If your iPhone photo won’t open, share or export it as JPEG first.</p>
         <div class="upload-grid">
           <div class="photo-field">
-            <label for="portrait">Close-up portrait</label>
-            <p id="portrait-note">Show your face clearly, wearing light makeup.</p>
+            <label for="portrait">Portrait headshot</label>
+            <p id="portrait-note">Face and shoulders, facing the camera, against a plain white background. Light makeup.</p>
             <input type="file" id="portrait" name="portrait" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="portrait-note photo-formats portrait-error" required>
             <p id="portrait-error" class="photo-error" aria-live="polite"></p>
             <p id="portrait-ready" class="photo-ready" aria-live="polite"></p>
-            <img id="portrait-preview" class="photo-preview" alt="Your selected close-up portrait" hidden>
+            <img id="portrait-preview" class="photo-preview" alt="Your selected portrait headshot" hidden>
             <button type="button" class="journey-secondary" data-remove-photo="portrait" hidden>Remove portrait</button>
           </div>
           <div class="photo-field">
             <label for="swimsuit">Full-body swimsuit photo</label>
-            <p id="swimsuit-note">Wear a swimsuit and include your entire body, from head to toe.</p>
+            <p id="swimsuit-note">Your whole body from head to feet, in a swimsuit, against a plain white background.</p>
             <input type="file" id="swimsuit" name="swimsuit" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" aria-describedby="swimsuit-note photo-formats swimsuit-error" required>
             <p id="swimsuit-error" class="photo-error" aria-live="polite"></p>
             <p id="swimsuit-ready" class="photo-ready" aria-live="polite"></p>
@@ -121,14 +96,14 @@
         <p class="section-help">Your details and photos are for private screening review. Any public use of your profile or photos requires separate permission.</p>
         <p class="section-help"><a href="/privacy/" target="_blank" rel="noopener">Read the Privacy Notice (opens a new tab)</a>. Submitting an application does not confirm selection as an official candidate.</p>
         <p class="section-help launch-terms-confirmation">You agreed to the <a href="/terms/#application-terms" target="_blank" rel="noopener">Application Terms (opens a new tab)</a> before starting.</p>
-        <button class="pearl" type="submit" id="submit-application" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#apply"/></svg>Submit application</button>
+        <button class="pearl" type="submit" id="submit-application" disabled>Submit application</button>
         <progress id="submit-meter" class="submit-meter" max="100" value="0" aria-label="Application upload" hidden></progress>
         <p id="submit-progress" class="submit-message" role="status" aria-live="polite"></p>
         <p id="submit-error" class="submit-error" role="alert" tabindex="-1" hidden></p>
       </fieldset>
       <div class="journey-navigation" id="journey-navigation" hidden><button type="button" class="journey-secondary" id="step-back">Back</button><button type="button" class="pearl" id="step-next">Continue</button></div>
     </form>
-    <section class="receipt" id="receipt" aria-labelledby="receipt-title" hidden>
+      <section class="receipt" id="receipt" aria-labelledby="receipt-title" hidden>
       <h2 tabindex="-1" id="receipt-title">Application received</h2>
       <p>Your candidate details and both photographs are saved for screening.</p>
       <p class="application-notice" id="receipt-note" hidden></p>
@@ -139,46 +114,59 @@
         <div><dt>Status</dt><dd>Submitted for screening</dd></div>
       </dl>
       <p><strong>What happens next.</strong> The organizing team will review your application. If you’re invited, Screening Day is January 4, 2027, 3:00–9:00 PM (Philippine time), with registration from 3:00–4:00 PM. <span id="receipt-venue">The venue will be announced on this website.</span></p>
-      <p>Save your reference number even if you receive a confirmation email. You can <a href="/apply/status/">check your application</a> with this number and the email address you supplied. Keep your withdrawal key private.</p>
+      <p>Save your reference number even if you receive a confirmation email. You can <a href="/apply/status/">check your application</a> with this number and the email address you supplied.</p>
       <div class="receipt-actions"><button type="button" class="journey-secondary" id="receipt-copy">Copy reference</button><button type="button" class="journey-secondary" id="receipt-download">Download receipt</button><button type="button" class="receipt-print" id="receipt-print">Print or save this receipt</button></div><p id="receipt-feedback" role="status"></p>
-      <a class="pearl" href="/schedule/">View Pageant Schedule</a>
+      <div class="actions"><a class="pearl" href="/apply/status/" target="_blank" rel="noopener">Check status in a new tab</a><a class="text-link" href="/schedule/">View the schedule</a></div>
       <button class="journey-secondary" type="button" id="receipt-clear">Clear receipt from this tab</button>
       <details class="withdrawal" id="withdraw-options">
         <summary>Withdraw this application</summary>
-        <p>To withdraw from another device later, save the private key below. Anyone with your reference and this key can withdraw your application.</p>
-        <p><code id="receipt-key"></code> <button type="button" class="journey-secondary" id="withdraw-key-copy">Copy private key</button></p>
-        <p>Confirm below to withdraw now and remove your application and both photos.</p>
+        <p>Withdrawing removes your application and both photos. You can do it here now, or later by writing to <a href="mailto:queenofquiapo@gmail.com">queenofquiapo@gmail.com</a> from the email address you applied with, quoting your reference.</p>
         <div><button type="button" id="withdraw-confirm">Confirm withdrawal</button><button type="button" id="withdraw-cancel">Keep my application</button></div>
         <p id="withdraw-error" class="submit-error" role="alert" tabindex="-1" hidden></p>
       </details>
     </section>
-    <section class="receipt" id="withdrawn" aria-labelledby="withdrawn-title" hidden>
+      <section class="receipt" id="withdrawn" aria-labelledby="withdrawn-title" hidden>
       <h2 tabindex="-1" id="withdrawn-title">Application withdrawn</h2>
       <p>Your application and both photographs have been removed.</p>
       <a class="pearl" href="/schedule/">View Pageant Schedule</a>
     </section>
+    </div>
+    <aside class="apply-aside">
+      <section class="panel" id="requirements" aria-labelledby="requirements-summary">
+        <p class="eyebrow">Before you start</p>
+        <h2 id="requirements-summary">Requirements</h2>
+        <ul class="application-prep">
+          <li>Legal name, date of birth, nationality, contact details, height and vital statistics.</li>
+          <li>A <strong>portrait headshot</strong> and a <strong>full-body swimsuit photo</strong>, both on a plain white background.</li>
+          <li>JPG, PNG or WebP photos straight from your phone.</li>
+          <li>No passport number or scan is ever requested.</li>
+        </ul>
+      </section>
+      <section class="panel" aria-label="Privacy and help">
+        <p>Your photos and details stay private to the screening team. <a href="/privacy/">Privacy Notice</a> · <a href="/terms/#application-terms">Application Terms</a></p>
+        <p style="margin:0">Questions? <a href="mailto:queenofquiapo@gmail.com">queenofquiapo@gmail.com</a></p>
+      </section>
+    </aside>
   </div>
 </main>
-<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav></div>
-  <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
-</footer>
+<!-- site:footer -->
 <dialog id="application-requirements" class="application-requirements" aria-labelledby="requirements-title">
   <form id="requirements-form">
-    <header class="requirements-header">
+    <header class="requirements-head">
       <div><p class="eyebrow">QUEEN OF QUIAPO · 2027</p><h2 id="requirements-title" tabindex="-1" autofocus>Requirements and Terms</h2></div>
       <button class="journey-secondary" id="requirements-close" type="button" aria-label="Close requirements and terms">Close</button>
     </header>
     <section aria-labelledby="requirements-photos">
       <h3 id="requirements-photos">Two photos on a plain white background</h3>
-      <p>Use these samples for framing and background. You don’t need to copy the pose or styling.</p>
+      <p>Two photos are required, both on a plain white background. The guides below show framing and light only. Wear what you are comfortable in for a swimsuit photo; no particular styling, shoes or body type is expected.</p>
       <div class="requirements-photo-list">
         <figure class="requirements-photo requirements-photo--headshot">
-          <div class="requirements-photo-frame"><img src="/assets/screening-sample-headshot.webp" width="760" height="950" alt="Sample portrait with the face and shoulders clearly visible against white" loading="lazy" decoding="async"></div>
-          <figcaption><strong>Close-up headshot</strong><p>Show your face clearly, with light makeup.</p></figcaption>
+          <div class="requirements-photo-frame"><img src="/assets/photo-guide-headshot.svg" width="400" height="480" alt="Photo guide, not a candidate: a head-and-shoulders outline centered on white, with space above the head, framed to the chest." loading="lazy"></div>
+          <figcaption><span class="guide-label">Photo guide · not a candidate</span><strong>Portrait headshot</strong><p>Face and shoulders, facing the camera at eye level. Soft, even light.</p></figcaption>
         </figure>
         <figure class="requirements-photo requirements-photo--swimsuit">
-          <div class="requirements-photo-frame"><img src="/assets/screening-sample-swimsuit.webp" width="644" height="960" alt="Sample full-length swimsuit photo against white, with the entire figure and feet in frame" loading="lazy" decoding="async"></div>
-          <figcaption><strong>Full-body swimsuit photo</strong><p>Wear a swimsuit and show your whole body, from head to toe.</p></figcaption>
+          <div class="requirements-photo-frame"><img src="/assets/photo-guide-fullbody.svg" width="400" height="480" alt="Photo guide, not a candidate: a standing outline shown whole from head to feet on white." loading="lazy"></div>
+          <figcaption><span class="guide-label">Photo guide · not a candidate</span><strong>Full-body swimsuit photo</strong><p>Whole body from head to feet. Camera at chest height, about three metres away.</p></figcaption>
         </figure>
       </div>
       <p>Use JPG, PNG or WebP. For screening day, wear a maroon cocktail dress, light natural makeup and a slicked-back ponytail. See the <a href="/schedule/#guide" target="_blank" rel="noopener">Screening Guide (opens a new tab)</a>.</p>
@@ -195,8 +183,5 @@
     <p class="requirements-preview" id="requirements-preview" role="status" hidden></p>
   </form>
 </dialog>
-<dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
-  <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" aria-label="Close navigation" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav>
-</dialog>
-</body></html>
+</body>
+</html>

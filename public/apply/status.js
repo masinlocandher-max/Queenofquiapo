@@ -1,4 +1,4 @@
-// Applicant self-service: confirm an application arrived, or withdraw it with the private key from the receipt.
+// Applicant self-service: confirm an application arrived. Withdrawals go to the organizers by email.
 (() => {
   const $ = id => document.getElementById(id);
   const when = value => new Intl.DateTimeFormat('en-PH', {dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila'}).format(new Date(value));
@@ -10,7 +10,7 @@
     withdrawn: ['Withdrawn', 'This application has been withdrawn.']
   };
   // Prefill from a receipt in this tab, if there is one.
-  try { const saved = JSON.parse(sessionStorage.getItem('qoq-apply-receipt')); if (saved?.reference) { $('status-form').reference.value = saved.reference; $('withdraw-form').reference.value = saved.reference; $('withdraw-form').key.value = saved.key || ''; } } catch {}
+  try { const saved = JSON.parse(sessionStorage.getItem('qoq-apply-receipt')); if (saved?.reference) { $('status-form').reference.value = saved.reference;  } } catch {}
   const tidyReference = text => text.trim().toUpperCase().replace(/\s+/g, '');
   const show = (node, message) => { node.textContent = message; node.hidden = !message; if (message) node.focus(); };
 
@@ -34,23 +34,4 @@
     } finally { $('status-submit').disabled = false; }
   });
 
-  const withdrawForm = $('withdraw-form');
-  withdrawForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    show($('withdraw-error'), '');
-    if (!withdrawForm.reportValidity()) return;
-    if (!window.confirm('Permanently withdraw this application and delete both photographs?')) return;
-    $('withdraw-submit').disabled = true;
-    try {
-      const reference = tidyReference(withdrawForm.reference.value);
-      const response = await fetch('/api/applications/' + encodeURIComponent(reference), {method: 'DELETE', credentials: 'same-origin',
-        headers: {Accept: 'application/json', 'X-Application-Token': withdrawForm.key.value.trim().toLowerCase()}});
-      const data = await response.json().catch(() => null);
-      if (!response.ok || data?.ok !== true) throw Error(response.status === 404 ? 'That reference number and withdrawal key do not match an application. Check both, or ask the organizers for help.' : typeof data?.error === 'string' ? data.error : 'Please try again in a moment.');
-      try { sessionStorage.removeItem('qoq-apply-receipt'); } catch {}
-      $('withdraw-panel').hidden = true; $('withdraw-done').hidden = false; $('withdraw-done-title').focus();
-    } catch (failure) {
-      show($('withdraw-error'), failure instanceof TypeError ? 'No connection. Check your internet and try again.' : failure.message);
-    } finally { $('withdraw-submit').disabled = false; }
-  });
 })();

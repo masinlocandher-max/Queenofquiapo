@@ -10,3 +10,25 @@ footer{border-top:1px solid var(--line);padding:22px 0 32px;display:flex;align-i
 @media(max-width:520px){.bar-inner{flex-wrap:wrap;padding-block:.4rem}.session-who{max-width:9rem}.role{display:none}}
 .access-code{font:700 1.6rem/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;padding:.8rem 1rem;border:2px dashed var(--violet);border-radius:12px;background:#fff;display:inline-block;margin:.4rem 0;user-select:all}
 .toggle input[type=checkbox],.toggle input[type=radio]{width:24px;height:24px;flex:none}
+
+/* Queen of Quiapo brand for staff pages (organizer, judge, sign-in). Same maroon and gold as the public site,
+   with plain surfaces so tables and forms stay easy to read. */
+:root{--ink:#2b1118;--muted:#5f4a52;--violet:#7a1f3d;--glass:#fffdf9;--line:#e3d3c8;--focus:#b8913f;--danger:#9b2335;background:#fbf6ef}
+body{background:#fbf6ef}
+.bar{background:#4c0f24;border-bottom:2px solid #b8913f;backdrop-filter:none;-webkit-backdrop-filter:none;color:#fff}
+.bar .brand{color:#fff;font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:0}
+.bar .brand img{border-radius:7px}
+.bar .role{color:#e2c98d}
+.bar .role svg{stroke:#e2c98d}
+.bar a,.bar button{color:#fff}
+.session-who{color:#f3e2e3}
+.session-out{border-color:rgba(255,255,255,.5)!important;color:#fff!important;background:transparent!important}
+.intro h1{font-family:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.btn{background:#7a1f3d;border-color:#7a1f3d}
+.btn:hover{background:#621530}
+.btn.quiet{background:#fffdf9;color:#621530;border-color:#7a1f3d}
+.card{background:#fffdf9;border-radius:12px;box-shadow:none}
+.desk-tabs a.active,.desk-tabs a[aria-current=page]{background:#7a1f3d;color:#fff}
+.pill{background:#f6e9e6;color:#621530}
+.tally-table th{background:#f7eedb;color:#2b1118}
+footer{color:#5f4a52}

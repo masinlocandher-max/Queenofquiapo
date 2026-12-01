@@ -1,4 +1,6 @@
 // The recipient and event come only from a committed, leased database job.
+// Cloudflare Workers accept only redirect 'follow' or 'manual'; 'error' throws before any request is sent, which would leave
+// every email queued forever. 'manual' never follows a redirect: a 3xx answer is not ok, so it is treated as a failure.
 const QOQ_CONTACT_EMAIL = 'queenofquiapo@gmail.com';
 const QOQ_EMAIL_FROM = 'Queen of Quiapo <applications@mail.queenofquiapo.com>';
 const QOQ_STATUS_URL = 'https://www.queenofquiapo.com/apply/status/';
@@ -28,7 +30,7 @@ async function deliverApplicationEmail(env, job) {
   const message = applicationEmailMessage(job);
   if (!message) return {outcome:'failed'};
   try {
-    const response = await fetch('https://api.resend.com/emails',{method:'POST',redirect:'error',signal:AbortSignal.timeout(9500),
+    const response = await fetch('https://api.resend.com/emails',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(9500),
       headers:{Authorization:'Bearer '+env.QOQ_RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'qoq-application-v1/'+job.id},
       body:JSON.stringify(message)});
     if (response.ok) {
