@@ -61,7 +61,7 @@ window.QOQPublic = (() => {
       const ended = ['closed', 'finalized'].includes(data.voting);
       const live = data.voting === 'open' && data.paymentsEnabled === true && Array.isArray(data.packages) && data.packages.length > 0;
       galleryStatus.hidden = live || ended || !entries.length;
-      if (!galleryStatus.hidden) galleryStatus.textContent = 'Voting is not open. Select Vote to preview packages for that candidate.';
+      if (!galleryStatus.hidden) galleryStatus.textContent = 'Voting is not open. Select Vote to preview vote amounts for that candidate.';
       if (!entries.length) {
         document.getElementById('gallery-empty').hidden = false;
         return;

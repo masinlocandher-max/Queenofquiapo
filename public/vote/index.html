@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="/voting.css">
   <script defer src="/script.js"></script>
   <script defer src="/event-updates.js"></script>
-  <link rel="stylesheet" href="/package-store.css?v=gemstones1">
-  <script defer src="/package-store.js?v=gemstones1"></script>
+  <link rel="stylesheet" href="/package-store.css?v=voteamounts1">
+  <script defer src="/package-store.js?v=voteamounts1"></script>
   <script defer src="/voting.js"></script>
 </head>
 <body class="pearl-site subpage page-vote">
@@ -37,10 +37,10 @@
     <p class="vote-state" id="vote-status" role="status">Voting availability</p>
   </div></header>
   <div class="subpage-wrap vote-flow">
-    <noscript><p>Voting availability and packages require JavaScript. You can still read the <a href="/voting-rules/">Voting Rules</a>.</p></noscript>
+    <noscript><p>Voting availability and vote amounts require JavaScript. You can still read the <a href="/voting-rules/">Voting Rules</a>.</p></noscript>
     <section class="soon-panel vote-availability" id="vote-unavailable" aria-labelledby="unavailable-title" hidden>
       <h2 id="unavailable-title">Voting information is temporarily unavailable</h2>
-      <p>Try again to load the official candidates and voting packages.</p>
+      <p>Try again to load the official candidates and vote amounts.</p>
       <button class="vote-retry" type="button" id="vote-retry">Try again</button>
     </section>
     <div id="vote-content" hidden>
@@ -50,33 +50,21 @@
         <div class="queen-grid" id="queen-grid" aria-labelledby="step-candidate"></div>
         <div class="soon-panel vote-availability" id="roster-empty" hidden><h3>Official candidates to be announced</h3><p>The official candidates will be presented here after Screening Day, January 4, 2027. No candidate is shown until she is confirmed by the organizers.</p><a class="quiet-link" href="/schedule/">View the pageant schedule</a></div>
       </section>
-      <section class="vote-step" id="package-step" aria-labelledby="step-package" hidden>
-        <div class="vote-package-head">
-          <div>
-            <p class="eyebrow" id="packages-step-label" hidden>STEP TWO</p>
-            <h2 id="step-package" tabindex="-1">Voting packages</h2>
-            <p class="vote-selected-candidate" id="package-candidate"></p>
-          </div>
-          <button class="vote-retry" id="change-candidate" type="button">Change candidate</button>
-        </div>
-        <p class="vote-help"><strong>₱100 minimum · ₱100 = 1,000 voting points.</strong> Every package follows the same rate. There are no bonus points and no discounts.</p>
-        <p class="vote-help" id="packages-preview" hidden>These are previews only. You cannot pay or cast a vote yet.</p>
-        <div class="package-grid" id="package-grid" aria-labelledby="step-package" aria-describedby="package-candidate"></div>
-        <p class="vote-help" id="package-empty" hidden>Voting packages will be listed here once available.</p>
-      </section>
       <section class="vote-step" id="review-step" aria-labelledby="step-review" hidden>
-        <p class="eyebrow">STEP THREE</p><h2 id="step-review">Review your support</h2>
-        <p class="vote-help" id="points-meaning"><strong>Your points decide the People’s Choice Award.</strong> The candidate with the most points when voting closes receives it. Points are counted separately from the judges’ scores and do not affect the Queen of Quiapo title. <a href="/voting-rules/">How voting works</a></p>
+        <div class="vote-checkout-head">
+          <div><p class="eyebrow">STEP THREE</p><h2 id="step-review" tabindex="-1">Review your vote</h2></div>
+          <div class="vote-links"><button class="vote-retry" id="change-amount" type="button" aria-haspopup="dialog" aria-controls="vote-quantity-dialog">Change amount</button><button class="vote-retry" id="change-candidate" type="button">Change candidate</button></div>
+        </div>
+        <p class="vote-help"><strong>Your votes count toward the People’s Choice Award.</strong> They are separate from the judges’ scores and do not affect the Queen of Quiapo title. <a href="/voting-rules/">How voting works</a></p>
         <dl class="purchase-summary" id="purchase-summary">
           <div><dt>Candidate</dt><dd id="sum-candidate">Not selected</dd></div>
-          <div><dt>Package</dt><dd id="sum-package">Not selected</dd></div>
-          <div><dt>Voting points</dt><dd id="sum-points">—</dd></div>
+          <div><dt>Votes</dt><dd id="sum-votes">—</dd></div>
           <div><dt>Price</dt><dd id="sum-price">—</dd></div>
         </dl>
         <form class="checkout" id="checkout" hidden novalidate>
           <label for="buyer-email">Email address for your receipt</label><input id="buyer-email" name="email" type="email" autocomplete="email" inputmode="email" maxlength="254" required>
           <label for="buyer-name">Your name <small class="optional">(optional)</small></label><input id="buyer-name" name="name" type="text" autocomplete="name" maxlength="120">
-          <label class="consent"><input type="checkbox" name="agree" required><span>I have read the <a href="/voting-rules/">Voting Rules</a>. My points count toward the People’s Choice Award for the candidate shown above and cannot be moved to another candidate.</span></label>
+          <label class="consent"><input type="checkbox" name="agree" required><span>I have read the <a href="/voting-rules/">Voting Rules</a>. My votes count toward the People’s Choice Award for the candidate shown above and cannot be moved to another candidate.</span></label>
           <button class="pearl" type="submit" id="pay">Continue to secure payment</button>
           <p id="checkout-feedback" role="alert" aria-live="assertive"></p>
         </form>
@@ -90,7 +78,7 @@
     <div class="vote-step" id="order-step" hidden>
       <section class="order-receipt" id="order-receipt" aria-labelledby="order-title" hidden>
         <h3 id="order-title" tabindex="-1">Your order</h3>
-        <dl class="purchase-summary"><div><dt>Order reference</dt><dd id="order-ref"></dd></div><div><dt>Candidate</dt><dd id="order-candidate"></dd></div><div><dt>Package</dt><dd id="order-package"></dd></div><div><dt>Status</dt><dd id="order-state" role="status"></dd></div></dl>
+        <dl class="purchase-summary"><div><dt>Order reference</dt><dd id="order-ref"></dd></div><div><dt>Candidate</dt><dd id="order-candidate"></dd></div><div><dt>Votes</dt><dd id="order-votes"></dd></div><div><dt>Amount</dt><dd id="order-amount"></dd></div><div><dt>Status</dt><dd id="order-state" role="status"></dd></div></dl>
         <p id="order-note"></p>
         <a class="pearl" id="order-pay" hidden rel="noopener">Go to secure payment</a>
         <button class="quiet-link" type="button" id="order-refresh">Check payment status</button>
@@ -103,6 +91,28 @@
 <footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/" aria-current="page">Voting</a><a href="/apply/">Apply Now</a></nav></div>
   <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/voting-rules/">Voting Rules</a><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
 </footer>
+<dialog class="vote-quantity-dialog" id="vote-quantity-dialog" aria-labelledby="vote-quantity-title" aria-describedby="vote-quantity-candidate">
+  <form id="vote-quantity-form">
+    <header class="vote-dialog-header">
+      <div>
+        <p class="eyebrow">PEOPLE’S CHOICE AWARD</p>
+        <h2 id="vote-quantity-title" tabindex="-1" autofocus>Choose your votes</h2>
+        <p class="vote-selected-candidate" id="vote-quantity-candidate"></p>
+      </div>
+      <button class="vote-dialog-close" id="vote-quantity-close" type="button" aria-label="Close vote amounts">Close</button>
+    </header>
+    <p class="vote-dialog-note" id="vote-quantity-status" hidden>Payments are not open. You can preview vote amounts, but you cannot vote yet.</p>
+    <fieldset class="vote-amount-group" id="vote-amount-group">
+      <legend>Number of votes</legend>
+      <div id="vote-amount-choices"></div>
+    </fieldset>
+    <p class="vote-dialog-note" id="vote-quantity-empty" hidden>Vote amounts will appear here once available.</p>
+    <footer class="vote-dialog-footer">
+      <p class="vote-dialog-total" id="vote-quantity-total" aria-live="polite">Select an amount</p>
+      <button class="vote-dialog-action" id="vote-quantity-submit" type="submit" disabled>Vote</button>
+    </footer>
+  </form>
+</dialog>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
   <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" type="button" aria-label="Close navigation" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
   <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/" aria-current="page">Voting</a><a href="/apply/">Apply Now</a></nav>
