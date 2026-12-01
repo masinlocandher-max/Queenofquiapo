@@ -78,8 +78,14 @@ async function competition(request,env,path) {
     if(organizer && ['org','preview'].includes(area)) { /* Organizer may preview new uploads before assigning. */ }
     else if(actor && ['judge','preview'].includes(area)) {
       let assigned=false;try{const ballot=await ops(request,env,'judge.ballot');assigned=ballot.candidates.some(c=>c.photoKey===key);}catch(e){if(!(e instanceof IntakeError)||e.status!==403)throw e;}
-      if(!assigned)await ops(request,env,'public.photo',{photoKey:key});
-    } else { await ops(request,env,'public.photo',{photoKey:key}); }
+      if(!assigned){
+        if(env.QOQ_PUBLIC_VOTING_ENABLED!=='yes')reject(404,'Photograph unavailable.');
+        await ops(request,env,'public.photo',{photoKey:key});
+      }
+    } else {
+      if(env.QOQ_PUBLIC_VOTING_ENABLED!=='yes')reject(404,'Photograph unavailable.');
+      await ops(request,env,'public.photo',{photoKey:key});
+    }
     const file=await mediaStore(env).get('candidate-publicity/'+key);
     if(!file)reject(404,'Photograph unavailable.');
     return new Response(file.body,{headers:{...SAFE_RESPONSE,'Content-Type':file.contentType||'application/octet-stream','Content-Security-Policy':"default-src 'none'; sandbox"}});

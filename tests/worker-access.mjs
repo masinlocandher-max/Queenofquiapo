@@ -17,6 +17,29 @@ function call(host, path, {headers={},method='GET',data}={},env=baseEnv) {
   return worker.fetch(new Request(host+path, {method,headers:{origin:host,'content-type':'application/json',...headers},body:data===undefined?undefined:JSON.stringify(data)}),env);
 }
 const action = (host, name, headers, data={},env) => call(host,'/api/competition/'+name,{method:'POST',headers,data},env);
+
+test('application-only deployment hides the wider public site and voting endpoints without changing staff access', async t=>{
+  const upstream=t.mock.method(globalThis,'fetch',async()=>Response.json({unexpected:true}));
+  for(const [host,path] of [[main,'/vote'],[main,'/vote/?candidate=old'],[main,'/candidates/'],[main,'/results/index.html'],[main,'/about/'],[preview,'/voting-rules/'],[vote,'/']]){
+    const response=await call(host,path);
+    assert.equal(response.status,302,host+path);
+    assert.equal(response.headers.get('location'),'https://www.queenofquiapo.com/apply/');
+    assert.match(response.headers.get('cache-control'),/no-store/);
+  }
+  for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
+    const response=await call(main,path);
+    assert.equal(response.status,200,path);
+    const html=await response.text();
+    assert.doesNotMatch(html,/href="\/(?:vote|candidates|results|voting-rules|about)(?:\/|")/);
+  }
+  for(const host of [main,vote,preview,org,judge])for(const actionName of ['order.create','order.status','public.catalog','public.results','public.peoplesChoice']){
+    assert.equal((await action(host,actionName,{})).status,404,host+' '+actionName);
+  }
+  assert.equal(upstream.mock.callCount(),0);
+  assert.equal((await call(org,'/')).status,401);
+  assert.equal((await call(judge,'/')).status,401);
+  assert.equal((await call(main,'/vote/',{},{...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'})).status,200);
+});
 function limitStore(){
   const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0001_throttle.sql',import.meta.url),'utf8'));
   return {prepare(sql){return {bind(...args){return {first:async()=>db.prepare(sql).get(...args),run:async()=>db.prepare(sql).run(...args)};}};},close:()=>db.close()};
@@ -64,7 +87,7 @@ test('judge pages require assignment and refusals never expose the score workspa
 });
 
 test('checkout is refused before any storage while payments are off, and attempts are rate limited',async t=>{
-  const db=limitStore(),env={...baseEnv,DB:db,QOQ_RATE_SALT:'rate-test-salt'};t.after(()=>db.close());
+  const db=limitStore(),env={...baseEnv,DB:db,QOQ_RATE_SALT:'rate-test-salt',QOQ_PUBLIC_VOTING_ENABLED:'yes'};t.after(()=>db.close());
   const upstream=t.mock.method(globalThis,'fetch',async()=>Response.json({ok:true}));t.mock.method(Date,'now',()=>1800000000000);
   const visitor={'cf-connecting-ip':'203.0.113.9'};
   const purchase={candidateId:'9800a230-90d4-4fb0-82b5-83b855757eae',packageId:'9800a230-90d4-4fb0-82b5-83b855757eaf',requestId:'9800a230-90d4-4fb0-82b5-83b855757eb0',email:'fan@example.invalid'};

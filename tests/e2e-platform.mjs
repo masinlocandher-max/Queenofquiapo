@@ -27,7 +27,7 @@ function platform(t, extraEnv = {}) {
     if (control.loseAck && String(url).includes('/rpc/') && control.loseAck(JSON.parse(init.body))) { await upstream(url, init); return Response.json({message: 'connection reset'}, {status: 502}); }
     return upstream(url, init);
   });
-  const env = {REVIEWER_EMAIL: 'owner@example.invalid', QOQ_SUPABASE_URL: 'https://synthetic.supabase.co', QOQ_PUBLISHABLE_KEY: 'public-test-key', QOQ_SERVER_SECRET: secret,
+  const env = {QOQ_PUBLIC_VOTING_ENABLED:'yes',REVIEWER_EMAIL: 'owner@example.invalid', QOQ_SUPABASE_URL: 'https://synthetic.supabase.co', QOQ_PUBLISHABLE_KEY: 'public-test-key', QOQ_SERVER_SECRET: secret,
     QOQ_RATE_SALT: 'salt', DB: {prepare: sql => ({bind: (...a) => ({first: async () => throttle.prepare(sql).get(...a), run: async () => throttle.prepare(sql).run(...a)})})}, ...extraEnv};
   const send = (host, path, {method = 'GET', headers = {}, json, body} = {}) => worker.fetch(new Request(host + path, {method,
     headers: {origin: host, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env);

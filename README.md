@@ -31,7 +31,9 @@ The public pageant identity is `public/pageant.css`; `public/voting.css` adds th
 | (staff sign-in) | Organizer: email + password. Judges: email + an access code issued from the desk. No ChatGPT account is needed; ChatGPT sign-in remains an optional alternative. See `docs/OPERATIONS.md`. |
 | org.queenofquiapo.com | Organizer-only application review, official candidate/photo roster, judge and criteria setup, announcements, voting controls and tabulation. |
 | judge.queenofquiapo.com | Assigned judges authenticate and submit their individual scorecards. |
-| vote.queenofquiapo.com | Official candidates and voting packages. Payment is off: the page states “Payment coming soon” and no order can be created. |
+| vote.queenofquiapo.com | Redirects to applications during the application-only release. The vote-count popup and checkout code remain in the project. |
+
+Public voting, the roster, results and other expanded public pages remain hidden until the organizer asks to publish them. `QOQ_PUBLIC_VOTING_ENABLED=yes` restores those routes without enabling payments. During the application-only release it must be unset. This is independent of the application window, staff access and the separate payment gate.
 
 The retained Sites hostname supports role-checked /organizer/ and /judge/ paths for private testing. Host binding, DNS/TLS and site audience settings are separate deployment steps.
 

@@ -7,10 +7,10 @@ import {available,createDb,dropDb,exec,points,ok,migrate,migrationFiles,fakeSupa
 
 test('the public layout and route gates survive the feature merge', async () => {
   const main='https://queenofquiapo.com', org='https://org.queenofquiapo.com', judge='https://judge.queenofquiapo.com';
-  const read=(host,p='/')=>worker.fetch(new Request(host+p),{});
+  const read=(host,p='/')=>worker.fetch(new Request(host+p),{QOQ_PUBLIC_VOTING_ENABLED:'yes'});
   const home=await read(main); assert.equal(home.status,200); assert.equal(home.headers.get('strict-transport-security'),'max-age=31536000');
   const homeMarkup=await home.text();
-  assert.match(homeMarkup, /quiapo-church\.webp[\s\S]+How voting works[\s\S]+Find your candidate[\s\S]+Tap Vote/);
+  assert.match(homeMarkup, /href="\/apply\//);
   assert.doesNotMatch(homeMarkup, /id="store-packages"/);
   assert.equal((await read(main,'/assets/voting-gems.webp')).status,404);
   const rules=await (await read(main,'/voting-rules/')).text();
