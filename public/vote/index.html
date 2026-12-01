@@ -18,8 +18,8 @@
   <link rel="stylesheet" href="/voting.css">
   <script defer src="/script.js"></script>
   <script defer src="/event-updates.js"></script>
-  <link rel="stylesheet" href="/package-store.css?v=editorial1">
-  <script defer src="/package-store.js?v=editorial1"></script>
+  <link rel="stylesheet" href="/package-store.css?v=gemstones1">
+  <script defer src="/package-store.js?v=gemstones1"></script>
   <script defer src="/voting.js"></script>
 </head>
 <body class="pearl-site subpage page-vote">
@@ -32,8 +32,8 @@
 <main id="content">
   <header class="subpage-hero"><div class="subpage-wrap">
     <p class="eyebrow">PEOPLE’S CHOICE AWARD</p>
-    <h1>Support your <em>queen</em></h1>
-    <p class="subpage-lead">Public votes count toward the People’s Choice Award, separate from the judges’ scores.</p>
+    <h1>Vote for your <em>queen</em></h1>
+    <p class="subpage-lead">Choose an official candidate first. Public votes count toward the People’s Choice Award, separate from the judges’ scores.</p>
     <p class="vote-state" id="vote-status" role="status">Voting availability</p>
   </div></header>
   <div class="subpage-wrap vote-flow">
@@ -45,15 +45,23 @@
     </section>
     <div id="vote-content" hidden>
       <section class="vote-step" id="candidate-step" aria-labelledby="step-candidate">
-        <p class="eyebrow" data-vote-live hidden>STEP ONE</p><h2 id="step-candidate">Official candidates</h2>
-        <p class="vote-help" id="candidate-help" hidden>Select an official candidate.</p>
+        <p class="eyebrow" id="roster-step-label" hidden>STEP ONE</p><h2 id="step-candidate" tabindex="-1">Official candidates</h2>
+        <p class="vote-help" id="candidate-help" hidden>Choose the candidate you want to support.</p>
         <div class="queen-grid" id="queen-grid" aria-labelledby="step-candidate"></div>
         <div class="soon-panel vote-availability" id="roster-empty" hidden><h3>Official candidates to be announced</h3><p>The official candidates will be presented here after Screening Day, January 4, 2027. No candidate is shown until she is confirmed by the organizers.</p><a class="quiet-link" href="/schedule/">View the pageant schedule</a></div>
       </section>
-      <section class="vote-step" id="package-step" aria-labelledby="step-package">
-        <p class="eyebrow" data-vote-live hidden>STEP TWO</p><h2 id="step-package">Voting packages</h2>
+      <section class="vote-step" id="package-step" aria-labelledby="step-package" hidden>
+        <div class="vote-package-head">
+          <div>
+            <p class="eyebrow" id="packages-step-label" hidden>STEP TWO</p>
+            <h2 id="step-package" tabindex="-1">Voting packages</h2>
+            <p class="vote-selected-candidate" id="package-candidate"></p>
+          </div>
+          <button class="vote-retry" id="change-candidate" type="button">Change candidate</button>
+        </div>
         <p class="vote-help"><strong>₱100 minimum · ₱100 = 1,000 voting points.</strong> Every package follows the same rate. There are no bonus points and no discounts.</p>
-        <div class="package-grid" id="package-grid" aria-labelledby="step-package"></div>
+        <p class="vote-help" id="packages-preview" hidden>These are previews only. You cannot pay or cast a vote yet.</p>
+        <div class="package-grid" id="package-grid" aria-labelledby="step-package" aria-describedby="package-candidate"></div>
         <p class="vote-help" id="package-empty" hidden>Voting packages will be listed here once available.</p>
       </section>
       <section class="vote-step" id="review-step" aria-labelledby="step-review" hidden>

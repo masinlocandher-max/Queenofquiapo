@@ -55,13 +55,27 @@ window.QOQPublic = (() => {
 
   const gallery = document.getElementById('candidate-gallery');
   if (gallery) {
+    const galleryStatus = document.getElementById('gallery-status');
     post('public.catalog').then(data => {
       const entries = (Array.isArray(data.candidates) ? data.candidates : []).filter(valid);
-      if (!entries.length) return;
-      gallery.replaceChildren(...entries.map(item => candidateCard(item, data.pointsPublic === true)));
-      document.getElementById('gallery-empty').hidden = true;
-      document.getElementById('gallery-vote').hidden = false;
-    }).catch(() => {});
+      const ended = ['closed', 'finalized'].includes(data.voting);
+      const live = data.voting === 'open' && data.paymentsEnabled === true && Array.isArray(data.packages) && data.packages.length > 0;
+      galleryStatus.hidden = live || ended || !entries.length;
+      if (!galleryStatus.hidden) galleryStatus.textContent = 'Voting is not open. Select Vote to preview packages for that candidate.';
+      if (!entries.length) {
+        document.getElementById('gallery-empty').hidden = false;
+        return;
+      }
+      gallery.replaceChildren(...entries.map(item => {
+        const card = candidateCard(item, data.pointsPublic === true);
+        if (ended) return card;
+        const link = make('a', 'Vote', 'vote-card-action' + (live ? '' : ' preview'));
+        link.href = '/vote/?candidate=' + encodeURIComponent(item.id);
+        link.setAttribute('aria-label', 'Vote for ' + item.name);
+        card.append(link);
+        return card;
+      }));
+    }).catch(() => { galleryStatus.textContent = 'The official roster could not be loaded. Please try again shortly.'; });
   }
 
   const placements = document.getElementById('placements');

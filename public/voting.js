@@ -14,6 +14,21 @@
   let intent = null;
   try { intent = JSON.parse(sessionStorage.getItem(intentKey)); } catch {}
   const clearIntent = () => { intent = null; try { sessionStorage.removeItem(intentKey); } catch {} };
+  const displayName = item => (item.number != null ? 'No. ' + item.number + ' · ' : '') + item.name;
+
+  function candidateLocation(id) {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('candidate', id);
+    else url.searchParams.delete('candidate');
+    // A package is a choice for a candidate, not a public entry point.
+    url.searchParams.delete('package');
+    if (url.hash === '#step-package') url.hash = '';
+    history.replaceState(null, '', url);
+  }
+  function focusStep(node, target = node) {
+    node.scrollIntoView({block:'start'});
+    target.focus({preventScroll:true});
+  }
 
   function choice(group, value, content, onPick) {
     const label = make('label', undefined, 'choice'), radio = make('input');
@@ -23,67 +38,101 @@
     return label;
   }
   function summary() {
-    byId('sum-candidate').textContent = candidate ? (candidate.number != null ? 'No. ' + candidate.number + ' · ' : '') + candidate.name : 'Not selected';
+    byId('sum-candidate').textContent = candidate ? displayName(candidate) : 'Not selected';
     byId('sum-package').textContent = pack ? pack.name : 'Not selected';
     byId('sum-points').textContent = pack ? number(pack.points) + ' points' : '—';
     byId('sum-price').textContent = pack ? peso(pack.priceCentavos) : '—';
     byId('pay').disabled = !canPurchase || pending || checkingOrder || !candidate || !pack || !!order;
-    for (const field of [...candidateGrid.querySelectorAll('input'), ...packageGrid.querySelectorAll('input'), ...checkout.querySelectorAll('input')]) field.disabled = pending;
+    for (const field of [...candidateGrid.querySelectorAll('button'), ...packageGrid.querySelectorAll('input'), ...checkout.querySelectorAll('input'), byId('change-candidate')]) field.disabled = pending;
   }
+  function updatePackageStep() {
+    const available = canPurchase && !!candidate && !!pack && !order;
+    byId('review-step').hidden = !available;
+    checkout.hidden = !available;
+    summary();
+  }
+  function chooseCandidate(item) {
+    if (pending || order) return;
+    candidate = item;
+    pack = null;
+    checkout.elements.namedItem('agree').checked = false;
+    feedback.textContent = '';
+    candidateLocation(item.id);
+    render();
+    focusStep(byId('package-step'), byId('step-package'));
+  }
+  function returnToRoster() {
+    if (pending) return;
+    const from = candidate?.id;
+    candidate = null;
+    pack = null;
+    checkout.elements.namedItem('agree').checked = false;
+    feedback.textContent = '';
+    candidateLocation(null);
+    if (catalog) render();
+    const previous = Array.from(candidateGrid.querySelectorAll('button')).find(button => button.dataset.candidate === from);
+    focusStep(byId('candidate-step'), previous || byId('step-candidate'));
+  }
+  byId('change-candidate').addEventListener('click', returnToRoster);
+
   function render() {
     const candidates = (Array.isArray(catalog.candidates) ? catalog.candidates : []).filter(valid);
     const packages = (Array.isArray(catalog.packages) ? catalog.packages : []).filter(p => typeof p?.id === 'string' && typeof p.name === 'string' && Number.isSafeInteger(p.points) && Number.isSafeInteger(p.priceCentavos) && p.points >= 1000 && p.priceCentavos === p.points * 10);
     const ended = ['closed', 'finalized'].includes(catalog.voting);
     canPurchase = catalog.paymentsEnabled === true && catalog.voting === 'open' && candidates.length > 0 && packages.length > 0;
-    candidate = candidates.find(item => item.id === (candidate?.id || intent?.candidateId)) || null;
-    const requested = new URLSearchParams(location.search).get('package');
-    pack = packages.find(item => item.id === (pack?.id || intent?.packageId || requested)) || null;
+    const requested = new URLSearchParams(location.search).get('candidate');
+    candidate = ended ? null : candidates.find(item => item.id === (candidate?.id || requested)) || null;
+    const restoring = canPurchase && candidate && intent?.candidateId === candidate.id;
+    pack = canPurchase && candidate ? packages.find(item => item.id === (pack?.id || (restoring ? intent.packageId : null))) || null : null;
 
-    for (const node of document.querySelectorAll('[data-vote-live]')) node.hidden = !canPurchase;
-    for (const grid of [candidateGrid, packageGrid]) {
-      if (canPurchase) grid.setAttribute('role', 'radiogroup');
-      else grid.removeAttribute('role');
-    }
-    byId('step-candidate').textContent = canPurchase ? 'Choose your queen' : 'Official candidates';
-    byId('step-package').textContent = canPurchase ? 'Choose your voting package' : 'Voting packages';
+    byId('roster-step-label').hidden = ended || !candidates.length;
+    byId('packages-step-label').hidden = !candidate;
     candidateGrid.hidden = !candidates.length;
-    byId('candidate-step').hidden = ended && !candidates.length;
+    byId('candidate-step').hidden = !!candidate || (ended && !candidates.length);
     byId('roster-empty').hidden = candidates.length > 0;
-    byId('candidate-help').hidden = !canPurchase;
+    const candidateHelp = byId('candidate-help');
+    candidateHelp.hidden = ended || !candidates.length;
+    candidateHelp.textContent = canPurchase ? 'Choose the candidate you want to support.' : 'Voting is not open. Select Vote to preview packages for that candidate.';
     candidateGrid.replaceChildren(...candidates.map(item => {
       const card = candidateCard(item, catalog.pointsPublic === true);
-      if (!canPurchase) return card;
-      return choice('candidate', item.id, card, () => { candidate = item; feedback.textContent = ''; summary(); });
+      if (ended) return card;
+      const button = make('button', 'Vote', 'vote-card-action' + (canPurchase ? '' : ' preview'));
+      button.type = 'button';
+      button.dataset.candidate = item.id;
+      button.setAttribute('aria-label', 'Vote for ' + item.name);
+      button.addEventListener('click', () => chooseCandidate(item));
+      card.append(button);
+      return card;
     }));
-    packageGrid.hidden = !packages.length;
-    byId('package-step').hidden = ended;
+
+    byId('package-step').hidden = !candidate || !!order;
+    byId('step-package').textContent = canPurchase ? 'Choose a voting package' : 'Preview voting packages';
+    byId('package-candidate').textContent = candidate ? 'For ' + displayName(candidate) : '';
+    byId('packages-preview').hidden = canPurchase;
     byId('package-empty').hidden = packages.length > 0;
-    packageGrid.replaceChildren(...packages.map(item => {
+    packageGrid.hidden = !packages.length;
+    if (canPurchase) packageGrid.setAttribute('role', 'radiogroup');
+    else packageGrid.removeAttribute('role');
+    packageGrid.replaceChildren(...(candidate ? packages.map(item => {
       const card = window.QOQPackageCard(item, canPurchase ? 'Select package' : null);
-      if (!canPurchase) {
-        if (item.id === requested) {
-          card.classList.add('linked-ticket');
-          card.append(make('p', 'Package preview', 'ticket-preview'));
-        }
-        return card;
-      }
-      return choice('package', item.id, card, () => { pack = item; feedback.textContent = ''; summary(); });
-    }));
-    if (canPurchase) {
-      for (const [grid, active] of [[candidateGrid, candidate], [packageGrid, pack]]) {
-        for (const input of grid.querySelectorAll('input')) input.checked = input.value === active?.id;
-      }
-    }
+      if (!canPurchase) return card;
+      return choice('package', item.id, card, () => {
+        pack = item;
+        checkout.elements.namedItem('agree').checked = false;
+        feedback.textContent = '';
+        updatePackageStep();
+      });
+    }) : []));
+    for (const input of packageGrid.querySelectorAll('input')) input.checked = input.value === pack?.id;
+
     soon.hidden = canPurchase;
-    byId('review-step').hidden = !canPurchase || !!order;
-    checkout.hidden = !canPurchase || !!order;
     byId('order-again').hidden = !canPurchase;
     status.textContent = ended ? 'Voting has closed' : canPurchase ? 'Voting is open' : 'Payment coming soon';
     status.dataset.state = ended ? 'closed' : canPurchase ? 'open' : 'preview';
     byId('payment-status-title').textContent = ended ? 'Voting has closed' : 'Payment coming soon';
     byId('payment-status-detail').textContent = ended ? 'No further purchases are accepted for this edition.'
       : 'No payment can be made yet. The organizers will announce the voting period and accepted payment methods here.';
-    summary();
+    updatePackageStep();
   }
   const stateText = {created:'Order created. Payment has not been received.', awaiting_payment:'Waiting for your payment.', processing:'The payment provider is processing your payment.',
     paid:'Payment confirmed.', failed:'The payment did not go through. No points were added.', expired:'This order expired before payment. No points were added.', cancelled:'Payment was cancelled. No points were added.',
@@ -100,7 +149,7 @@
       : ['created','awaiting_payment','processing'].includes(order.status) ? 'Points are added only after the payment provider confirms your payment to us. If you have already paid, this can take a few minutes: check the status again.' : '';
     const pay = byId('order-pay'), link = checkoutUrl || order.checkoutUrl;
     pay.hidden = !(typeof link === 'string' && link.startsWith('https://') && ['created','awaiting_payment'].includes(order.status)); if (!pay.hidden) pay.href = link;
-    checkout.hidden = true; byId('review-step').hidden = true; orderStep.hidden = false; receipt.hidden = false; byId('order-title').focus();
+    checkout.hidden = true; byId('review-step').hidden = true; byId('package-step').hidden = true; orderStep.hidden = false; receipt.hidden = false; byId('order-title').focus();
     byId('order-again').hidden = !canPurchase;
   }
   async function refreshOrder(ref) {
@@ -146,10 +195,10 @@
       url.searchParams.delete('order');
       history.replaceState(null, '', url);
     }
-    orderStep.hidden = true; receipt.hidden = true; feedback.textContent = '';
-    if (catalog) render();
-    byId('step-candidate').scrollIntoView({block:'start'});
-    (candidateGrid.querySelector('input:checked') || candidateGrid.querySelector('input'))?.focus({preventScroll:true});
+    orderStep.hidden = true;
+    receipt.hidden = true;
+    checkout.reset();
+    returnToRoster();
   });
 
   async function loadCatalog() {

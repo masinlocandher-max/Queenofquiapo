@@ -110,3 +110,17 @@
 @media print{
   .page-vote #vote-content,.page-vote #vote-unavailable,.page-vote noscript{display:none!important}
 }
+
+/* One candidate at a time, then their packages. */
+.vote-package-head{display:flex;align-items:end;justify-content:space-between;gap:.8rem 1.4rem;flex-wrap:wrap;margin-block-end:.9rem}
+.vote-package-head .eyebrow{margin:0}
+.vote-package-head #step-package{margin-block:.25rem}
+.vote-selected-candidate{margin:.55rem 0 0;font:600 1rem/1.45 var(--sans);color:#6e1938;overflow-wrap:anywhere}
+.vote-card-action{display:flex;align-items:center;justify-content:center;margin:auto .75rem .8rem;min-height:44px;padding:.55rem .5rem;border:1px solid #741638;border-radius:4px;background:#741638;color:#fffaf4;text-decoration:none;font:650 .875rem/1.3 var(--sans);text-align:center;cursor:pointer}
+.vote-card-action:hover{background:#8d2148;border-color:#8d2148}
+.vote-card-action:focus-visible,.vote-package-head button:focus-visible{outline:3px solid #7e1944;outline-offset:3px}
+.vote-card-action:disabled{opacity:.6;cursor:wait}
+.vote-card-action.preview{background:#fff8f3;color:#741638;border-color:#b88b8a}
+.vote-card-action.preview:hover{background:#f5e4df;border-color:#741638}
+.page-vote #step-candidate:focus,.page-vote #step-package:focus{outline:none}
+#gallery-empty[hidden],#gallery-status[hidden]{display:none!important}
