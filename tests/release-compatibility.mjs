@@ -45,7 +45,7 @@ test('rollback: the previous production Worker serves the vote amounts, accepts 
   migrate(db,files.slice(7));
   t.mock.method(globalThis,'fetch',fakeSupabase(db));
   const main='https://queenofquiapo.com', org='https://org.queenofquiapo.com', judge='https://judge.queenofquiapo.com';
-  const env={REVIEWER_EMAIL:'owner@example.invalid',QOQ_SUPABASE_URL:'https://synthetic.supabase.co',QOQ_PUBLISHABLE_KEY:'local-test-key',QOQ_SERVER_SECRET:secret,QOQ_RATE_SALT:'test-only'};
+  const env={QOQ_PUBLIC_VOTING_ENABLED:'yes',REVIEWER_EMAIL:'owner@example.invalid',QOQ_SUPABASE_URL:'https://synthetic.supabase.co',QOQ_PUBLISHABLE_KEY:'local-test-key',QOQ_SERVER_SECRET:secret,QOQ_RATE_SALT:'test-only'};
   const dbShim={prepare:()=>({bind:()=>({first:async()=>({n:1,hits:1,count:1}),run:async()=>({})})})};
   const req=(base,path,method='GET',body)=>old.fetch(new Request(base+path,{method,body,headers:{origin:base,...(typeof body==='string'?{'content-type':'application/json'}:{})}}),{...env,DB:dbShim});
   const api=await req(main,'/api/competition/public.catalog','POST','{}'); assert.equal(api.status,200);

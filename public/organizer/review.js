@@ -2,6 +2,9 @@
 (() => {
   const {el, make, when, pill} = window.QOQ;
   const endpoint = '/api/reviewer/applications';
+  const birthDateLabel = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value || '')
+    ? new Intl.DateTimeFormat('en-PH', {dateStyle:'long', timeZone:'UTC'}).format(new Date(value + 'T00:00:00Z'))
+    : null;
   const names = {submitted:'Submitted', under_review:'Under review', correction_requested:'Correction requested', qualified:'Qualified for screening', screened:'Screening completed', approved:'Approved', not_selected:'Not selected', withdrawn:'Withdrawn'};
   const tones = {approved:'good', qualified:'good', screened:'good', not_selected:'bad', withdrawn:'bad', correction_requested:'warn', under_review:'warn'};
   const next = {submitted:['under_review','withdrawn'], under_review:['qualified','correction_requested','not_selected','withdrawn'], correction_requested:['under_review','not_selected','withdrawn'],
@@ -59,10 +62,14 @@
       }
       if (!actions.childElementCount) actions.append(make('p', 'No further status changes are available.', 'small'));
       el('app-promote').hidden = !(entry.status === 'approved' && !entry.candidateId);
-      const data = [['Reference', reference], ['Received (PH time)', when(entry.submittedAt)], ['Legal name', entry.legalName], ['Pageant name', entry.femaleName], ['Email', entry.email], ['Mobile number', entry.mobile], ['City or municipality', entry.locality],
+      const data = [['Reference', reference], ['Received (PH time)', when(entry.submittedAt)], ['Legal name', entry.legalName], ['Pageant name', entry.femaleName],
+        ['Date of birth', birthDateLabel(entry.birthDate)], ['Age on screening day', Number.isInteger(entry.ageAtScreening) ? entry.ageAtScreening : null], ['Nationality', entry.nationality],
+        ['Passport', entry.passportStatus === 'yes' ? 'Has a passport' : entry.passportStatus === 'no' ? 'Does not have a passport' : 'Not provided'],
+        ['Terms accepted', entry.termsVersion], ['Agreement recorded (PH time)', entry.termsAcceptedAt ? when(entry.termsAcceptedAt) : null],
+        ['Email', entry.email], ['Mobile number', entry.mobile], ['City or municipality', entry.locality],
         ['Height (cm)', entry.heightCm], ['Bust (in)', entry.bustIn], ['Waist (in)', entry.waistIn], ['Hips (in)', entry.hipsIn], ['Talent or skill', entry.talent], ['Previous pageants', entry.experience], ['Why they are joining', entry.motivation],
         ['Official roster', entry.candidateId ? 'Added to the official roster' : 'Not on the roster']];
-      for (const [label, value] of data) { const row = make('div'); row.append(make('dt', label), make('dd', value || '—')); el('fields').append(row); }
+      for (const [label, value] of data) { const row = make('div'); row.append(make('dt', label), make('dd', value == null || value === '' ? '—' : String(value))); el('fields').append(row); }
       el('pictures').replaceChildren();
       for (const [kind, label] of [['portrait','Close-up portrait'], ['swimsuit','Full-body swimsuit photo']]) {
         const f = make('figure'), im = make('img'), a = make('a'); const url = endpoint + '/' + encodeURIComponent(reference) + '/' + kind;
