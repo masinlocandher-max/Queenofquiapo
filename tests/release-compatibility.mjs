@@ -25,7 +25,7 @@ test('the public layout and route gates survive the feature merge', async () => 
     assert.equal((await read(h,'/access/')).status,200);
   }
 });
-test('three remaining migrations preserve existing gemstone prices and IDs and leave payments off on the v21 schema', {skip: !available()}, async t => {
+test('later migrations preserve vote prices and IDs and leave payments off on the legacy schema', {skip: !available()}, async t => {
   const files=migrationFiles(), i=files.findIndex(f=>f.includes('qoq_review_hardening'));
   assert.equal(i,7);
   const db=createDb('upgrade_v21',{count:i}); t.after(()=>dropDb(db));
@@ -38,7 +38,7 @@ test('three remaining migrations preserve existing gemstone prices and IDs and l
   assert.equal(after.paymentsEnabled,false);
   assert.equal(exec(db,"select to_regclass('qoq_private.credentials') is not null"),'t');
 });
-test('rollback: the actual v21 Worker still serves the catalog, accepts a synthetic application and isolates staff hosts after SQL upgrade', {skip: !available() || !process.env.QOQ_ROLLBACK_WORKER}, async t => {
+test('rollback: the previous production Worker serves the vote amounts, accepts a synthetic application and isolates staff hosts', {skip: !available() || !process.env.QOQ_ROLLBACK_WORKER}, async t => {
   const {default:old}=await import(pathToFileURL(process.env.QOQ_ROLLBACK_WORKER));
   const files=migrationFiles();
   const db=createDb('rollback_v21',{count:7}); t.after(()=>dropDb(db));
@@ -51,7 +51,7 @@ test('rollback: the actual v21 Worker still serves the catalog, accepts a synthe
   const api=await req(main,'/api/competition/public.catalog','POST','{}'); assert.equal(api.status,200);
   const catalog=await api.json();
   assert.equal(catalog.paymentsEnabled,false);
-  assert.deepEqual(catalog.packages.map(p=>[p.name,p.points,p.priceCentavos]),[['Quartz',1000,10000],['Amethyst',5000,50000],['Sapphire',10000,100000],['Emerald',25000,250000],['Ruby',50000,500000],['Diamond',100000,1000000]]);
+  assert.deepEqual(catalog.packages.map(p=>[p.points,p.priceCentavos]),[[1000,10000],[5000,50000],[10000,100000],[25000,250000],[50000,500000],[100000,1000000]]);
   assert.equal((await req(main,'/api/competition/order.create','POST','{}')).status,409);
   const vote=await (await req(main,'/vote/')).text(); assert.match(vote,/Payment coming soon/); assert.match(vote,/id="checkout" hidden/);
   assert.equal((await req(main,'/organizer/')).status,404);

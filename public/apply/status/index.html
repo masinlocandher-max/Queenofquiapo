@@ -20,10 +20,10 @@
   <link rel="stylesheet" href="/voting.css">
 </head>
 <body class="pearl-site page-apply subpage application">
-<a class="skip" href="#application">Skip to application</a>
+<a class="skip" href="#content">Skip to application status</a>
 <header class="mast"><div class="mast-inner">
     <a class="mast-brand" href="/" aria-label="Queen of Quiapo homepage"><img src="/assets/icon.png" alt="" width="32" height="32"><span>Queen of Quiapo<small>FAITH · TRADITION · GRACE</small></span></a>
-    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/">Application</a><a href="/apply/status/" aria-current="page">Check status</a></nav>
     <button class="menu-trigger icon-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-label="Open navigation" data-open="menu-dialog"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 5h24M2 15h24"/></svg></button>
   </div></header>
 <main id="content">
@@ -35,7 +35,7 @@
   <div class="application-wrap status-wrap">
     <section class="form-part" aria-labelledby="check-title">
       <h2 class="status-heading" id="check-title">Check your application</h2>
-      <form id="status-form" class="field-grid" novalidate>
+      <form id="status-form" class="field-grid" method="post" novalidate>
         <label>Reference number<input name="reference" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QOQ-…" inputmode="text"></label>
         <label>Email address you applied with<input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email"></label>
         <div><button class="pearl" type="submit" id="status-submit">Check status</button></div>
@@ -53,7 +53,7 @@
       <h2 class="status-heading" id="withdraw-title">Withdraw your application</h2>
       <p class="section-help">Withdrawing permanently removes your details and both photographs. You need the private withdrawal key shown on your receipt. If you no longer have it, ask the organizers to remove your application.</p>
       <details class="withdrawal" id="withdraw-panel"><summary>Withdraw my application</summary>
-        <form id="withdraw-form" class="field-grid" novalidate>
+        <form id="withdraw-form" class="field-grid" method="post" novalidate>
           <label>Reference number<input name="reference" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
           <label>Private withdrawal key<input name="key" required maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
           <label class="consent"><input type="checkbox" name="sure" required><span>I understand this cannot be undone.</span></label>
@@ -66,11 +66,11 @@
     <p><a class="quiet-link" href="/apply/">Back to the application form</a></p>
   </div>
 </main>
-<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav></div>
+<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/">Application</a><a href="/apply/status/" aria-current="page">Check status</a></nav></div>
   <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/voting-rules/">Voting Rules</a><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
 </footer>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
   <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" aria-label="Close navigation" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/">Application</a><a href="/apply/status/" aria-current="page">Check status</a></nav>
 </dialog>
 </body></html>

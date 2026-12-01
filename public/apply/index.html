@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#090c20">
-  <meta name="description" content="Apply for Queen of Quiapo. Send your candidate details, measurements and two photographs for screening.">
-  <meta property="og:title" content="Apply Now · Queen of Quiapo">
-  <meta property="og:description" content="Prepare your close-up and full-body photos and complete your candidate application.">
-  <title>Apply Now · Queen of Quiapo</title>
+  <meta name="theme-color" content="#fbf5f1">
+  <meta name="description" content="Queen of Quiapo 2027 application availability, screening requirements and private status lookup.">
+  <meta property="og:title" content="Candidate Application · Queen of Quiapo">
+  <meta property="og:description" content="Check application availability and prepare for Queen of Quiapo 2027 screening.">
+  <title>Candidate Application · Queen of Quiapo</title>
   <link rel="icon" href="/assets/icon.png">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/subpages.css">
@@ -19,28 +19,44 @@
   <link rel="stylesheet" href="/pageant.css">
   <link rel="stylesheet" href="/voting.css">
   <link rel="stylesheet" href="/application-journey.css">
+  <link rel="stylesheet" href="/application-launch.css">
 </head>
-<body class="pearl-site page-apply subpage application">
+<body class="pearl-site page-apply subpage application launch-application">
 <a class="skip" href="#application">Skip to application</a>
 <header class="mast"><div class="mast-inner">
     <a class="mast-brand" href="/" aria-label="Queen of Quiapo homepage"><img src="/assets/icon.png" alt="" width="32" height="32"><span>Queen of Quiapo<small>FAITH · TRADITION · GRACE</small></span></a>
-    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+    <nav class="desk-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav>
     <button class="menu-trigger icon-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" aria-label="Open navigation" data-open="menu-dialog"><svg viewBox="0 0 28 20" aria-hidden="true"><path d="M2 5h24M2 15h24"/></svg></button>
   </div></header>
 <main>
-  <header class="subpage-hero"><div class="subpage-wrap">
-    <p class="eyebrow">CANDIDATE APPLICATION</p>
-    <h1>Apply for<br><em>Queen of Quiapo</em></h1>
-    <p class="subpage-lead">Your journey begins with screening. Complete five short sections, check your details, then save your application reference.</p>
-    <ul class="application-prep"><li>Your contact details and measurements</li><li>A close-up and a full-body swimsuit photo, both against a white background</li><li>Choose a JPG, PNG or WebP photo from your phone</li></ul>
-    <div class="subpage-actions"><a class="pearl" href="#application">Start application</a><a class="quiet-link" href="/apply/status/">Already applied? Check your application</a></div>
+  <header class="subpage-hero launch-apply-hero"><div class="subpage-wrap launch-apply-wrap">
+    <div class="launch-apply-intro">
+      <p class="eyebrow">QUEEN OF QUIAPO · 2027</p>
+      <h1>Candidate <em>application</em></h1>
+      <p class="subpage-lead">Check whether applications are open, see what to prepare, or look up an application you’ve already submitted.</p>
+      <div class="subpage-actions launch-apply-actions">
+        <a class="pearl launch-availability-link" href="#application">Check availability</a>
+        <a class="pearl launch-start-link" href="#application">Start application</a>
+        <a class="quiet-link" href="/apply/status/">Check application status</a>
+      </div>
+    </div>
+    <aside class="launch-prep" aria-labelledby="launch-prep-title">
+      <p class="eyebrow">BEFORE YOU START</p>
+      <h2 id="launch-prep-title">What to prepare</h2>
+      <ul class="application-prep">
+        <li>Your contact details, height and vital statistics.</li>
+        <li>A close-up with light makeup and a full-body swimsuit photo, both on a white background.</li>
+        <li>JPG, PNG or WebP files from your phone.</li>
+      </ul>
+      <p class="launch-prep-privacy">Screening photos stay private. <a href="/privacy/">Read the Privacy Notice</a>.</p>
+    </aside>
   </div></header>
   <div class="application-wrap" id="application">
     <noscript><p class="application-notice">Please enable JavaScript in your browser to send your application and receive your reference number.</p></noscript>
     <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
     <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
       <input type="hidden" name="submissionId">
-      <div class="application-state" id="application-state" role="status"><p id="availability-message">Checking application availability…</p><button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button></div>
+      <div class="application-state" id="application-state"><div><h2>Application availability</h2><p id="availability-message" role="status">Checking application availability…</p></div><button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button></div>
       <div class="journey-progress" id="journey-progress" hidden><p id="step-label" role="status"></p><progress id="step-progress" max="5" value="1" aria-label="Application progress"></progress></div>
       <p class="form-guide" id="application-guide" hidden>All fields are required unless marked optional. Keep this page open. Your answers and photos are not saved as a draft.</p>
       <p class="submit-error" id="step-error" role="alert" tabindex="-1" hidden></p>
@@ -95,7 +111,7 @@
       </fieldset>
       <fieldset class="form-part send" hidden><legend id="submit"><span>05</span> Review and send</legend>
         <div id="application-review"></div>
-        <p class="section-help">Your details and photos are for private screening review. Any public use of your profile or photos, including for voting, requires separate permission.</p>
+        <p class="section-help">Your details and photos are for private screening review. Any public use of your profile or photos requires separate permission.</p>
         <p class="section-help"><a href="/privacy/" target="_blank" rel="noopener">Read the Privacy Notice (opens a new tab)</a>. Submitting an application does not confirm selection as an official candidate.</p>
         <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree that the Queen of Quiapo organizers may review my details and photos for screening and contact me about this application.</span></label>
         <button class="pearl" type="submit" id="submit-application" disabled><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="/assets/ui-icons.svg#apply"/></svg>Submit application</button>
@@ -136,11 +152,11 @@
     </section>
   </div>
 </main>
-<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav></div>
-  <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/voting-rules/">Voting Rules</a><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
+<footer class="site-foot"><div class="footer-main pageant-shell"><div><a class="footer-title" href="/">Queen of Quiapo</a><p class="footer-edition">THE 2027 EDITION</p></div><nav aria-label="Footer navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav></div>
+  <div class="foot-inner"><address>Barangay 306, Quiapo, Manila</address><nav class="foot-legal" aria-label="Rules and policies"><a href="/privacy/">Privacy Notice</a><a href="/terms/">Terms</a></nav><p>This website is managed by <strong>FMB&amp;CO.</strong></p></div>
 </footer>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main navigation">
   <div class="dialog-top"><span>The Pageant</span><button class="icon-button close" aria-label="Close navigation" type="button" data-close><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/about/">The Pageant</a><a href="/schedule/">Schedule</a><a href="/candidates/">Candidates</a><a href="/vote/">Voting</a><a href="/apply/" aria-current="page">Apply Now</a></nav>
+  <nav aria-label="Mobile navigation"><a href="/">Home</a><a href="/schedule/">Screening schedule</a><a href="/apply/status/">Check status</a><a href="/apply/" aria-current="page">Application</a></nav>
 </dialog>
 </body></html>

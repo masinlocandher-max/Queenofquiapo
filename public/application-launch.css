@@ -1,0 +1,87 @@
+/* The application phase uses the pageant’s crimson, candlelight and existing artwork. */
+.launch-home .pageant-hero-grid{
+  gap:clamp(2.25rem,6vw,5.5rem);
+  min-height:clamp(27rem,44vw,34rem);
+  padding-block:clamp(2.5rem,5vw,4rem)
+}
+.launch-home .pageant-invitation h2{margin-top:clamp(1.75rem,4vw,3.5rem)}
+.launch-home .pageant-invitation .pageant-intro{font-size:.9375rem;line-height:1.65;margin-top:1.2rem}
+.launch-home .launch-status{
+  display:inline-flex;align-items:center;gap:.58rem;
+  margin:1.2rem 0 0;padding:.38rem .65rem;
+  border:1px solid #f2c5908c;border-radius:4px;background:#290914b8;
+  color:#ffe4c7;font:600 .8125rem/1.4 var(--sans);text-align:left
+}
+.launch-home .launch-status::before{content:"";width:.4rem;height:.4rem;flex:none;border-radius:50%;background:#f2c590}
+.launch-home .pageant-actions{margin-top:.9rem;column-gap:1.3rem}
+.launch-home .pageant-actions .pageant-text-link{font:550 .875rem/1.4 var(--sans)}
+.launch-home .launch-dates{display:grid;grid-template-columns:1fr 1fr auto;gap:1.2rem;padding-block:1.1rem}
+.launch-home .launch-dates .hero-date{gap:.8rem}
+.launch-home .launch-dates .hero-date-copy strong{font-size:clamp(1.03rem,1.8vw,1.4rem)}
+.launch-home .launch-dates .hero-date-copy>span{font-size:.62rem;letter-spacing:.13em}
+.launch-home .launch-dates .hero-date+.hero-date{border-left:1px solid #e8b87970;padding-left:1.2rem}
+.launch-home .pageant-apply{padding-block:clamp(3rem,6.5vw,5.75rem);border-bottom:1px solid #e9d3c8;background:#fffaf4}
+.launch-home .pageant-apply-grid{gap:clamp(2rem,8vw,6.5rem)}
+.launch-home .candidate-essentials h3{font-size:1.45rem}
+.launch-home .candidate-essentials .pageant-text-link{font-size:.8125rem}
+.launch-home .pageant-apply-intro>p:not(.eyebrow){max-width:38ch;font-size:.9375rem}
+
+/* Application availability is the first usable control. Steps appear only once the form opens. */
+.launch-application .launch-apply-hero{
+  padding-block:clamp(2.25rem,5.8vw,5rem);
+  background:linear-gradient(119deg,#f4e3d9,#fffbf5 79%)
+}
+.launch-application .launch-apply-wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(1.6rem,4.2vw,4rem);align-items:center}
+.launch-application .launch-apply-intro{min-width:0}
+.launch-application .launch-apply-intro h1{max-width:12ch;margin-block:.2em .2em;text-wrap:balance}
+.launch-application .launch-apply-intro .subpage-lead{max-width:43ch}
+.launch-application .launch-apply-actions{display:flex;align-items:center;justify-content:flex-start;gap:.45rem 1.2rem;flex-wrap:wrap}
+.launch-application .launch-apply-actions .quiet-link{min-height:44px;font-size:.875rem;text-decoration:underline;text-underline-offset:.3em}
+.launch-application .launch-start-link{display:none}
+.launch-application:has(#journey-progress:not([hidden])) .launch-start-link{display:inline-flex}
+.launch-application:has(#journey-progress:not([hidden])) .launch-availability-link{display:none}
+.launch-application .launch-prep{
+  min-width:0;padding:clamp(1.15rem,3vw,1.75rem);
+  border:1px solid #ddbbb0;border-left:3px solid #8e3554;border-radius:7px;background:#fffaf4
+}
+.launch-application .launch-prep .eyebrow{margin:0 0 .45rem}
+.launch-application .launch-prep h2{margin:0;color:#49182b;font:400 clamp(1.5rem,3vw,2rem)/1.15 var(--serif);letter-spacing:-.025em}
+.launch-application .application-prep{margin:.8rem 0 0;padding-left:1.1rem;font-size:.90625rem;line-height:1.55}
+.launch-application .application-prep li+li{margin-top:.35rem}
+.launch-application .application-prep li::marker{color:#8a3050}
+.launch-application .launch-prep-privacy{margin:.95rem 0 0;padding-top:.65rem;border-top:1px solid #e9d3c8;color:#674653;font:.8125rem/1.55 var(--sans)}
+.launch-application .launch-prep-privacy a{font-weight:650;text-decoration:underline;text-underline-offset:.18em}
+.launch-application .application-wrap{grid-template-columns:minmax(0,1fr);gap:clamp(1rem,3vw,2rem);padding-block:clamp(1.6rem,4vw,3rem) clamp(3rem,6vw,5.5rem)}
+.launch-application .application-wrap:not(:has(#journey-progress:not([hidden]))) .form-index{display:none}
+.launch-application #candidate-form{border-radius:10px}
+.launch-application .application-state{display:flex;align-items:center;justify-content:space-between;gap:.85rem 1.25rem;flex-wrap:wrap}
+.launch-application .application-state h2{margin:0 0 .35rem;color:#4a1a2d;font:400 clamp(1.45rem,3vw,1.9rem)/1.16 var(--serif);letter-spacing:-.025em}
+.launch-application .application-state p{margin:0;color:#694751;font:.9375rem/1.5 var(--sans)}
+.launch-application .application-state button{margin:0}
+.launch-application #candidate-form:not(:has(#journey-progress:not([hidden]))) .application-state{border:0;padding:0;margin:0}
+.launch-application .form-index{position:static;border-radius:8px}
+.launch-application .form-index a[aria-current=step]{color:#752341}
+.launch-application .journey-progress p{font-size:.8125rem}
+.launch-application .field-grid input,.launch-application .field-grid textarea{border-radius:6px}
+.launch-application .journey-secondary{border-radius:5px}
+@media(min-width:820px){
+  .launch-application .launch-apply-wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.9fr)}
+  .launch-application .application-wrap:has(#candidate-form:not([hidden]) #journey-progress:not([hidden])){grid-template-columns:minmax(11.5rem,.48fr) minmax(0,2fr)}
+}
+@media(max-width:819px){
+  .launch-application .form-index{display:none}
+  .launch-application .launch-apply-wrap{max-width:42rem}
+}
+@media(max-width:759px){
+  .launch-home .pageant-hero-grid{min-height:0;gap:1.7rem;padding-block:1.7rem 1.2rem}
+  .launch-home .pageant-invitation{padding-top:1.3rem}
+  .launch-home .pageant-invitation h2{margin-top:1.45rem}
+  .launch-home .pageant-invitation .pageant-intro{margin-top:.8rem}
+  .launch-home .launch-status{margin-top:.8rem}
+  .launch-home .pageant-actions{gap:.45rem;margin-top:.75rem}
+  .launch-home .launch-dates{grid-template-columns:1fr 1fr;gap:.6rem;padding-block:.85rem}
+  .launch-home .launch-dates .hero-date{gap:.45rem}
+  .launch-home .launch-dates .hero-date+.hero-date{padding-left:.65rem}
+  .launch-home .launch-dates .hero-date-copy>span{font-size:.56rem}
+  .launch-home .launch-dates .hero-location{display:none}
+}
