@@ -1,0 +1,159 @@
+/* Homepage campaign stage. The portrait is cut out, never boxed into a card. */
+.home-hero--reigning {
+  --reign-cream:#fff7ed;
+  --reign-pale:#f0dacb;
+  --reign-muted:#e0c5ba;
+  isolation:isolate;
+  background-color:#3b1422;
+  background-image:
+    radial-gradient(ellipse at 50% 73%,#b98170a6 0%,#8b4b5554 31%,transparent 61%),
+    linear-gradient(161deg,#2c0e1a 5%,#512333 62%,#32131f 100%);
+}
+.home-hero--reigning .home-hero__church {
+  left:-5%;
+  right:auto;
+  bottom:-2%;
+  width:min(45rem,115%);
+  opacity:.065;
+  filter:grayscale(1) brightness(2.3);
+}
+.home-hero--reigning .home-reign-grid {
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(1.5rem,6vw,3.25rem);
+  padding:clamp(2rem,7vw,3.75rem) 0 clamp(1.6rem,5vw,2.85rem);
+  align-items:center;
+}
+.home-reign-copy {
+  min-width:0;
+  text-align:center;
+}
+.home-reign-copy .home-reign-edition {
+  margin:0 0 .7rem;
+  color:var(--reign-pale);
+  font:650 .72rem/1.45 var(--sans);
+  letter-spacing:.12em;
+}
+.home-reign-copy .home-brand-title {margin:0 0 clamp(1rem,3vw,1.65rem)}
+.home-reign-copy .home-logo {
+  width:min(76vw,100%,16.25rem);
+  height:auto;
+  margin-inline:auto;
+}
+.home-reign-copy .home-theme {
+  max-width:19ch;
+  margin:0 auto .68rem;
+  color:var(--reign-cream);
+  font:650 clamp(1.85rem,4.7vw,3.4rem)/1.06 var(--sans);
+  letter-spacing:-.045em;
+  text-wrap:balance;
+}
+.home-reign-copy .home-theme em {
+  color:var(--reign-pale);
+  font-style:normal;
+}
+.home-reign-copy .home-reign-lede {
+  max-width:41ch;
+  margin:0 auto 1rem;
+  color:var(--reign-muted);
+  font:400 clamp(.9375rem,2.1vw,1.075rem)/1.6 var(--sans);
+}
+.home-reign-copy .home-availability {margin:0 auto .85rem}
+.home-reign-copy .intake-note {
+  gap:.45rem;
+  padding:.3rem .62rem;
+  border-color:#e0c5ba4a;
+  background:transparent;
+  color:var(--reign-cream);
+  font:550 .8125rem/1.45 var(--sans);
+}
+.home-reign-copy .intake-note::before {
+  width:.375rem;
+  height:.375rem;
+  flex:none;
+  background:#f0cfac;
+}
+.home-reign-copy .intake-note[data-state=open]::before {background:#9cd7a3}
+.home-reign-actions {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  align-items:center;
+  gap:.3rem 1.05rem;
+}
+.home-reign-actions .btn--light {
+  max-width:100%;
+  min-height:48px;
+  padding:.74rem 1.12rem;
+  font:650 .9375rem/1.3 var(--sans);
+  color:#421724;
+  background:var(--reign-cream);
+}
+.home-reign-actions .btn--light:hover {background:#f0dacb;color:#421724}
+.home-reign-status-link {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  padding:.35rem .1rem;
+  color:var(--reign-cream);
+  font:550 .875rem/1.35 var(--sans);
+  text-decoration:underline;
+  text-decoration-color:#e0c5babf;
+  text-underline-offset:.3em;
+}
+.home-reign-status-link:hover {color:#fff;text-decoration-color:currentColor}
+.home-reign-actions a:focus-visible {outline-color:#f5d9b4}
+
+.home-reign-portrait {
+  min-width:0;
+  margin:0;
+  text-align:center;
+}
+.home-reign-portrait__image {
+  display:block;
+  width:min(88vw,100%,23.75rem);
+  height:auto;
+  margin-inline:auto;
+  /* Fade only the photographed hem. The crown, face and shoulders stay untouched. */
+  -webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);
+  mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);
+}
+.home-reign-portrait figcaption {
+  display:grid;
+  gap:.18rem;
+  margin:.2rem 0 0;
+  color:var(--reign-muted);
+  font:500 .8rem/1.35 var(--sans);
+}
+.home-reign-portrait figcaption strong {
+  color:var(--reign-cream);
+  font:650 .95rem/1.25 var(--sans);
+}
+
+@media (max-width:480px) {
+  .home-hero--reigning .home-reign-grid {padding-top:1.5rem;gap:1.2rem}
+  .home-reign-copy .home-logo {width:min(65vw,14.25rem)}
+  .home-reign-copy .home-brand-title {margin-bottom:.95rem}
+  .home-reign-copy .home-reign-lede {margin-bottom:.8rem}
+  .home-reign-actions {gap:.3rem .75rem}
+}
+
+@media (min-width:820px) {
+  .home-hero--reigning {
+    background-image:
+      radial-gradient(ellipse at 73% 57%,#d1a58b9c 0%,#a469635e 22%,#87414d42 39%,transparent 64%),
+      linear-gradient(111deg,#2c0e1a 0%,#421a29 47%,#542534 78%,#331421 100%);
+  }
+  .home-hero--reigning .home-hero__church {width:min(40rem,52%);bottom:-7%;opacity:.08}
+  .home-hero--reigning .home-reign-grid {
+    grid-template-columns:minmax(0,1fr) minmax(0,.98fr);
+    gap:clamp(1.5rem,4vw,4rem);
+    padding:clamp(2.5rem,4.7vw,4.5rem) 0 clamp(2rem,3.5vw,3.25rem);
+  }
+  .home-reign-copy {text-align:left}
+  .home-reign-copy .home-logo {width:min(100%,25rem)}
+  .home-reign-copy :is(.home-logo,.home-theme,.home-reign-lede,.home-availability) {margin-inline:0}
+  .home-reign-copy .home-theme {max-width:17ch;text-wrap:wrap}
+  .home-reign-actions {justify-content:flex-start}
+  .home-reign-portrait__image {width:min(100%,29.375rem)}
+}

@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import worker from '../dist/server/index.js';
+
+const publicUrl = 'https://www.queenofquiapo.com';
+const get = path => worker.fetch(new Request(publicUrl + path), {});
+const portrait = '/assets/ml-tucay-hero-alpha';
+
+test('the homepage includes the credited transparent portrait without changing the application action', async () => {
+  const response = await get('/');
+  assert.equal(response.status,200);
+  const html = await response.text();
+  const hero = html.split('<section class="date-strip"')[0];
+  assert.match(hero, /ML Tucay/);
+  assert.match(hero, /Queen of Quiapo Universe 2026/);
+  assert.match(hero, /ml-tucay-hero-alpha-540\.webp\s+540w/);
+  assert.match(hero, /ml-tucay-hero-alpha\.webp\s+900w/);
+  assert.match(hero, /href="\/apply\/"[^>]*data-intake-label-open="Start an application"/);
+  assert.match(hero, /href="\/apply\/status\/"/);
+  assert.equal((await get('/vote/')).status,302);
+});
+
+test('both responsive portrait files have actual WebP alpha and bounded weights', async () => {
+  for (const [suffix,w,h,maxBytes] of [['-540.webp',540,675,85000],['.webp',900,1125,180000]]) {
+    const response = await get(portrait + suffix);
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),'image/webp');
+    const webp = Buffer.from(await response.arrayBuffer());
+    assert.ok(webp.length <= maxBytes);
+    assert.equal(webp.subarray(8,16).toString(),'WEBPVP8X');
+    assert.equal(webp[20] & 0x10,0x10,'alpha channel');
+    assert.equal(webp.readUIntLE(24,3) + 1,w);
+    assert.equal(webp.readUIntLE(27,3) + 1,h);
+  }
+});
