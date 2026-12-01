@@ -155,9 +155,23 @@ test('a full judging night over HTTP: assignment, drafts, locks, tabulation, cer
   const cells = j => Object.keys(ids).flatMap((name, c) => Object.keys(criteria).map((k, x) => ({candidateId: ids[name], criterionId: criteria[k], score: sheet[j][c][x]})));
   assert.equal((await act(judgeHost, 'judge.save', judges[0], {scores: cells(0).slice(0, 4)})).status, 200);    // partial draft
   assert.equal((await act(judgeHost, 'judge.ballot', judges[0])).body.scores.length, 4);                        // persists
-  assert.equal((await act(judgeHost, 'judge.lock', judges[0])).status, 409);                                    // incomplete
+  assert.equal((await act(judgeHost, 'judge.lock', judges[0], {scores: cells(0).slice(0, 4)})).status, 409);     // incomplete
   assert.equal((await act(judgeHost, 'judge.ballot', judges[1])).body.scores.length, 0);                        // isolated from other judges
-  for (const [j, headers] of judges.entries()) { await act(judgeHost, 'judge.save', headers, {scores: cells(j)}); assert.equal((await act(judgeHost, 'judge.lock', headers)).status, 200); }
+  for (const [j, headers] of judges.entries()) {
+    const scores = cells(j);
+    assert.equal((await act(judgeHost, 'judge.save', headers, {scores})).status, 200);
+    if (j === 0) {
+      const changed = {...scores[0], score: scores[0].score - 1};
+      assert.equal((await act(judgeHost, 'judge.save', headers, {scores: [changed]})).status, 200);
+      const stale = await act(judgeHost, 'judge.lock', headers, {scores});
+      assert.equal(stale.status, 409);
+      assert.match(stale.body.error, /no longer matches/);
+      assert.equal((await act(judgeHost, 'judge.ballot', headers)).body.locked, false);
+      assert.equal((await act(judgeHost, 'judge.save', headers, {scores: [scores[0]]})).status, 200);
+    }
+    assert.equal((await act(judgeHost, 'judge.lock', headers, {scores})).status, 200);
+    assert.equal((await act(judgeHost, 'judge.lock', headers, {scores})).status, 200);   // safe retry after a dropped acknowledgement
+  }
   assert.equal((await act(judgeHost, 'judge.save', judges[0], {scores: cells(0)})).status, 409);                // locked
   assert.equal((await act(judgeHost, 'judge.ballot', judges[0])).body.locked, true);
 

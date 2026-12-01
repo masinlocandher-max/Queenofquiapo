@@ -26,7 +26,9 @@ Nothing in this branch has been deployed. Production is exactly as it was.
 
 Order matters: the new Worker calls database functions that exist only after step 3. Deploying the Worker first would make the organizer desk and voting page show "temporarily unavailable" (applications would still be accepted).
 
-**Rollback:** redeploy the previous Worker build. The new tables and columns can stay; the previous Worker ignores them. The one behaviour that does not roll back is the retired one-vote ballot — by design.
+The staff-session migration changes the Worker-to-database sign-in protocol. Roll out that migration and the matching Worker in the same maintenance window. Staff already signed in will have to sign in again once. Where the hosting layer has not been verified to inject and strip its own identity headers, use `QOQ_CHATGPT_SIGNIN=off` after provisioning the organizer password. The technical administrator is an infrastructure role with access to hosting and secrets, backups and password recovery. Do not share those credentials with organizer or judge accounts.
+
+**Rollback:** use a Worker compatible with the applied staff-session migration, or restore the database and Worker together from the same recovery point. Do not roll back the migration by enabling superseded cookies. The retired one-vote ballot is not restored by design.
 
 ## Production smoke test (non-destructive)
 
@@ -36,6 +38,8 @@ Order matters: the new Worker calls database functions that exist only after ste
 - [ ] `https://queenofquiapo.com/organizer/` returns 404; `https://org.queenofquiapo.com/` asks for sign-in
 - [ ] At `https://org.queenofquiapo.com/` choose *Sign in with your email and password* and sign in **without** ChatGPT: the desk loads, Overview shows the readiness list
 - [ ] Issue an access code to a test judge, sign in at `https://judge.queenofquiapo.com/` with it, then revoke it and confirm the judge is signed out
+- [ ] Reissue the test judge code and confirm the judge can sign in with the new code, but sessions created before revocation do not regain access
+- [ ] On two organizer devices, confirm sign-out ends the current session without signing out the other
 - [ ] Signed in as any other account on `org.`: "does not have access"
 - [ ] `https://judge.queenofquiapo.com/` signed out: sign-in prompt; signed in as a non-judge: no access
 - [ ] `POST /api/competition/order.create` returns 409 "coming soon"

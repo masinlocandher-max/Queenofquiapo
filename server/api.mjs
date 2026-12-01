@@ -131,14 +131,18 @@ function keys(reference) {
   return [objectKey(reference, 'portrait'), objectKey(reference, 'swimsuit')];
 }
 
+function applicationReceipt(row) {
+  return {reference:row.reference,submittedAt:row.submittedAt || null,edition:row.edition || null};
+}
+
 function receiptForRetry(row, fingerprint) {
   // Only the browser holding this form's private id can reach this. If its first attempt already arrived (for example the
   // reply was lost and the applicant changed something before retrying), tell her so and show that receipt.
   if (row.fingerprint !== fingerprint) {
     return json({error: 'Your application from this form had already arrived. Changes made after that were not sent; contact the organizers to correct anything.',
-      reference: row.reference, submittedAt: row.submittedAt || null, alreadyReceived: true}, 409);
+      ...applicationReceipt(row), alreadyReceived: true}, 409);
   }
-  return json({reference: row.reference, submittedAt: row.submittedAt || null});
+  return json(applicationReceipt(row));
 }
 
 // Transitional adapter for the current private site. Selection is explicit and never depends on an RPC failure.
@@ -147,10 +151,10 @@ async function legacyIntakeRpc(db, action, d) {
   let sql, bindings;
   switch (action) {
   case 'find':
-    sql='SELECT reference,fingerprint FROM applications WHERE request_key=?';bindings=[d.requestKey];break;
+    sql='SELECT reference,fingerprint,submitted_at AS submittedAt FROM applications WHERE request_key=?';bindings=[d.requestKey];break;
   case 'create': {
     const p=d.profile;
-    sql='INSERT INTO applications (reference,request_key,fingerprint,storage_key,submitted_at,legal_name,female_name,email,mobile,locality,height_cm,bust_in,waist_in,hips_in,talent,experience,motivation,consent_version,portrait_type,swimsuit_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(request_key) DO NOTHING RETURNING reference';
+    sql='INSERT INTO applications (reference,request_key,fingerprint,storage_key,submitted_at,legal_name,female_name,email,mobile,locality,height_cm,bust_in,waist_in,hips_in,talent,experience,motivation,consent_version,portrait_type,swimsuit_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(request_key) DO NOTHING RETURNING reference,submitted_at AS submittedAt';
     bindings=[d.reference,d.requestKey,d.fingerprint,d.storageKey,new Date().toISOString(),p.legalName,p.femaleName,p.email,p.mobile,p.locality,p.heightCm,p.bustIn,p.waistIn,p.hipsIn,p.talent,p.experience,p.motivation,p.consentVersion,d.portraitType,d.swimsuitType];break;
   }
   case 'withdrawal':
@@ -175,6 +179,28 @@ function intakeRpc(env, action, data) {
   return qoqRpc(env,'qoq_intake',{p_action:action,p_data:data});
 }
 
+async function applicationAvailability(env) {
+  if (env.QOQ_INTAKE_PAUSED === 'yes') return {open:false};
+  if (env.QOQ_INTAKE_BACKEND === 'legacy') {
+    if (!env.DB || !env.BUCKET) reject(503,'Applications are temporarily unavailable. Please try again shortly.');
+    if (!env.QOQ_SUPABASE_URL) return {open:true};
+  }
+  const window = await qoqRpc(env,'qoq_edition',{p_actor:'',p_email:'',p_organizer:false,p_action:'public.applications',p_data:{}});
+  if (typeof window?.open !== 'boolean') reject(503,'Applications are temporarily unavailable. Please try again shortly.');
+  return {open:window.open,opensAt:window.opensAt,closesAt:window.closesAt,edition:window.edition,
+    screeningStartsAt:window.screeningStartsAt,screeningEndsAt:window.screeningEndsAt,screeningVenue:window.screeningVenue};
+}
+
+async function recoverApplication(request, env) {
+  requireSameOrigin(request);
+  const token = request.headers.get('x-application-token') || '';
+  if (!UUID.test(token)) reject(404,'No receipt was found for this form.');
+  const requestKey = await digest(encode.encode(token));
+  const row = await intakeRpc(env,'find',{requestKey});
+  if (!row.reference) reject(404,'No receipt was found for this form.');
+  return json(applicationReceipt(row));
+}
+
 async function submit(request, env) {
   requireSameOrigin(request);
   const form = await readMultipart(request);
@@ -196,11 +222,15 @@ async function submit(request, env) {
     digest(portrait.bytes), digest(swimsuit.bytes), digest(encode.encode(id))
   ]);
   const fingerprint = await digest(encode.encode(JSON.stringify([
-    Object.values(profile),portraitHash,swimsuitHash,request.headers.get('oai-authenticated-user-id') || ''
+    Object.values(profile),portraitHash,swimsuitHash,''
   ])));
   const find = () => intakeRpc(env,'find',{requestKey});
   const prior = await find();
   if (prior.reference) return receiptForRetry(prior, fingerprint);
+  // Supabase checks the edition in its transaction. The legacy store does not have an edition row.
+  if (env.QOQ_INTAKE_PAUSED === 'yes' || (env.QOQ_INTAKE_BACKEND === 'legacy' && !(await applicationAvailability(env)).open)) {
+    reject(409,'Applications are not open.');
+  }
 
   const reference = 'QOQ-' + crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase();
   const storageKey = crypto.randomUUID();
@@ -212,7 +242,7 @@ async function submit(request, env) {
     await mediaStore(env).put(owned[1], swimsuit.bytes, {httpMetadata:{contentType:swimsuit.type}});
     inserting = true;
     const result = await intakeRpc(env,'create',{reference,requestKey,fingerprint,storageKey,profile,portraitType:portrait.type,swimsuitType:swimsuit.type});
-    if (result.reference) return json({reference:result.reference,submittedAt:result.submittedAt||null,edition:result.edition||null},201);
+    if (result.reference) return json(applicationReceipt(result),201);
   } catch (err) {
     if (inserting) {
       // A database acknowledgement can be lost after commit. Preserve a committed record and its uploads.
@@ -328,6 +358,14 @@ export async function handleApi(request,env) {
     if (path === '/api/applications/status') {
       if (request.method !== 'POST') reject(405,'Method not allowed.');
       return await applicantStatus(request,env);
+    }
+    if (path === '/api/applications/availability') {
+      if (request.method !== 'GET') reject(405,'Method not allowed.');
+      return json(await applicationAvailability(env));
+    }
+    if (path === '/api/applications/receipt') {
+      if (request.method !== 'POST') reject(405,'Method not allowed.');
+      return await recoverApplication(request,env);
     }
     if (request.method==='DELETE' && path.startsWith('/api/applications/')) {
       return await withdraw(request,env,path.slice('/api/applications/'.length));

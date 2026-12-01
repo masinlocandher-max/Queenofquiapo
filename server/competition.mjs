@@ -113,7 +113,7 @@ async function competition(request,env,path) {
     const who=eventIdentity(request,env);
     if(who.via==='session'&&who.role!=='judge')reject(403,'Sign in with your judge access code to score.');
     if(action==='judge.save'||action==='judge.lock')await edgeLimit(request,env,'ballot',120,60);
-    return json(await run('qoq_operations',action,await smallJson(request)));
+    return json(await run(action==='judge.lock'?'qoq_confirm_ballot':'qoq_operations',action,await smallJson(request)));
   }
   if(action==='order.create'){
     if(!['preview','public','vote'].includes(area))reject(404,'Not found.');

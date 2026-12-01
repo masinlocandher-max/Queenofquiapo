@@ -19,19 +19,32 @@
     const points = make('p', undefined, 'ticket-points');
     points.append(make('strong', number(item.points)), document.createTextNode(' voting points'));
     terms.append(points, make('p', peso(item.priceCentavos), 'package-price'));
-    card.append(header, name, terms, make('span', action, 'ticket-action'));
+    card.append(header, name, terms);
+    if (action) card.append(make('span', action, 'ticket-action'));
     return card;
   };
   const grid = document.getElementById('store-packages'); if (!grid) return;
   post('public.catalog').then(catalog => {
-    const packages = (catalog.packages || []).filter(p => typeof p.name === 'string' && Number.isSafeInteger(p.points) && p.points >= 1000 && Number.isSafeInteger(p.priceCentavos) && p.priceCentavos === p.points*10);
+    const packages = (Array.isArray(catalog.packages) ? catalog.packages : []).filter(p => typeof p?.id === 'string' && typeof p.name === 'string' && Number.isSafeInteger(p.points) && p.points >= 1000 && Number.isSafeInteger(p.priceCentavos) && p.priceCentavos === p.points*10);
     const live = catalog.paymentsEnabled === true && catalog.voting === 'open';
-    document.getElementById('store-status').textContent = live ? 'Voting is open' : ['closed','finalized'].includes(catalog.voting) ? 'Voting has closed' : 'Payment coming soon';
+    const ended = ['closed','finalized'].includes(catalog.voting);
+    document.getElementById('store-status').textContent = ended ? 'Voting has closed' : live ? 'Voting is open' : 'Payment coming soon';
+    if (ended) {
+      grid.replaceChildren();
+      grid.hidden = true;
+      const link = document.querySelector('.store-link');
+      link.href = '/results/';
+      link.textContent = 'View official results';
+      return;
+    }
     grid.replaceChildren(...packages.map(item => {
       const link = make('a', undefined, 'stone-product'); link.href = '/vote/?package=' + encodeURIComponent(item.id) + '#step-package';
       link.setAttribute('aria-label',item.name + ': ' + peso(item.priceCentavos) + ' for ' + number(item.points) + ' voting points. View package.');
       link.append(window.QOQPackageCard(item,'View package')); return link;
     }));
     if (!packages.length) grid.append(make('p','The package collection is being prepared. Please check back soon.','store-loading'));
-  }).catch(() => { grid.replaceChildren(make('p','The package collection is temporarily unavailable. Please try again shortly.','store-loading')); });
+  }).catch(() => {
+    document.getElementById('store-status').textContent = 'Voting information unavailable';
+    grid.replaceChildren(make('p','Package information could not be loaded. Visit the voting page to try again.','store-loading'));
+  });
 })();

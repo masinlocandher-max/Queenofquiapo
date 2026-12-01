@@ -1,9 +1,9 @@
 // Public read-only data: announcements, the official candidate gallery and published results.
 // Everything is rendered with textContent. Nothing here can change a record.
 window.QOQPublic = (() => {
-  async function post(action, body = {}) {
+  async function post(action, body = {}, {signal} = {}) {
     const response = await fetch('/api/competition/' + action, {
-      method: 'POST', credentials: 'same-origin', cache: 'no-store',
+      method: 'POST', credentials: 'same-origin', cache: 'no-store', signal,
       headers: {'Content-Type':'application/json', Accept:'application/json'}, body: JSON.stringify(body)
     });
     let data;

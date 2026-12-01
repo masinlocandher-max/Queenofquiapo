@@ -9,7 +9,8 @@
 <main class="wrap narrow" id="content">
 <div class="intro"><h1 id="signin-title">Staff sign-in</h1><p id="signin-lead">For the pageant organizer and assigned judges.</p></div>
 <section class="card board">
-<form id="signin-form" novalidate>
+<form id="signin-form" method="post" action="/api/access/login" novalidate>
+  <noscript><p class="status">Enable JavaScript to sign in securely.</p></noscript>
   <fieldset id="role-choice" class="role-choice" hidden><legend>I am signing in as</legend>
     <label class="toggle"><input type="radio" name="role" value="judge" checked>A judge</label>
     <label class="toggle"><input type="radio" name="role" value="organizer">The organizer</label>
@@ -17,7 +18,7 @@
   <label>Email address<input id="email" name="email" type="email" autocomplete="username" inputmode="email" required maxlength="254"></label>
   <label><span id="secret-label">Access code</span><input id="secret" name="secret" type="password" required maxlength="200" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"><small id="secret-help">The code the organizer gave you, for example ABCD-EFGH-JKMN. Dashes and spaces are optional.</small></label>
   <label class="toggle"><input type="checkbox" id="show-secret">Show what I typed</label>
-  <div class="action-row"><button class="btn" type="submit" id="signin-submit">Sign in</button></div>
+  <div class="action-row"><button class="btn" type="submit" id="signin-submit" disabled>Sign in</button></div>
   <p class="status" id="signin-status" role="alert" aria-live="assertive"></p>
 </form>
 <p class="small" id="signin-help">Forgot your access code? Ask the organizer to reset it. Resetting gives you a new code and ends any earlier sign-in.</p>

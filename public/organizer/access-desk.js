@@ -9,7 +9,7 @@
     if (!response.ok || !body || body.error) throw Error(typeof body?.error === 'string' ? body.error : 'This change could not be confirmed. Nothing was changed.');
     return body;
   }
-  let me = null, access = null, award = null;
+  let access = null, award = null;
   const host = location.hostname.replace(/^org\./, 'judge.');
   el('judge-signin-address').textContent = host.startsWith('judge.') ? host : location.host + '/judge/';
 
@@ -27,8 +27,9 @@
     el('pw-status').textContent = has ? 'You can sign in with your email and password from any device. Password last changed ' + when(access.organizer.updatedAt) + '.'
       : 'Set a password to sign in directly from any phone or computer.';
     el('pw-summary').textContent = has ? 'Change password' : 'Set a password';
-    el('pw-current-label').hidden = !(me?.via === 'session');
-    el('pw-form').current.required = me?.via === 'session';
+    el('pw-current-label').hidden = !has;
+    el('pw-form').current.required = has;
+    el('pw-form').querySelector('[type=submit]').disabled = false;
   }
   function issue(judge) {
     if (!window.confirm((judge.hasCode ? 'Reset the access code for ' : 'Issue an access code to ') + judge.name + '?' + (judge.hasCode ? ' The old code stops working and the judge is signed out.' : ''))) return;
@@ -75,7 +76,7 @@
   el('award-unpublish').addEventListener('click', () => { if (window.confirm('Remove the People’s Choice Award from the public site?')) perform(async () => { await api('unpublishPeoplesChoice'); await load(); announce('Removed from the public site.'); }); });
 
   async function load() {
-    [me, access, award] = await Promise.all([fetch('/api/access/me', {credentials: 'same-origin', cache: 'no-store'}).then(r => r.json()), api('accessStatus'), api('awardStatus')]);
+    [access, award] = await Promise.all([api('accessStatus'), api('awardStatus')]);
     state.access = access; renderAccess(); renderAward();
   }
   let loading = false;

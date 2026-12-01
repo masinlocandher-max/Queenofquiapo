@@ -7,9 +7,10 @@
   const params = new URLSearchParams(location.search);
   const back = params.get('return_to');
   const role = () => fixed || form.role.value;
-  // Only same-site paths are followed after sign-in.
-  const destination = () => back && /^\/(?!\/)[\w\-./%?=&#]*$/.test(back) ? back : role() === 'organizer' ? '/organizer/' : '/judge/';
-  el('chatgpt-link').href = '/signin-with-chatgpt?return_to=' + encodeURIComponent(destination());
+  const matchingRole = /^\/(organizer|judge)\/?$/.exec(back || '')?.[1];
+  if (!fixed && matchingRole) form.role.value = matchingRole;
+  // Return to the matching portal, never to arbitrary user-supplied destinations.
+  const destination = () => role() === 'organizer' ? '/organizer/' : '/judge/';
   function describe() {
     const judge = role() === 'judge';
     el('signin-title').textContent = fixed === 'organizer' ? 'Organizer sign-in' : fixed === 'judge' ? 'Judge sign-in' : 'Staff sign-in';
@@ -18,7 +19,9 @@
     el('secret').autocapitalize = judge ? 'characters' : 'off';
     el('secret-help').textContent = judge ? 'The code the organizer gave you, for example ABCD-EFGH-JKMN. Dashes and spaces are optional.' : 'At least 12 characters.';
     el('signin-help').textContent = judge ? 'Forgot your access code? Ask the organizer to reset it. Resetting gives you a new code and ends any earlier sign-in.'
-      : 'Forgot the organizer password? It is reset by the technical administrator (see docs/DEPLOYMENT.md).';
+      : 'Forgot your password? Contact the person who manages the website for your event.';
+    const alternate = el('chatgpt-link');
+    if (alternate) alternate.href = '/signin-with-chatgpt?return_to=' + encodeURIComponent(destination());
   }
   el('role-choice').hidden = Boolean(fixed);
   form.addEventListener('change', event => { if (event.target.name === 'role') describe(); });
@@ -41,4 +44,5 @@
       el('signin-status').classList.add('error'); el('secret').select();
     } finally { busy = false; el('signin-submit').disabled = false; }
   });
+  el('signin-submit').disabled = false;
 })();

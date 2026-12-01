@@ -27,11 +27,11 @@
   <section class="card board"><div class="card-heading"><h3>Event readiness</h3></div><p class="help">Each line is checked against live records. Nothing here is an estimate.</p><ul class="checklist" id="readiness"></ul></section>
   <section class="card board" id="my-access"><div class="card-heading"><h3>Your sign-in</h3><span class="pill" id="pw-pill"></span></div>
   <p class="help" id="pw-status">A password lets you sign in directly from any phone or computer.</p>
-  <details class="edit-panel" id="pw-editor"><summary id="pw-summary">Set a password</summary><form id="pw-form">
+  <details class="edit-panel" id="pw-editor"><summary id="pw-summary">Set a password</summary><form id="pw-form" method="post" action="/api/access/password">
     <label id="pw-current-label" hidden>Current password<input name="current" type="password" autocomplete="current-password" maxlength="200"></label>
     <label>New password<input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="200"><small>At least 12 characters. A short sentence is easier to remember than a jumble.</small></label>
     <label>Type it again<input name="again" type="password" autocomplete="new-password" required minlength="12" maxlength="200"></label>
-    <div class="action-row"><button class="btn" type="submit">Save password</button><button class="plain" type="button" data-cancel>Cancel</button></div>
+    <div class="action-row"><button class="btn" type="submit" disabled>Save password</button><button class="plain" type="button" data-cancel>Cancel</button></div>
   </form></details></section>
   <section class="card board"><div class="card-heading"><h3>Edition</h3></div><dl class="facts" id="edition-facts"></dl><p class="small">Dates come from the edition record. Items marked “to be announced” have not been confirmed by the organizers.</p>
   <details class="edit-panel" id="edition-editor"><summary>Record confirmed details</summary><form id="edition-form">

@@ -21,18 +21,18 @@ function platform(t) {
     DB: {prepare: sql => ({bind: (...a) => ({first: async () => throttle.prepare(sql).get(...a), run: async () => throttle.prepare(sql).run(...a)})})}};
   const send = (path, {method = 'GET', headers = {}, json, body, ip = '198.51.100.20'} = {}) => worker.fetch(new Request(main + path, {method,
     headers: {origin: main, 'cf-connecting-ip': ip, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env);
-  const apply = async (fields = {}) => {
+  const apply = async (fields = {}, headers = {}) => {
     const form = new FormData(), id = fields.submissionId || randomUUID();
     for (const [name, value] of Object.entries({submissionId: id, legalName: 'Juana Dela Cruz', femaleName: 'Reyna Juana', email: 'Juana@Example.invalid', mobile: '', locality: 'Quiapo',
       heightCm: '170', bustIn: '34', waistIn: '26', hipsIn: '35', consent: 'yes', ...fields})) form.set(name, value);
     form.set('portrait', new Blob([jpeg(fields.seed ?? 1)], {type: 'image/jpeg'}), 'portrait.jpg');
     form.set('swimsuit', new Blob([jpeg(2)], {type: 'image/jpeg'}), 'swimsuit.jpg');
     form.delete('seed');
-    const r = await send('/api/applications', {method: 'POST', body: form});
+    const r = await send('/api/applications', {method: 'POST', body: form, headers});
     return {status: r.status, body: await r.json(), id};
   };
   const status = async (reference, email, ip) => { const r = await send('/api/applications/status', {method: 'POST', json: {reference, email}, ip}); return {status: r.status, body: await r.json()}; };
-  return {db, send, apply, status};
+  return {db, send, apply, status, media, env};
 }
 
 test('an applicant can check that her application arrived, and learns nothing she should not', {skip}, async t => {
@@ -81,11 +81,33 @@ test('the application window is visible before anyone fills the form, and enforc
     p_data: {applicationsCloseAt: '2026-12-31T23:59:00+08:00', screeningVenue: 'Barangay 306 Hall'}});
   const open = await read();
   assert.equal(open.open, true); assert.equal(new Date(open.closesAt).toISOString(), '2026-12-31T15:59:00.000Z'); assert.equal(open.screeningVenue, 'Barangay 306 Hall');
+  const window = await send('/api/applications/availability');
+  assert.equal(window.status,200); assert.deepEqual(await window.json(),open);
   exec(db, "update qoq_private.editions set applications_close_at=now()-interval '1 minute'");
   assert.equal((await read()).open, false);
+  assert.equal((await (await send('/api/applications/availability')).json()).open,false);
   const late = await apply();
   assert.equal(late.status, 409); assert.match(late.body.error, /not open/);
   for (const field of ['legalName', 'email', 'heightCm']) assert.ok(!JSON.stringify(await read()).includes(field));   // nothing private in the public read
+});
+
+test('the private form token recovers an existing receipt without sending applicant data or photos again', {skip}, async t => {
+  const {apply, db, send, env, media} = platform(t);
+  const first = await apply();
+  const recover = (token, headers = {}) => send('/api/applications/receipt', {method:'POST',headers:{'x-application-token':token,...headers}});
+  assert.equal((await recover(randomUUID())).status,404);
+  assert.equal((await recover(first.id,{origin:'https://different.invalid'})).status,403);
+  env.QOQ_INTAKE_PAUSED = 'yes';
+  const response = await recover(first.id);
+  assert.equal(response.status,200);
+  assert.deepEqual(Object.keys(await response.clone().json()).sort(), ['edition','reference','submittedAt']);
+  assert.equal((await response.json()).reference,first.body.reference);
+  assert.match(response.headers.get('cache-control'),/no-store/);
+  assert.equal((await apply({submissionId:first.id},{'oai-authenticated-user-id':'different-session'})).status,200);
+  assert.equal((await apply()).status,409);
+  assert.equal((await (await send('/api/applications/availability')).json()).open,false);
+  assert.equal(exec(db,'select count(*) from qoq_private.applications'),'1');
+  assert.equal(media.size,2);
 });
 
 test('withdrawal works later, from any device, with the private key and only with it', {skip}, async t => {

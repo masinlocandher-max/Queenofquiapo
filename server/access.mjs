@@ -6,8 +6,7 @@
 //
 // Secrets are hashed here with PBKDF2-SHA256 (100,000 iterations, random salt); the database stores only the hash.
 // A successful sign-in sets a host-only cookie (__Host-, HttpOnly, Secure, SameSite=Strict) signed with a key
-// derived from QOQ_SERVER_SECRET. Every request re-checks the credential version in the database, so resetting a
-// code or changing a password ends existing sessions at once.
+// derived from QOQ_SERVER_SECRET. Protected requests check both the current credential generation and revocation.
 const SESSION_COOKIE = '__Host-qoq_session';
 const SESSION_HOURS = {organizer: 12, judge: 16};
 const PBKDF2_ITERATIONS = 100000;   // the highest count Cloudflare Workers allow
@@ -48,22 +47,26 @@ async function sessionKey(env) {
   }
   return sessionKeys.get(env.QOQ_SERVER_SECRET);
 }
-async function sessionCookie(env, {email, role, version}) {
+async function sessionCookie(request, env, {email, role, generation}) {
   const now = Math.floor(Date.now() / 1000), maxAge = SESSION_HOURS[role] * 3600;
-  const payload = b64url(encode.encode(JSON.stringify({e: email, r: role, v: version, iat: now, exp: now + maxAge})));
-  const signature = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', await sessionKey(env), encode.encode(payload))));
+  const key = await sessionKey(env);
+  if (!key || !UUID.test(generation || '')) reject(503, 'Sign-in is temporarily unavailable.');
+  const payload = b64url(encode.encode(JSON.stringify({e: email, r: role, g: generation, j: crypto.randomUUID(),
+    aud: new URL(request.url).origin, iat: now, exp: now + maxAge})));
+  const signature = b64url(new Uint8Array(await crypto.subtle.sign('HMAC', key, encode.encode(payload))));
   return SESSION_COOKIE + '=' + payload + '.' + signature + '; Path=/; Max-Age=' + maxAge + '; HttpOnly; Secure; SameSite=Strict';
 }
 const clearedCookie = () => SESSION_COOKIE + '=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Strict';
 async function readSession(request, env) {
   const raw = (request.headers.get('cookie') || '').split(/;\s*/).find(part => part.startsWith(SESSION_COOKIE + '='));
-  const match = /^([A-Za-z0-9_-]{10,600})\.([A-Za-z0-9_-]{43})$/.exec(raw ? raw.slice(SESSION_COOKIE.length + 1) : '');
+  const match = /^([A-Za-z0-9_-]{10,1800})\.([A-Za-z0-9_-]{43})$/.exec(raw ? raw.slice(SESSION_COOKIE.length + 1) : '');
   const key = match && await sessionKey(env);
   if (!key || !await crypto.subtle.verify('HMAC', key, fromB64url(match[2]), encode.encode(match[1]))) return null;
   let session; try { session = JSON.parse(new TextDecoder().decode(fromB64url(match[1]))); } catch { return null; }
   const now = Date.now() / 1000;
-  if (!session || !['organizer', 'judge'].includes(session.r) || typeof session.e !== 'string' || !Number.isSafeInteger(session.v) ||
-      !(session.exp > now) || !(session.iat <= now + 60)) return null;
+  if (!session || !['organizer', 'judge'].includes(session.r) || typeof session.e !== 'string' || !UUID.test(session.g || '') || !UUID.test(session.j || '') ||
+      session.aud !== new URL(request.url).origin || !Number.isSafeInteger(session.exp) || !Number.isSafeInteger(session.iat) ||
+      session.exp <= now || session.iat > now + 60 || session.exp - session.iat !== SESSION_HOURS[session.r] * 3600) return null;
   return session;
 }
 const isReviewer = (env, email) => Boolean(email && env.REVIEWER_EMAIL && email === env.REVIEWER_EMAIL.trim().toLowerCase());
@@ -72,21 +75,20 @@ const isReviewer = (env, email) => Boolean(email && env.REVIEWER_EMAIL && email 
 async function resolveIdentity(request, env) {
   if (identities.has(request)) return identities.get(request);
   let identity = headerIdentity(request, env);
-  if (!identity.actor) {
-    const session = await readSession(request, env);
-    if (session) {
-      try {
-        const check = await qoqRpc(env, 'qoq_access', {p_actor: '', p_email: '', p_organizer: false, p_action: 'verify', p_data: {email: session.e, role: session.r, version: session.v}});
-        if (check.valid === true) identity = {actor: 'qoq:' + session.r + ':' + session.e, email: session.e, organizer: session.r === 'organizer' && isReviewer(env, session.e), via: 'session', role: session.r};
-      } catch { identity = {...identity, unavailable: true}; }
-    }
+  const session = await readSession(request, env);
+  if (session) {
+    try {
+      const check = await accessRpc(env, 'verify', {email: session.e, role: session.r, generation: session.g, sessionId: session.j});
+      if (check.valid === true) identity = {actor: 'qoq:' + session.r + ':' + session.e, email: session.e, organizer: session.r === 'organizer' && isReviewer(env, session.e), via: 'session', role: session.r, session};
+    } catch { identity = {...identity, unavailable: true}; }
   }
   identities.set(request, identity);
   return identity;
 }
 function headerIdentity(request, env) {
-  const actor = request.headers.get('oai-authenticated-user-id') || '';
-  const email = (request.headers.get('oai-authenticated-user-email') || '').trim().toLowerCase();
+  const enabled = env.QOQ_CHATGPT_SIGNIN !== 'off';
+  const actor = enabled && request.headers.get('oai-authenticated-user-id');
+  const email = ((enabled && request.headers.get('oai-authenticated-user-email')) || '').trim().toLowerCase();
   return actor && email ? {actor, email, organizer: isReviewer(env, email), via: 'chatgpt', role: null} : {actor: '', email: '', organizer: false, via: null, role: null};
 }
 
@@ -102,7 +104,10 @@ async function access(request, env, path, area) {
   }
   if (request.method !== 'POST') reject(405, 'Method not allowed.');
   requireSameOrigin(request);
-  if (path === '/api/access/logout') return new Response(JSON.stringify({ok: true}), {headers: {...SAFE_RESPONSE, 'Content-Type': 'application/json', 'Set-Cookie': clearedCookie()}});
+  if (path === '/api/access/logout') {
+    if (identity.session) await accessRpc(env, 'logout', {sessionId: identity.session.j, expires: identity.session.exp});
+    return new Response(JSON.stringify({ok: true}), {headers: {...SAFE_RESPONSE, 'Content-Type': 'application/json', 'Set-Cookie': clearedCookie()}});
+  }
 
   if (path === '/api/access/login') {
     await edgeLimit(request, env, 'login', 30, 600);
@@ -117,11 +122,11 @@ async function access(request, env, path, area) {
     if (known.locked) reject(429, 'Too many attempts. Try again in 15 minutes.');
     const ok = await verifySecret(secret, known.hash);   // runs the full hash even when the account does not exist
     if (!known.hash) reject(401, wrong);
-    const result = await accessRpc(env, 'attempt', {email, role, ok});
+    const result = await accessRpc(env, 'attempt', {email, role, ok, generation: known.generation});
     if (result.locked) reject(429, 'Too many attempts. Try again in 15 minutes.');
-    if (!ok || !Number.isSafeInteger(result.version)) reject(401, wrong);
+    if (!ok || !UUID.test(result.generation || '')) reject(401, wrong);
     return new Response(JSON.stringify({ok: true, role}), {status: 200, headers: {...SAFE_RESPONSE, 'Content-Type': 'application/json',
-      'Set-Cookie': await sessionCookie(env, {email, role, version: result.version})}});
+      'Set-Cookie': await sessionCookie(request, env, {email, role, generation: result.generation})}});
   }
 
   // Organizer-only credential management. A browser never supplies a hash.
@@ -140,15 +145,14 @@ async function access(request, env, path, area) {
     if (next.length < 12 || next.length > 200) reject(422, 'Use a password of at least 12 characters.');
     const local = identity.email.split('@')[0];
     if ((local.length >= 4 && next.toLowerCase().includes(local)) || /^(.)\1+$/.test(next)) reject(422, 'Choose a password that does not contain your email name or repeat one character.');
-    if (identity.via === 'session') {
-      // A stolen session must not be enough to take over the account.
-      const current = await accessRpc(env, 'credential', {email: identity.email, role: 'organizer'});
-      if (!await verifySecret(typeof input.current === 'string' ? input.current : '', current.hash)) reject(401, 'Your current password is not correct.');
-    }
-    await accessRpc(env, 'organizer.setPassword', {hash: await hashSecret(next)}, identity);
-    const fresh = await accessRpc(env, 'credential', {email: identity.email, role: 'organizer'});
+    const current = await accessRpc(env, 'credential', {email: identity.email, role: 'organizer'});
+    if (identity.session && current.generation !== identity.session.g) reject(401, 'The password changed. Sign in again.');
+    // The alternate login can bootstrap an unset password, but cannot replace an existing one without knowing it.
+    const entered = typeof input.current === 'string' && input.current.length <= 200 ? input.current : '';
+    if (current.hash && !await verifySecret(entered, current.hash)) reject(401, 'Your current password is not correct.');
+    const fresh = await accessRpc(env, 'organizer.setPassword', {generation: current.generation, hash: await hashSecret(next)}, identity);
     const headers = {...SAFE_RESPONSE, 'Content-Type': 'application/json'};
-    if (identity.via === 'session') headers['Set-Cookie'] = await sessionCookie(env, {email: identity.email, role: 'organizer', version: fresh.version});
+    if (identity.via === 'session') headers['Set-Cookie'] = await sessionCookie(request, env, {email: identity.email, role: 'organizer', generation: fresh.generation});
     return new Response(JSON.stringify({ok: true}), {headers});
   }
   reject(404, 'Not found.');

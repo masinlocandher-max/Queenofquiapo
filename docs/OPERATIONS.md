@@ -33,6 +33,7 @@ For the organizer and tabulation staff. Everything happens in the organizer desk
 
 1. Press **Open judging**. This freezes the roster, judges and criteria.
 2. Judges enter scores (0–100, up to two decimals). Each score saves automatically when they move to the next field; **Save draft** is there as well. They press **Lock my ballot** when complete. A locked ballot cannot be changed by anyone, including you.
+   If another screen has changed the draft, the site blocks the lock. Ask the judge to review the latest saved scores and finish on one device.
 3. Watch **Ballot progress**: scores entered, last active, locked time. The desk refreshes when you switch tabs or return to the window.
 4. **Results tab** shows *PROVISIONAL* figures while ballots are outstanding. Do not announce from a provisional screen.
 5. When all ballots are locked: **Lock final tabulation**. The system stores the full record with a report ID and re-verifies it against the ballots every time the page loads.
@@ -50,7 +51,8 @@ Payment is not active. Until it is: the voting page shows candidates and package
 
 | Problem | What to do |
 | --- | --- |
-| A judge forgets or loses the access code | Judging tab → Judge sign-in → *Reset code*, give the new code. Their saved scores are kept. Not possible once that judge has locked their ballot (and not needed). |
+| A judge forgets or loses the access code | Judging tab → Judge sign-in → *Reset code*, give the new code. Saved scores are kept. Earlier sessions stay signed out, even if a revoked code is later reissued. Not possible once that judge has locked their ballot (and not needed). |
+| The organizer forgets the password | The technical administrator runs the password-setup procedure in `docs/DEPLOYMENT.md` on the designated database. The new password replaces the old one and ends all earlier password sessions. |
 | Ten wrong attempts | The account locks for 15 minutes. Wait, or reset the judge’s code (that also clears the lock). |
 | A judge's device dies or logs out | Sign in on any other device with the same account. Every score already moved past was saved automatically; only the field being typed at that moment is lost. |
 | A judge entered a wrong score **before locking** | The judge corrects it and saves. |

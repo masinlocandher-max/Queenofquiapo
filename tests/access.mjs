@@ -16,8 +16,14 @@ function platform(t, extraEnv = {}) {
   const db = createDb('access'), throttle = new DatabaseSync(':memory:');
   throttle.exec(readFileSync(new URL('../drizzle/0001_throttle.sql', import.meta.url), 'utf8'));
   t.after(() => { dropDb(db); throttle.close(); });
-  const upstream = fakeSupabase(db), control = {down: false};
-  t.mock.method(globalThis, 'fetch', async (url, init) => control.down ? Response.json({message: 'down'}, {status: 500}) : upstream(url, init));
+  const upstream = fakeSupabase(db), control = {down: false, beforeAttempt: null};
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    if (control.down) return Response.json({message: 'down'}, {status: 500});
+    if (control.beforeAttempt && new URL(url).pathname.endsWith('/qoq_access') && JSON.parse(init.body).p_action === 'attempt') {
+      const change = control.beforeAttempt; control.beforeAttempt = null; change();
+    }
+    return upstream(url, init);
+  });
   const env = {REVIEWER_EMAIL: ownerEmail, QOQ_SUPABASE_URL: 'https://synthetic.supabase.co', QOQ_PUBLISHABLE_KEY: 'k', QOQ_SERVER_SECRET: secret, QOQ_RATE_SALT: 'salt',
     DB: {prepare: sql => ({bind: (...a) => ({first: async () => throttle.prepare(sql).get(...a), run: async () => throttle.prepare(sql).run(...a)})})}, ...extraEnv};
   const send = (host, path, {method = 'GET', headers = {}, json, cookie, ip = '198.51.100.7'} = {}) => worker.fetch(new Request(host + path, {method,
@@ -63,8 +69,13 @@ test('the organizer signs in with email and password, no ChatGPT account involve
   assert.match(exec(db, "select actor from qoq_private.audit where action='organizer.candidate'"), /^qoq:organizer:owner@example\.invalid$/);
   assert.deepEqual(await (await send(org, '/api/access/me', {cookie: ok.cookie})).json(), {signedIn: true, email: ownerEmail, via: 'session', role: 'organizer', organizer: true});
   assert.equal((await send(org, '/api/reviewer/applications', {cookie: ok.cookie})).status, 200);   // the application inbox too
+  assert.equal((await send(preview, '/organizer/', {cookie: ok.cookie})).status, 401);   // restricted to the site where it was issued
+  const anotherDevice = (await login(org, ownerEmail, ownerPassword)).cookie;
+  assert.notEqual(ok.cookie, anotherDevice);
   const out = await send(org, '/api/access/logout', {method: 'POST', json: {}, cookie: ok.cookie});
   assert.match(out.headers.get('set-cookie'), /Max-Age=0/);
+  assert.equal((await send(org, '/', {cookie: ok.cookie})).status, 401);
+  assert.equal((await send(org, '/', {cookie: anotherDevice})).status, 200);
 });
 
 test('ten wrong attempts lock the account for fifteen minutes, even against the right password', {skip}, async t => {
@@ -120,7 +131,7 @@ test('judges sign in with an access code the organizer issues, resets and revoke
   const again = await login(judgeHost, 'judge1@example.invalid', next);
   assert.equal(again.status, 200);
   assert.equal((await act(judgeHost, 'judge.ballot', again.cookie)).body.scores.length, 1);   // the draft is still there
-  assert.equal((await act(judgeHost, 'judge.lock', again.cookie)).status, 200);
+  assert.equal((await act(judgeHost, 'judge.lock', again.cookie, {scores: [{candidateId: a, criterionId: k, score: 90}]})).status, 200);
   assert.equal((await send(org, '/api/access/judge-code', {method: 'POST', json: {judgeId}, cookie: owner})).status, 409);   // no new code after the ballot is locked
 
   assert.equal((await act(org, 'organizer.revokeJudgeCode', owner, {judgeId})).status, 200);
@@ -170,11 +181,48 @@ test('changing the password needs the current one for a password session, and si
   assert.equal((await send(org, '/', {cookie: fresh})).status, 200);                                         // this device carries on
   assert.equal((await login(org, ownerEmail, ownerPassword)).status, 401);
   assert.equal((await login(org, ownerEmail, 'A completely new phrase')).status, 200);
+  assert.equal((await change(undefined, {password: 'No silent takeover'}, chatgptOwner)).status, 401);
   // A ChatGPT-signed-in organizer may set the first password without a current one (the in-desk bootstrap).
   exec(db, 'delete from qoq_private.credentials');
   assert.equal((await change(undefined, {password: 'Set from the desk by ChatGPT'}, chatgptOwner)).status, 200);
   assert.equal((await login(org, ownerEmail, 'Set from the desk by ChatGPT')).status, 200);
   assert.equal((await change(undefined, {password: 'Somebody else trying'}, {'oai-authenticated-user-id': 'x', 'oai-authenticated-user-email': 'x@example.invalid'})).status, 403);
+});
+
+test('a login cannot mint a session from a credential replaced during verification', {skip}, async t => {
+  const {db, login, control} = platform(t);
+  const next = 'New password after a reset';
+  setOrganizerPassword(db, ownerEmail, ownerPassword);
+  control.beforeAttempt = () => setOrganizerPassword(db, ownerEmail, next);
+  const old = await login(org, ownerEmail, ownerPassword);
+  assert.equal(old.status, 401);
+  assert.equal(old.setCookie, '');
+  assert.equal((await login(org, ownerEmail, next)).status, 200);
+});
+
+test('revoked judge sessions stay revoked after a code is reissued', {skip}, async t => {
+  const {db, send, login, act} = platform(t);
+  setOrganizerPassword(db, ownerEmail, ownerPassword);
+  const owner = (await login(org, ownerEmail, ownerPassword)).cookie;
+  const email = 'reassign@example.invalid';
+  const judgeId = (await act(org, 'organizer.judge', owner, {name: 'Another judge', email})).body.id;
+  const issue = async id => {
+    const r = await send(org, '/api/access/judge-code', {method: 'POST', json: {judgeId: id}, cookie: owner});
+    assert.equal(r.status, 200);
+    return (await r.json()).code;
+  };
+  const old = await login(judgeHost, email, await issue(judgeId));
+  assert.equal(old.status, 200);
+  assert.equal((await act(org, 'organizer.revokeJudgeCode', owner, {judgeId})).status, 200);
+  const newCode = await issue(judgeId);
+  const fresh = await login(judgeHost, email, newCode);
+  assert.equal(fresh.status, 200);
+  assert.equal((await act(judgeHost, 'judge.ballot', old.cookie)).status, 401);
+  assert.equal((await act(org, 'organizer.remove', owner, {kind: 'judge', id: judgeId})).status, 200);
+  const replacement = (await act(org, 'organizer.judge', owner, {name: 'Reassigned judge', email})).body.id;
+  assert.equal((await login(judgeHost, email, newCode)).status, 401);
+  assert.equal((await act(judgeHost, 'judge.ballot', fresh.cookie)).status, 401);
+  assert.equal((await login(judgeHost, email, await issue(replacement))).status, 200);
 });
 
 test('removing a judge ends their session; an outage reads as an outage, not as "please sign in"', {skip}, async t => {
@@ -194,10 +242,18 @@ test('removing a judge ends their session; an outage reads as an outage, not as 
   assert.equal((await login(judgeHost, 'judge2@example.invalid', code)).status, 401);
 });
 
-test('the sign-in page exists only on staff hostnames, and the old ChatGPT link can be hidden', {skip}, async t => {
+test('staff sign-in is restricted to staff hostnames and the optional identity provider can be disabled', {skip}, async t => {
   const {send} = platform(t, {QOQ_CHATGPT_SIGNIN: 'off'});
   for (const host of [org, judgeHost, preview]) assert.equal((await send(host, '/access/')).status, 200, host);
   for (const host of [main, 'https://vote.queenofquiapo.com']) assert.equal((await send(host, '/access/')).status, 404, host);
   assert.equal((await send(org, '/organizer/workspace.css')).status, 200);                                    // the sign-in page can be styled before sign-in
   assert.doesNotMatch(await (await send(org, '/')).text(), /ChatGPT/);
+  assert.equal((await send(org, '/', {headers: chatgptOwner})).status, 401);
+  const signin = await send(org, '/access/');
+  const page = await signin.text();
+  assert.match(page, /<form id="signin-form" method="post" action="\/api\/access\/login"/);
+  assert.match(page, /id="signin-submit" disabled/);
+  assert.doesNotMatch(page, /signin-with-chatgpt/);
+  assert.equal(signin.headers.get('x-frame-options'), 'DENY');
+  assert.match(signin.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 });

@@ -1,288 +1,373 @@
-// Candidate application. Built for phones on mobile data:
-//  - photos are prepared on the phone (resized, re-encoded as JPEG, location and camera details removed) before upload;
-//  - the upload shows real progress and is not cut off while it is still moving;
-//  - typed answers and this form's private id survive a reload, so a retry never creates a second application;
-//  - nothing says "received" until the server has stored the application.
 (() => {
-  const form = document.getElementById('candidate-form');
+  'use strict';
+  const el = id => document.getElementById(id);
+  const form = el('candidate-form');
   if (!form) return;
-  const $ = id => document.getElementById(id);
-  const button = $('submit-application'), progress = $('submit-progress'), meter = $('submit-meter'), error = $('submit-error'), receipt = $('receipt');
-  const LIMIT = 5 * 1024 * 1024, ORIGINAL_LIMIT = 40 * 1024 * 1024, MAX_EDGE = 2400;
-  const ACCEPTED = ['image/jpeg', 'image/png', 'image/webp'];
-  const TEXT_FIELDS = ['legalName', 'femaleName', 'email', 'mobile', 'locality', 'heightCm', 'bustIn', 'waistIn', 'hipsIn', 'talent', 'experience', 'motivation'];
-  const KEYS = {id: 'qoq-apply-id', draft: 'qoq-apply-draft', receipt: 'qoq-apply-receipt'};
-  // sessionStorage lives only in this browser tab: enough to survive a reload, gone when the tab closes (shared phones).
-  const store = {
-    get: key => { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
-    set: (key, value) => { try { sessionStorage.setItem(key, JSON.stringify(value)); } catch {} },
-    drop: key => { try { sessionStorage.removeItem(key); } catch {} }
+  const button = el('submit-application'), progress = el('submit-progress'), error = el('submit-error'), receipt = el('receipt');
+  const steps = [...form.querySelectorAll('.form-part')];
+  const links = [...document.querySelectorAll('.form-index a')];
+  const photos = [...form.querySelectorAll('input[type=file]')];
+  const previews = new Map(), prepared = new Map(), preparing = new Map();
+  const formIndex = document.querySelector('.form-index'), meter = el('submit-meter');
+  let current = 0, available = false, started = false, sending = false, touched = false, pendingBody = null;
+  const titles = ['Candidate details', 'Height and vital stats', 'Your pageant profile', 'Required photographs', 'Review and send'];
+  const acceptedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const referencePattern = /^QOQ-[A-F0-9]{16}$/;
+  const tab = {
+    get(key) { try { return JSON.parse(sessionStorage.getItem(key)); } catch { return null; } },
+    set(key,value) { try { sessionStorage.setItem(key,JSON.stringify(value)); } catch {} },
+    drop(key) { try { sessionStorage.removeItem(key); } catch {} }
   };
-  function renderReview() {
-    const target = $('application-review');
-    if (!target) return;
-    const list = document.createElement('dl');
-    list.className = 'review-group';
-    const fields = [...TEXT_FIELDS, 'portrait', 'swimsuit'];
-    const labels = ['Legal name','Pageant name','Email address','Mobile number','City or municipality','Height (cm)','Bust (in)','Waist (in)','Hips (in)','Talent or skill','Pageant experience','Why you want to join','Close-up portrait','Full-body photo'];
-    fields.forEach((name, index) => {
-      const input = form.elements.namedItem(name);
-      if (!input) return;
-      const row = document.createElement('div'), label = document.createElement('dt'), value = document.createElement('dd');
-      label.textContent = labels[index];
-      value.textContent = (input.type === 'file' ? input.files?.[0]?.name : input.value.trim()) || 'Not provided';
-      row.append(label, value); list.append(row);
-    });
-    target.replaceChildren(list);
-  }
-  form.addEventListener('input', renderReview);
-  form.addEventListener('change', renderReview);
-  document.addEventListener('DOMContentLoaded', renderReview, {once: true});
-  const when = value => new Intl.DateTimeFormat('en-PH', {dateStyle: 'long', timeStyle: 'short', timeZone: 'Asia/Manila'}).format(new Date(value));
-  const mb = bytes => (bytes / 1048576).toFixed(bytes < 1048576 ? 2 : 1) + ' MB';
+  tab.drop('qoq-apply-draft');
+  const marker = 'qoq-apply-attempt', savedReceipt = 'qoq-apply-receipt';
+  const savedToken = tab.get(marker);
+  let submissionToken = uuid.test(savedToken || '') ? savedToken : crypto.randomUUID();
+  form.elements.submissionId.value = submissionToken;
+  const formatTime = value => {
+    const time = new Date(value);
+    return value && Number.isFinite(time.getTime()) ? new Intl.DateTimeFormat('en-PH',{dateStyle:'long',timeStyle:'short',timeZone:'Asia/Manila'}).format(time) : '';
+  };
+  form.noValidate = true;
 
-  function newId() {
-    if (self.crypto.randomUUID) return self.crypto.randomUUID();
-    const bytes = self.crypto.getRandomValues(new Uint8Array(16));
-    bytes[6] = (bytes[6] & 0x0f) | 0x40; bytes[8] = (bytes[8] & 0x3f) | 0x80;
-    const hex = Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
-    return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
+  function clearPreview(input) {
+    if (previews.has(input.id)) URL.revokeObjectURL(previews.get(input.id));
+    previews.delete(input.id);
+    prepared.delete(input.id);
+    const preview = el(input.id + '-preview');
+    preview.hidden = true; preview.removeAttribute('src');
+    document.querySelector('[data-remove-photo="' + input.id + '"]').hidden = true;
+    el(input.id + '-ready').textContent = '';
   }
-  // One private id per application, kept across reloads until a receipt is issued. The server uses it to recognize a retry.
-  let token = store.get(KEYS.id);
-  if (!/^[0-9a-f-]{36}$/.test(token || '')) { token = newId(); store.set(KEYS.id, token); }
-  form.elements.submissionId.value = token;
-
-  // ---- Typed answers survive a reload (not the photos, which are never stored on the device) ----
-  const draft = store.get(KEYS.draft);
-  if (draft && typeof draft === 'object') {
-    let restored = false;
-    for (const name of TEXT_FIELDS) if (typeof draft[name] === 'string' && draft[name] && !form.elements[name].value) { form.elements[name].value = draft[name]; restored = true; }
-    $('draft-restored').hidden = !restored;
-  }
-  let touched = false;
-  form.addEventListener('input', () => {
-    touched = true;
-    const values = {}; for (const name of TEXT_FIELDS) values[name] = form.elements[name].value;
-    store.set(KEYS.draft, values);
-  });
-  window.addEventListener('beforeunload', event => { if (touched && !form.hidden && !submitting) { event.preventDefault(); event.returnValue = ''; } });
-
-  // ---- Clear, human messages for measurements ----
-  const measureHelp = {heightCm: 'Enter your height in centimeters, between 100 and 250 — for example 168.', bustIn: 'Enter your bust in inches, between 10 and 80 — for example 34.',
-    waistIn: 'Enter your waist in inches, between 10 and 80 — for example 26.', hipsIn: 'Enter your hips in inches, between 10 and 80 — for example 36.'};
-  for (const [name, message] of Object.entries(measureHelp)) {
-    const input = form.elements[name];
-    input.addEventListener('invalid', () => { if (!input.validity.customError) input.setCustomValidity(message); });
-    input.addEventListener('input', () => input.setCustomValidity(''));
-  }
-
-  // ---- Photos: prepared on the phone ----
-  const photos = Array.from(form.querySelectorAll('input[type=file]'));
-  const prepared = new Map(), pending = new Map(), previews = new Map();
-  function showPhotoMessage(input, message, ready = '') {
+  function photoError(input,message) {
     input.setCustomValidity(message);
     input.setAttribute('aria-invalid', String(Boolean(message)));
-    $(input.id + '-error').textContent = message;
-    $(input.id + '-ready').textContent = ready;
+    el(input.id + '-error').textContent = message;
   }
-  function clearPreview(input) {
-    const previous = previews.get(input.id); if (previous) URL.revokeObjectURL(previous);
-    previews.delete(input.id); prepared.delete(input.id);
-    const preview = $(input.id + '-preview'); preview.hidden = true; preview.removeAttribute('src');
-  }
-  async function prepare(file) {
-    if (!file.size) throw Error('This file is empty. Choose the photo again.');
-    if (file.size > ORIGINAL_LIMIT) throw Error('This file is unusually large. Choose the photo straight from your camera or gallery.');
-    let bitmap = null;
-    try { bitmap = await createImageBitmap(file); } catch {}
-    if (!bitmap) {
-      // The browser cannot open it. A small JPEG, PNG or WebP can still go as it is; the server checks it again.
-      if (ACCEPTED.includes(file.type) && file.size <= LIMIT) return {blob: file, ready: 'Ready to send (' + mb(file.size) + ').', small: false};
-      throw Error(/hei[cf]/i.test(file.type + file.name)
-        ? 'This iPhone photo format (HEIC) cannot be opened here. Set Settings › Camera › Formats to “Most Compatible” and take it again, or share the photo as JPEG.'
-        : 'This file could not be opened as a photo. Choose a JPG, PNG or WebP photo.');
+  async function preparePhoto(file) {
+    if (!file.size || file.size > 40*1024*1024) throw Error('Choose a non-empty photo under 40 MB.');
+    if (file.type ? !acceptedTypes.includes(file.type) : !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+      throw Error('Choose a JPG, PNG or WebP photo. On iPhone, export an HEIC photo as JPEG first.');
     }
-    const {width, height} = bitmap;
-    let edge = MAX_EDGE, quality = .9, blob = null;
-    for (let attempt = 0; attempt < 4 && !(blob && blob.size <= LIMIT); attempt++) {
-      const scale = Math.min(1, edge / Math.max(width, height));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(width * scale)); canvas.height = Math.max(1, Math.round(height * scale));
-      const context = canvas.getContext('2d');
-      context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height);   // transparent areas become white, not black
-      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-      blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', quality));
-      edge = Math.round(edge * .8); quality = Math.max(.75, quality - .05);
+    let image, imageUrl;
+    try {
+      if (typeof createImageBitmap === 'function') {
+        try { image = await createImageBitmap(file); } catch {}
+      }
+      if (!image) {
+        imageUrl = URL.createObjectURL(file);
+        image = await new Promise((resolve,reject) => {
+          const element = new Image();
+          element.onload = () => resolve(element);
+          element.onerror = () => reject(Error('This photo could not be opened. Choose another JPG, PNG or WebP photo.'));
+          element.src = imageUrl;
+        });
+      }
+      const width = image.naturalWidth || image.width, height = image.naturalHeight || image.height;
+      if (!width || !height || width*height > 55_000_000) throw Error('This photo is too large to prepare. Choose a smaller copy.');
+      const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
+      if (!context) throw Error('This browser cannot prepare the photo. Try another browser.');
+      for (let attempt = 0; attempt < 4; attempt++) {
+        const scale = Math.min(1, 2400 * .8**attempt / Math.max(width,height));
+        canvas.width = Math.max(1,Math.round(width*scale)); canvas.height = Math.max(1,Math.round(height*scale));
+        context.fillStyle = '#fff'; context.fillRect(0,0,canvas.width,canvas.height);
+        context.drawImage(image,0,0,canvas.width,canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve,'image/jpeg',.9-.05*attempt));
+        if (blob && blob.type === 'image/jpeg' && blob.size <= 5*1024*1024) return blob;
+      }
+      throw Error('This photo could not be resized. Choose a smaller copy.');
+    } finally {
+      image?.close?.();
+      if (imageUrl) URL.revokeObjectURL(imageUrl);
     }
-    bitmap.close?.();
-    if (!blob || blob.size > LIMIT) {
-      if (ACCEPTED.includes(file.type) && file.size <= LIMIT) return {blob: file, ready: 'Ready to send (' + mb(file.size) + ').', small: false};
-      throw Error('This photo could not be made small enough to send. Try another photo.');
-    }
-    return {blob, small: Math.max(width, height) < 800,
-      ready: 'Ready to send: ' + mb(blob.size) + (file.size > blob.size ? ' (was ' + mb(file.size) + ')' : '') + '. Location and camera details removed.'};
   }
   for (const input of photos) {
     input.addEventListener('change', () => {
       clearPreview(input);
+      photoError(input,'');
       const file = input.files[0];
-      if (!file) { showPhotoMessage(input, ''); return; }
-      showPhotoMessage(input, '', 'Preparing your photo…');
-      const job = prepare(file).then(result => {
-        if (input.files[0] !== file) return;   // a newer choice replaced this one
-        prepared.set(input.id, result);
-        const url = URL.createObjectURL(result.blob); previews.set(input.id, url);
-        const preview = $(input.id + '-preview'); preview.src = url; preview.hidden = false;
-        showPhotoMessage(input, '', result.ready + (result.small ? ' This photo is quite small; a larger, clearer photo helps the screening panel.' : ''));
-      }).catch(failure => { if (input.files[0] === file) showPhotoMessage(input, failure.message); })
-        .finally(() => { if (pending.get(input.id) === job) pending.delete(input.id); });
-      pending.set(input.id, job);
+      if (!file) return;
+      el(input.id + '-ready').textContent = 'Preparing your photo…';
+      document.querySelector('[data-remove-photo="' + input.id + '"]').hidden = false;
+      const job = preparePhoto(file).then(blob => {
+        if (input.files[0] !== file) return;
+        const url = URL.createObjectURL(blob);
+        prepared.set(input.id,blob); previews.set(input.id,url);
+        el(input.id + '-preview').src = url; el(input.id + '-preview').hidden = false;
+        photoError(input,''); el(input.id + '-ready').textContent = 'Ready to send.';
+      }).catch(failure => {
+        if (input.files[0] !== file) return;
+        el(input.id + '-ready').textContent = '';
+        photoError(input,failure.message || 'This photo could not be prepared. Choose it again.');
+      }).finally(() => { if (preparing.get(input.id) === job) preparing.delete(input.id); });
+      preparing.set(input.id,job);
+    });
+    document.querySelector('[data-remove-photo="' + input.id + '"]').addEventListener('click', () => {
+      input.value = ''; preparing.delete(input.id); clearPreview(input); photoError(input,''); input.focus();
     });
   }
 
-  // ---- Application window and confirmed screening details ----
-  let windowInfo = null;
-  fetch('/api/competition/public.applications', {method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body: '{}'})
-    .then(r => r.ok ? r.json() : null).then(info => {
-      if (!info) return;
-      windowInfo = info;
-      const line = $('apply-window');
-      if (info.open === false) {
-        const notice = $('apply-closed');
-        const opensLater = info.opensAt && new Date(info.opensAt) > new Date();
-        notice.textContent = opensLater ? 'Applications open on ' + when(info.opensAt) + ' (Philippine time). Please come back then.' : 'Applications for Queen of Quiapo 2027 are closed. Thank you for your interest.';
-        notice.hidden = false;
-        form.querySelectorAll('fieldset').forEach(field => { field.disabled = true; });
-        button.disabled = true;
-        line.textContent = notice.textContent; line.hidden = false;
-      } else if (info.closesAt) {
-        line.textContent = 'Applications close on ' + when(info.closesAt) + ' (Philippine time).'; line.hidden = false;
+  function validate(scope) {
+    for (const input of scope.querySelectorAll('input,textarea')) {
+      if (input.type === 'file' && input.files[0] && !prepared.has(input.id)) {
+        if (!input.validity.customError) photoError(input,preparing.has(input.id) ? 'Wait for the photo to finish preparing.' : 'Choose this photo again.');
       }
-      if (info.screeningVenue) $('receipt-venue').textContent = 'the venue is ' + info.screeningVenue;
-    }).catch(() => {});
+      else {
+        input.setCustomValidity('');
+        if (input.required && ['text','email'].includes(input.type) && !input.value.trim()) input.setCustomValidity('Please complete this field.');
+        else if (input.type === 'email' && input.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value.trim())) input.setCustomValidity('Enter a complete email address, such as name@example.com.');
+      }
+      input.setAttribute('aria-invalid', String(!input.validity.valid));
+    }
+    return scope.querySelector('input:invalid,textarea:invalid');
+  }
+  form.addEventListener('input', event => {
+    touched = true;
+    const input = event.target;
+    if (input.setCustomValidity && input.type !== 'file') { input.setCustomValidity(''); input.removeAttribute('aria-invalid'); }
+    el('step-error').hidden = true;
+  });
+  function checkStep(index) {
+    const invalid = validate(steps[index]);
+    if (!invalid) return true;
+    showStep(index, false);
+    el('step-error').textContent = 'Please check the highlighted field before continuing.'; el('step-error').hidden = false;
+    invalid.focus(); invalid.reportValidity();
+    return false;
+  }
+  function review() {
+    const host = el('application-review'); host.replaceChildren();
+    const groups = [
+      [['Legal name','legalName'],['Pageant name','femaleName'],['Email address','email'],['Mobile number','mobile'],['City or municipality','locality']],
+      [['Height (cm)','heightCm'],['Bust (in)','bustIn'],['Waist (in)','waistIn'],['Hips (in)','hipsIn']],
+      [['Talent or skill','talent'],['Pageants or titles','experience'],['Why you want to join','motivation']],
+      [['Close-up portrait','portrait'],['Full-body swimsuit photo','swimsuit']]
+    ];
+    groups.forEach((fields, index) => {
+      const section = document.createElement('section'), heading = document.createElement('h3'), edit = document.createElement('button'), list = document.createElement('dl');
+      section.className = 'review-group'; heading.textContent = titles[index];
+      edit.type = 'button'; edit.className = 'journey-secondary'; edit.textContent = 'Edit ' + titles[index].toLowerCase(); edit.addEventListener('click', () => showStep(index));
+      for (const [label, name] of fields) {
+        const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd'), input = form.elements.namedItem(name);
+        dt.textContent = label;
+        dd.textContent = input.type === 'file' ? (input.files[0]?.name || 'No photo selected') : (input.value.trim() || 'Not provided');
+        row.append(dt, dd); list.append(row);
+      }
+      section.append(heading, list, edit); host.append(section);
+    });
+  }
+  function showStep(index, focus = true) {
+    current = index;
+    steps.forEach((part, i) => { part.hidden = i !== current; });
+    links.forEach((link, i) => { if (i === current) link.setAttribute('aria-current','step'); else link.removeAttribute('aria-current'); });
+    el('step-label').textContent = 'Step ' + (current + 1) + ' of 5 · ' + titles[current];
+    el('step-progress').value = current + 1;
+    el('step-back').hidden = current === 0;
+    el('step-next').hidden = current === 4;
+    el('step-next').textContent = current === 2 ? 'Continue to photographs' : current === 3 ? 'Review application' : 'Continue';
+    el('step-error').hidden = true;
+    if (current === 4) review();
+    if (focus) { const heading = steps[current].querySelector('legend'); heading.tabIndex = -1; heading.focus(); heading.scrollIntoView({block:'start',behavior:'auto'}); }
+  }
+  links.forEach((link, index) => link.addEventListener('click', event => {
+    event.preventDefault(); if (!started || sending || pendingBody) return;
+    for (let i = current; i < index; i++) if (!checkStep(i)) return;
+    showStep(index);
+  }));
+  el('step-back').addEventListener('click', () => showStep(Math.max(0, current - 1)));
+  el('step-next').addEventListener('click', () => { if (checkStep(current)) showStep(current + 1); });
+  formIndex.setAttribute('aria-disabled','true');
 
-  // ---- Upload with visible progress ----
+  function showReceipt(result, note = '', focus = true) {
+    tab.set(savedReceipt,{reference:result.reference,edition:result.edition || null,submittedAt:result.submittedAt || null,key:submissionToken});
+    tab.drop(marker);
+    el('receipt-reference').textContent = result.reference;
+    el('receipt-key').textContent = submissionToken;
+    el('receipt-edition').textContent = result.edition || 'Queen of Quiapo 2027';
+    el('receipt-time').textContent = formatTime(result.submittedAt) || 'Recorded by the screening team';
+    el('receipt-note').textContent = note; el('receipt-note').hidden = !note;
+    photos.forEach(clearPreview); form.reset(); form.elements.submissionId.value = submissionToken;
+    el('application-review').replaceChildren();
+    pendingBody = null; touched = false;
+    form.hidden = formIndex.hidden = true; receipt.hidden = false;
+    if (focus) { el('receipt-title').focus(); receipt.scrollIntoView({block:'start'}); }
+  }
+  async function recoverReceipt() {
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(),8000);
+    try {
+      const response = await fetch('/api/applications/receipt', {
+        method:'POST', credentials:'same-origin', cache:'no-store', signal:controller.signal,
+        headers:{Accept:'application/json','X-Application-Token':submissionToken}
+      });
+      if (response.status === 404) return false;
+      const result = await response.json();
+      if (!response.ok || !referencePattern.test(result?.reference || '')) throw Error('Receipt could not be confirmed.');
+      showReceipt(result);
+      return true;
+    } finally { clearTimeout(timeout); }
+  }
+  let checking = false;
+  async function checkAvailability() {
+    if (checking) return;
+    checking = true;
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
+    available = false; button.disabled = el('step-next').disabled = true; el('availability-retry').hidden = true;
+    el('availability-message').textContent = 'Checking application availability…';
+    try {
+      const response = await fetch('/api/applications/availability', {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
+      const data = await response.json();
+      if (!response.ok || typeof data?.open !== 'boolean') throw Error();
+      available = data.open;
+      if (typeof data.screeningVenue === 'string' && data.screeningVenue.trim()) el('receipt-venue').textContent = 'Screening venue: ' + data.screeningVenue + '.';
+      const opens = formatTime(data.opensAt), closes = formatTime(data.closesAt);
+      el('availability-message').textContent = available
+        ? (closes ? 'Applications close on ' + closes + ' (Philippine time).' : 'Applications are open for screening.')
+        : (opens && new Date(data.opensAt) > new Date() ? 'Applications open on ' + opens + ' (Philippine time).' : 'Applications are not open at this time. Check the pageant schedule for updates.');
+      el('availability-retry').hidden = available;
+      if (available && !started && receipt.hidden) {
+        started = true;
+        formIndex.removeAttribute('aria-disabled');
+        el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = false;
+        showStep(0,false);
+      }
+    } catch {
+      el('availability-message').textContent = 'We could not check application availability. Check your connection and try again.';
+      el('availability-retry').hidden = false;
+    } finally {
+      checking = false; clearTimeout(timeout);
+      el('step-next').disabled = !started || sending || Boolean(pendingBody);
+      button.disabled = sending || (!available && !pendingBody);
+    }
+  }
+  el('availability-retry').addEventListener('click', checkAvailability);
+  const earlier = tab.get(savedReceipt);
+  if (referencePattern.test(earlier?.reference || '') && uuid.test(earlier?.key || '')) {
+    submissionToken = earlier.key;
+    showReceipt(earlier,'',false);
+    checkAvailability();
+  } else if (uuid.test(savedToken || '')) {
+    recoverReceipt().catch(() => false).finally(checkAvailability);
+  } else checkAvailability();
+  function lock(locked) {
+    steps.forEach(part => { part.disabled = locked; });
+    el('step-back').disabled = el('step-next').disabled = locked;
+    // Leave the submit button usable for an exact retry after a lost acknowledgement.
+    steps[4].disabled = false;
+    form.elements.consent.disabled = locked;
+    el('application-review').querySelectorAll('button').forEach(b => { b.disabled = locked; });
+    formIndex.setAttribute('aria-disabled', String(locked));
+  }
   function upload(body) {
-    return new Promise((resolve, reject) => {
+    return new Promise((resolve,reject) => {
       const request = new XMLHttpRequest();
-      request.open('POST', form.action);
-      request.setRequestHeader('Accept', 'application/json');
-      request.timeout = 300000;   // five minutes: slow mobile data is still progress, not failure
+      request.open('POST',form.action); request.setRequestHeader('Accept','application/json'); request.timeout = 300000;
       request.upload.onprogress = event => {
         if (!event.lengthComputable) return;
         const percent = Math.round(event.loaded / event.total * 100);
-        meter.hidden = false; meter.value = percent;
+        meter.value = percent; meter.hidden = false;
         progress.textContent = percent < 100 ? 'Sending your application… ' + percent + '%' : 'Saving your application…';
       };
-      request.onload = () => { let data = null; try { data = JSON.parse(request.responseText); } catch {} resolve({status: request.status, data}); };
-      request.onerror = () => reject(Object.assign(Error('network'), {network: true}));
-      request.ontimeout = () => reject(Object.assign(Error('timeout'), {network: true}));
+      request.onload = () => {
+        let data = null; try { data = JSON.parse(request.responseText); } catch {}
+        resolve({status:request.status,data});
+      };
+      request.onerror = request.ontimeout = request.onabort = () => reject(Error('The connection was interrupted.'));
       request.send(body);
     });
   }
-
-  let submitting = false;
-  function showReceipt(record) {
-    $('receipt-reference').textContent = record.reference;
-    $('receipt-edition').textContent = record.edition || 'Queen of Quiapo 2027';
-    $('receipt-time').textContent = when(record.submittedAt || Date.now()) + ' (Philippine time)';
-    $('receipt-key').textContent = record.key;
-    $('receipt-note').textContent = record.note || ''; $('receipt-note').hidden = !record.note;
-    if (record.venue) $('receipt-venue').textContent = 'the venue is ' + record.venue;
-    photos.forEach(clearPreview);
-    form.hidden = true; receipt.hidden = false; touched = false;
-  }
-  // A receipt already issued in this tab is shown again after a reload, instead of an empty form.
-  const earlier = store.get(KEYS.receipt);
-  if (earlier?.reference && earlier.key) showReceipt(earlier);
-
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (submitting) return;
-    error.hidden = true; error.textContent = '';
-    if (pending.size) { progress.textContent = 'Preparing your photos…'; await Promise.all(pending.values()); progress.textContent = ''; }
-    for (const input of photos) if (input.files[0] && !prepared.has(input.id) && !input.validationMessage) showPhotoMessage(input, 'Choose this photo again.');
-    if (!form.reportValidity()) return;
-
-    const body = new FormData();
-    for (const name of TEXT_FIELDS) body.set(name, form.elements[name].value);
-    body.set('consent', form.elements.consent.checked ? 'yes' : '');
-    body.set('submissionId', token);
-    body.set('portrait', prepared.get('portrait').blob, 'portrait.jpg');
-    body.set('swimsuit', prepared.get('swimsuit').blob, 'swimsuit.jpg');
-
-    submitting = true;
-    const fields = Array.from(form.querySelectorAll('fieldset'));
-    fields.forEach(field => { field.disabled = true; });
-    button.disabled = true; form.setAttribute('aria-busy', 'true');
-    meter.value = 0; meter.hidden = false; progress.textContent = 'Sending your application… 0%';
+    if (!started || sending) return;
+    if (current < 4) { if (checkStep(current)) showStep(current + 1); return; }
+    const retrying = Boolean(pendingBody);
+    if (!pendingBody) {
+      for (let i = 0; i < steps.length; i++) if (!checkStep(i)) return;
+      if (!available) { el('application-state').scrollIntoView({block:'center'}); return; }
+      pendingBody = new FormData(form);
+      for (const input of photos) pendingBody.set(input.name,prepared.get(input.id),input.id + '.jpg');
+    }
+    sending = true; lock(true); button.disabled = true; form.setAttribute('aria-busy','true');
+    tab.set(marker,submissionToken);
+    error.hidden = true; progress.textContent = 'Uploading both photos and sending your application. Keep this page open…';
     try {
-      const {status, data} = await upload(body);
-      const arrived = typeof data?.reference === 'string' && data.reference.trim();
-      if (([200, 201].includes(status) || (status === 409 && data?.alreadyReceived)) && arrived) {
-        const record = {reference: data.reference, submittedAt: data.submittedAt || null, edition: data.edition || null, key: token,
-          venue: windowInfo?.screeningVenue || null, note: status === 409 ? data.error : ''};
-        store.set(KEYS.receipt, record); store.drop(KEYS.draft); store.drop(KEYS.id);
-        form.reset(); renderReview(); showReceipt(record);
-        $('receipt-title').focus(); receipt.scrollIntoView({block: 'start'});
-        return;
+      if (retrying && await recoverReceipt().catch(() => false)) return;
+      const {status,data:result} = await upload(pendingBody);
+      const changedRetry = status === 409 && result?.alreadyReceived === true;
+      if ((!changedRetry && ![200,201].includes(status)) || !referencePattern.test(result?.reference || '')) {
+        // Only definitive rejection allows editing. Ambiguous failures retry the identical payload and key.
+        if (status >= 400 && status < 500 && status !== 408 && status !== 429) { pendingBody = null; lock(false); }
+        let message = typeof result?.error === 'string' ? result.error : 'Receipt could not be confirmed. Keep this page open and retry the same submission.';
+        if (status === 413) message = 'Choose smaller photos, up to 5 MB each, then try again.';
+        if (status === 429) {
+          error.textContent = 'Several requests came from this connection. Wait a few minutes, then retry the same submission.';
+          error.hidden = false; error.focus(); return;
+        }
+        if (status === 409 && /applications are not open/i.test(result?.error || '')) {
+          available = false; el('availability-message').textContent = 'Applications are not open at this time. Your entries remain in this tab.'; el('availability-retry').hidden = false;
+        }
+        throw Error(message);
       }
-      let message = 'We could not confirm that your application arrived. Your answers are still here; please try again.';
-      if (typeof data?.error === 'string') message = data.error;
-      else if (status === 413) message = 'The photos are too large to send. Choose each photo again.';
-      else if (status === 429) message = 'Many applications are arriving from this connection. Please wait a few minutes, then press Submit again.';
-      else if (status === 401 || status === 403) message = 'Access was interrupted. Keep this page open, reload the website in another tab, then press Submit again.';
-      throw Error(message);
+      showReceipt(result,changedRetry ? result.error : '');
     } catch (failure) {
-      error.textContent = failure.network
-        ? 'Your connection dropped before we could confirm your application. Your answers and photos are still on this page. Press Submit again: it will not create a second application.'
-        : failure.message;
+      error.textContent = pendingBody
+        ? 'We could not confirm receipt. Your entries are held in this tab. Use “Retry same submission” to check safely without creating another entry. Keep this page open.'
+        : (failure.message || 'Please check your details and try again.');
       error.hidden = false; error.focus();
     } finally {
-      submitting = false; meter.hidden = true; progress.textContent = '';
-      form.removeAttribute('aria-busy');
-      fields.forEach(field => { field.disabled = false; });
-      button.disabled = false;
+      sending = false; meter.hidden = true; progress.textContent = ''; form.removeAttribute('aria-busy');
+      button.disabled = !available && !pendingBody; button.textContent = pendingBody ? 'Retry same submission' : 'Submit application';
+      if (!pendingBody) lock(false);
     }
   });
-
-  // ---- Receipt actions ----
-  for (const copy of document.querySelectorAll('[data-copy]')) {
-    copy.addEventListener('click', async () => {
-      const text = $(copy.dataset.copy).textContent;
-      try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; }
-      catch { const range = document.createRange(); range.selectNodeContents($(copy.dataset.copy)); getSelection().removeAllRanges(); getSelection().addRange(range); copy.textContent = 'Selected'; }
-      setTimeout(() => { copy.textContent = 'Copy'; }, 2000);
-    });
-  }
-  $('receipt-print').addEventListener('click', () => { $('receipt').querySelector('.receipt-key').open = true; window.print(); });
-  $('receipt-another').addEventListener('click', () => {
-    if (!window.confirm('Start a new application, for example for another candidate on this phone? Keep this receipt first: print it or copy the reference number and key.')) return;
-    store.drop(KEYS.receipt); token = newId(); store.set(KEYS.id, token); form.elements.submissionId.value = token;
-    form.reset(); renderReview(); $('draft-restored').hidden = true; photos.forEach(input => { clearPreview(input); showPhotoMessage(input, ''); });
-    receipt.hidden = true; $('withdrawn').hidden = true; form.hidden = false;
-    $('candidate-details').scrollIntoView({block: 'start'}); form.elements.legalName.focus({preventScroll: true});
+  window.addEventListener('beforeunload', event => { if (touched && !form.hidden) { event.preventDefault(); event.returnValue = ''; } });
+  el('receipt-print').addEventListener('click', () => window.print());
+  el('receipt-copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(el('receipt-reference').textContent); el('receipt-feedback').textContent = 'Reference copied.'; }
+    catch { el('receipt-feedback').textContent = 'Copy is unavailable. Select the reference number above, or download your receipt.'; }
+  });
+  el('receipt-clear').addEventListener('click', () => {
+    if (!window.confirm('Clear this receipt from this tab? Before clearing it, save your reference number and your private withdrawal key. Your application will not be withdrawn.')) return;
+    tab.drop(savedReceipt); tab.drop(marker);
+    el('receipt-reference').textContent = el('receipt-key').textContent = el('receipt-feedback').textContent = '';
+    el('withdraw-options').open = false;
+    el('withdraw-error').hidden = true; el('withdraw-key-copy').textContent = 'Copy private key';
+    submissionToken = crypto.randomUUID(); form.elements.submissionId.value = submissionToken;
+    started = false; available = false;
+    steps.forEach(part => { part.hidden = true; });
+    el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = true;
+    receipt.hidden = true; form.hidden = formIndex.hidden = false;
+    formIndex.setAttribute('aria-disabled','true');
+    checkAvailability();
+    el('application-state').scrollIntoView({block:'start'});
+  });
+  el('withdraw-key-copy').addEventListener('click', async () => {
+    const key = el('receipt-key'), control = el('withdraw-key-copy');
+    try { await navigator.clipboard.writeText(key.textContent); control.textContent = 'Private key copied'; }
+    catch { const range = document.createRange(); range.selectNodeContents(key); getSelection().removeAllRanges(); getSelection().addRange(range); control.textContent = 'Private key selected'; }
+  });
+  el('receipt-download').addEventListener('click', () => {
+    const text = ['QUEEN OF QUIAPO 2027 — APPLICATION RECEIPT', 'Reference: ' + el('receipt-reference').textContent, 'Received: ' + el('receipt-time').textContent, 'Status: Submitted for screening', '', ...[...receipt.querySelectorAll(':scope > p')].filter(p => p.id !== 'receipt-feedback').map(p => p.textContent), '', 'Schedule: https://queenofquiapo.com/schedule/'].join('\n\n');
+    const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})), link = document.createElement('a');
+    link.href = url; link.download = el('receipt-reference').textContent + '-receipt.txt'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
+    el('receipt-feedback').textContent = 'Receipt download requested. Keep the file with your application reference.';
   });
 
-  const withdrawOptions = $('withdraw-options'), withdrawButton = $('withdraw-confirm'), withdrawCancel = $('withdraw-cancel'), withdrawError = $('withdraw-error');
-  withdrawCancel.addEventListener('click', () => { withdrawOptions.open = false; withdrawError.hidden = true; withdrawOptions.querySelector('summary').focus(); });
-  withdrawButton.addEventListener('click', async () => {
-    const reference = $('receipt-reference').textContent, key = $('receipt-key').textContent;
-    if (withdrawButton.disabled || receipt.hidden || !reference || !key) return;
-    withdrawButton.disabled = true; withdrawCancel.disabled = true; withdrawButton.textContent = 'Withdrawing…'; withdrawError.hidden = true;
-    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 30000);
+  const options = el('withdraw-options'), withdraw = el('withdraw-confirm'), cancel = el('withdraw-cancel'), withdrawError = el('withdraw-error');
+  cancel.addEventListener('click', () => { options.open = false; withdrawError.hidden = true; options.querySelector('summary').focus(); });
+  withdraw.addEventListener('click', async () => {
+    const reference = el('receipt-reference').textContent;
+    if (withdraw.disabled || receipt.hidden || !reference) return;
+    withdraw.disabled = cancel.disabled = true; withdraw.textContent = 'Withdrawing…'; withdrawError.hidden = true;
+    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(),30000);
     try {
-      const response = await fetch(form.action + '/' + encodeURIComponent(reference), {method: 'DELETE', signal: controller.signal, credentials: 'same-origin',
-        headers: {Accept: 'application/json', 'X-Application-Token': key}});
+      const response = await fetch(form.action + '/' + encodeURIComponent(reference), {method:'DELETE',signal:controller.signal,credentials:'same-origin',headers:{Accept:'application/json','X-Application-Token':submissionToken}});
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.ok !== true) throw Error(typeof result?.error === 'string' ? result.error : 'We could not confirm withdrawal. Please try again.');
-      store.drop(KEYS.receipt);
-      receipt.hidden = true; $('withdrawn').hidden = false; $('withdrawn-title').focus();
+      if (!response.ok || result?.ok !== true) throw Error(result?.error || 'We could not confirm withdrawal. Please try again.');
+      tab.drop(savedReceipt); tab.drop(marker); el('receipt-key').textContent = '';
+      receipt.hidden = true; el('withdrawn').hidden = false; el('withdrawn-title').focus();
     } catch (failure) {
       withdrawError.textContent = failure.name === 'AbortError' || failure instanceof TypeError ? 'Your connection was interrupted. Please try again to confirm withdrawal.' : failure.message;
       withdrawError.hidden = false; withdrawError.focus();
-    } finally { clearTimeout(timeout); withdrawButton.disabled = false; withdrawCancel.disabled = false; withdrawButton.textContent = 'Confirm withdrawal'; }
+    } finally { clearTimeout(timeout); withdraw.disabled = cancel.disabled = false; withdraw.textContent = 'Confirm withdrawal'; }
   });
-  button.disabled = false;
 })();

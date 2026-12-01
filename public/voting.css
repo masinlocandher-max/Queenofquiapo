@@ -81,13 +81,32 @@
 /* Approved header treatment: the public header scrolls away with the page; it does not stick. */
 .pearl-site .mast{position:relative}
 .choice:has(input:checked) .package-card::after{top:-11px;right:50%;transform:translateX(50%)}
-/* Review fixes: two candidates per row on phones, and no selection prompts after voting ends. */
+/* Two candidates per row on phones. */
 .queen-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,142px),1fr))}
 .queen-grid.gallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
 @media (min-width:700px){.queen-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}.queen-grid.gallery{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}}
 @media (max-width:420px){.candidate-body{padding:.7rem .75rem .85rem}.candidate-body h3{font-size:17px}.candidate-number{font-size:18px}}
-.voting-ended #package-step,.voting-ended [data-hide-when-ended],.voting-ended #step-review{display:none}
-.voting-ended .choice{cursor:default}.voting-ended .choice input{cursor:default}
 .peoples-choice{margin-top:clamp(18px,3vw,30px);padding:clamp(20px,3.4vw,34px);border:1px solid #d9c9e6;border-radius:6px;background:linear-gradient(160deg,#fff,#f4ecfa)}
 .peoples-choice h2{font:400 clamp(24px,3.6vw,36px)/1.1 var(--serif);margin:.2rem 0 1rem;color:#241d33}
 .pc-winner{padding:.8rem 0;border-top:1px solid #e3d9ec}.pc-winner h3{font:400 clamp(22px,3.4vw,32px)/1.15 var(--serif);margin:.1rem 0;color:#241d33}.pc-winner .eyebrow{margin:0}
+
+/* Before voting opens, the page is a guide rather than a checkout funnel. */
+.page-vote [hidden], .stone-store [hidden]{display:none!important}
+.page-vote .vote-flow, .page-vote #vote-content{display:grid;gap:clamp(2rem,5vw,4.5rem)}
+.page-vote .vote-state{display:inline-flex;align-items:center;gap:.6rem;margin:1rem 0 0;padding:.45rem .7rem;border:1px solid #bd8d8c;border-radius:4px;background:#fffbf6;color:#70233d;font:650 .875rem/1.45 var(--sans)}
+.page-vote .vote-state::before{content:"";width:.45rem;height:.45rem;border-radius:50%;background:currentColor;flex:none}
+.page-vote .vote-state[data-state=open]{border-color:#86a292;background:#f1f7f0;color:#274c38}
+.page-vote .vote-state[data-state=closed], .page-vote .vote-state[data-state=unavailable]{border-color:#c6aaa4;color:#62454e}
+.page-vote .vote-availability{padding:clamp(1.25rem,4vw,2.25rem);border-color:#d9bcae;border-left:4px solid #9b4c62;background:#fffaf5}
+.page-vote .vote-availability>p:not(.eyebrow){margin-bottom:.7rem}
+.page-vote .vote-availability>h2, .page-vote .vote-availability>h3{color:#4b1c2c}
+.page-vote .vote-links{display:flex;align-items:center;gap:.2rem 1.4rem;flex-wrap:wrap}
+.page-vote .vote-availability .quiet-link{text-decoration:underline;text-underline-offset:.28em}
+.page-vote .vote-retry{min-height:44px;padding:.55rem .95rem;border:1px solid #7e1944;border-radius:4px;background:#fff;color:#7e1944;font:650 .9rem/1.4 var(--sans);cursor:pointer}
+.page-vote .vote-retry:disabled{opacity:.7;cursor:wait}
+.page-vote .vote-step>.eyebrow, .page-vote .vote-availability>.eyebrow{margin:0 0 .7rem}
+.page-vote noscript a{text-decoration:underline}
+.page-vote #checkout-feedback:empty{display:none}
+@media print{
+  .page-vote #vote-content,.page-vote #vote-unavailable,.page-vote noscript{display:none!important}
+}

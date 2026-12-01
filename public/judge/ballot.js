@@ -61,7 +61,7 @@
       if(!f.validity.valid){f.reportValidity();throw Error('Each score must be between 0 and 100, with up to two decimal places.');}
       if(f.value===''){
         if(locking || item.original!==undefined && item.original!==null){f.focus();throw Error(locking?'Enter every score before locking.':'Replace the previously saved score with a number between 0 and 100.');}
-      }else if(item.original===undefined || item.original===null || Number(f.value)!==Number(item.original)){
+      }else if(locking || item.original===undefined || item.original===null || Number(f.value)!==Number(item.original)){
         out.push({candidateId:item.candidateId,criterionId:item.criterionId,score:Number(f.value)});
       }
     }
@@ -71,19 +71,16 @@
   // A value that is not yet valid is simply left for the judge to correct; Save draft and Lock still check everything.
   function autosave() {
     if(busy||!current||current.locked||current.phase!=='scoring')return;
-    const rows=[];
-    for(const item of inputs){
-      const f=item.field;
-      if(f.value===''||!f.validity.valid)continue;
-      if(item.original===undefined||item.original===null||Number(f.value)!==Number(item.original))rows.push({item,score:Number(f.value)});
-    }
-    if(!rows.length)return;
     inflight=inflight.then(async()=>{
+      if(busy||!current||current.locked||current.phase!=='scoring')return;
+      const rows=inputs.filter(({field,original})=>field.value!==''&&field.validity.valid&&(original==null||Number(field.value)!==Number(original)))
+        .map(item=>({item,score:Number(item.field.value)}));
+      if(!rows.length)return;
       try{
         await api('save',{scores:rows.map(r=>({candidateId:r.item.candidateId,criterionId:r.item.criterionId,score:r.score}))});
         for(const r of rows)r.item.original=r.score;
         dirty=inputs.some(i=>i.field.value!==''&&Number(i.field.value)!==Number(i.original)||i.field.value===''&&i.original!=null);
-        status('Saved automatically at '+clock()+'. Lock your ballot when every score is entered.');
+        status(dirty?'Some changes still need to be saved. Review your scores before locking.':'Saved automatically at '+clock()+'. Lock your ballot when every score is entered.');
       }catch(e){status(e instanceof TypeError?'Not saved: the connection dropped. Your scores are still on this screen; press Save draft when you are back online.':e.message,true);}
       updateProgress();
     });
@@ -91,12 +88,13 @@
   async function act(locking) {
     await inflight;   // a background save in progress finishes first; the button press is never lost
     if(busy||!current||current.locked||current.phase!=='scoring')return;
-    let rows;try{rows=values(locking);}catch(e){status(e.message,true);return;}
+    let rows,confirmed;
+    try{rows=values(false);if(locking)confirmed=values(true);}catch(e){status(e.message,true);return;}
     if(locking&&!window.confirm('Lock your complete ballot now? Your scores will become final and can no longer be edited.'))return;
     busy=true;updateProgress();inputs.forEach(i=>i.field.readOnly=true);
     try {
       if(rows.length)await api('save',{scores:rows});
-      if(locking)await api('lock');
+      if(locking)await api('lock',{scores:confirmed});
       dirty=false;await load();
       status(locking?'Your ballot has been locked and received. Thank you.':'Draft saved at '+clock()+'. You can keep editing until you lock your ballot.');
     } catch(e) {

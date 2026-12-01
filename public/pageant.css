@@ -21,13 +21,14 @@
 .pearl-site:not(.page-home) .mast a:focus-visible,.pearl-site:not(.page-home) .mast button:focus-visible {outline-color:#94184c}
 .pearl-site [id] {scroll-margin-top:24px}
 .pearl-site .menu-dialog {border-radius:5px}
-.pearl-site .menu-dialog nav a {font:400 24px/1.3 var(--serif);letter-spacing:-.02em;padding-block:17px}
+.pearl-site .menu-dialog nav a {font:400 24px/1.3 var(--serif);letter-spacing:-.02em;padding:15px 10px}
+.pearl-site .menu-dialog nav a[aria-current=page] {color:#781438;background:#f3e2da;text-decoration:underline;text-decoration-color:#9d5266;text-underline-offset:5px}
 .pearl-site .menu-dialog nav a[href='/apply/'] {color:#8a1648}
 .pearl-site .eyebrow {font:550 10px/1.5 var(--sans);letter-spacing:.18em;color:#754454}
-.pageant-hero {position:relative;isolation:isolate;background:#24020e;color:#fff3ec;overflow:hidden;padding-top:86px;padding-bottom:78px}
+.pageant-hero {position:relative;isolation:isolate;background:#24020e;color:#fff3ec;overflow:hidden;padding-top:86px;padding-bottom:40px}
 .pageant-hero::before {content:'';position:absolute;inset:0;z-index:-2;background:url('/assets/crimson-cosmos-wide.webp') center/cover no-repeat;pointer-events:none}
 .pageant-hero::after {content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#20000cc9 0%,#24000e14 21%,#24000e30 58%,#260410c2 100%);pointer-events:none}
-.pageant-hero-grid {width:min(calc(100% - var(--gutter) * 2),var(--shell));margin-inline:auto;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(50px,7vw,104px);min-height:600px;padding:62px 0 60px}
+.pageant-hero-grid {width:min(calc(100% - var(--gutter) * 2),var(--shell));margin-inline:auto;display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:clamp(50px,7vw,104px);min-height:560px;padding:52px 0 50px}
 .pageant-identity {min-width:0;align-self:center}
 .edition-line {display:flex;align-items:center;gap:24px;margin:0 0 36px;font:500 9px/1.4 var(--sans);letter-spacing:.2em;color:#f3d6b0}
 .edition-line::after {content:'';height:1px;width:74px;background:#ebc2867a;order:1}
@@ -39,14 +40,14 @@
 .pageant-invitation {position:relative;isolation:isolate;padding:0;min-width:0}
 .quiapo-church {position:absolute;z-index:-1;top:21px;left:50%;transform:translateX(-50%);width:116%;max-width:none;height:360px;object-fit:contain;object-position:center top;opacity:.17;pointer-events:none;user-select:none;-webkit-mask-image:linear-gradient(#000 20%,#000b 68%,transparent 96%);mask-image:linear-gradient(#000 20%,#000b 68%,transparent 96%)}
 .pageant-hero .eyebrow {color:#ffdebb;font-size:9px;margin:0}
-.pageant-invitation h2 {font:400 clamp(38px,3.7vw,55px)/1.12 var(--serif);letter-spacing:-.035em;margin:106px 0 0;color:#fff7f0;text-wrap:balance}
+.pageant-invitation h2 {font:400 clamp(38px,3.7vw,55px)/1.12 var(--serif);letter-spacing:-.035em;margin:68px 0 0;color:#fff7f0;text-wrap:balance}
 .pageant-invitation h2 em {font-weight:400;color:#f7c58a}
 .pageant-intro {font:400 14px/1.8 var(--sans);color:#f9e1db;max-width:39ch;margin:24px 0 0}
 .pageant-actions {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:30px}
 .pageant-button {display:inline-flex;align-items:center;justify-content:center;gap:22px;min-height:52px;padding:16px 23px;border:1px solid;border-radius:3px;font:550 11px/1.4 var(--sans);letter-spacing:.045em;transition:background .2s,transform .2s}
 .pageant-button:hover {transform:translateY(-2px)}
-.pageant-button.light {background:linear-gradient(115deg,#830e3c,#9c154c 50%,#7c0a37);color:#fff7ef;border-color:#e2b474;border-radius:7px;box-shadow:inset 0 1px 0 #fff6;font:400 21px/1.3 var(--serif);letter-spacing:-.015em;min-height:54px;padding:14px 27px}
-.pageant-button.light:hover {background:linear-gradient(115deg,#970e45,#b41c5b 50%,#920e40)}
+.pageant-button.light {background:#f4dcbf;color:#451329;border-color:#f4dcbf;border-radius:4px;box-shadow:inset 0 1px 0 #fff6;font:400 21px/1.3 var(--serif);letter-spacing:-.015em;min-height:54px;padding:14px 27px}
+.pageant-button.light:hover {background:#fff0dc;border-color:#fff0dc}
 .pageant-button.dark {background:#68102f;color:#fff6ed;border-color:#68102f}
 .pageant-button.dark:hover {background:#881943}
 .pageant-button .ui-icon {width:13px;height:13px;flex-basis:13px}
@@ -75,10 +76,10 @@
 .event-number span {display:block;font:500 8px/1.4 var(--sans);letter-spacing:.13em;margin-top:13px;color:#82505d;text-align:center}
 .event-kicker {font:500 8px/1.4 var(--sans);letter-spacing:.15em;color:#78515b;margin:0 0 10px}
 .event-description h3 {font:400 29px/1.15 var(--serif);letter-spacing:-.035em;margin:0 0 12px;color:#491426}
-.event-description>p:not(.event-kicker):not(.event-logistics) {font:400 12px/1.8 var(--sans);color:#665058;max-width:33ch;margin:0}
-.event-logistics {display:grid;gap:4px;margin:21px 0 12px;font:400 11px/1.5 var(--sans);color:#75535c}
+.event-description>p:not(.event-kicker):not(.event-logistics) {font:400 14px/1.65 var(--sans);color:#665058;max-width:33ch;margin:0}
+.event-logistics {display:grid;gap:4px;margin:19px 0 10px;font:400 13px/1.5 var(--sans);color:#75535c}
 .event-logistics strong {font-weight:550;color:#58303c}
-.event-description .pageant-text-link {font-size:11px}
+.event-description .pageant-text-link {font-size:13px}
 .programme-timezone {font:400 10px/1.5 var(--sans);color:#75575d;margin:17px 0 0}
 .pageant-story {background:#f6eae5;border-top:1px solid #eedbd2;border-bottom:1px solid #e0c5b8;padding:80px 0}
 .pageant-story-grid {display:grid;grid-template-columns:.85fr 1.2fr;gap:100px;align-items:center}
@@ -96,7 +97,7 @@
 .candidate-essentials li:last-child {border-bottom:0;padding-bottom:0}
 .candidate-essentials li>span {font:400 20px/1.4 var(--serif);color:#975368}
 .candidate-essentials h3 {font:400 24px/1.25 var(--serif);letter-spacing:-.025em;color:#59142b;margin:0 0 8px}
-.candidate-essentials p {font:400 12px/1.8 var(--sans);color:#6f4d57;margin:0;max-width:47ch}
+.candidate-essentials p {font:400 14px/1.65 var(--sans);color:#6f4d57;margin:0;max-width:47ch}
 .candidate-essentials .pageant-text-link {margin-top:9px;font-size:11px}
 .page-home .notices {padding-block:50px}
 .pearl-site .site-foot {background:#290612;border-top:0;color:#f5d7cd}
@@ -145,7 +146,7 @@
   .pearl-site .mast-brand {font-size:18px;gap:9px}
   .pearl-site .mast-brand img {width:28px;height:28px}
   .pearl-site .mast-brand small {font-size:6px;letter-spacing:.15em}
-  .pageant-hero {padding-top:72px;padding-bottom:65px}
+  .pageant-hero {padding-top:72px;padding-bottom:28px}
   .pageant-hero::before {background-image:url('/assets/crimson-cosmos.webp');background-position:center}
   .pageant-hero::after {background:linear-gradient(180deg,#22000db5,transparent 22%,#26001030 60%,#24000dc9)}
   .pageant-hero-grid {grid-template-columns:1fr;gap:32px;min-height:0;padding:33px 0 30px;text-align:center}
@@ -157,7 +158,7 @@
   .pageant-invitation {padding-top:29px;border-top:1px solid #e8b97c75}
   .pageant-invitation::before {content:'';position:absolute;top:-6px;left:calc(50% - 6px);width:12px;height:12px;background:#f0c482;clip-path:polygon(50% 0,65% 35%,100% 50%,65% 65%,50% 100%,35% 65%,0 50%,35% 35%);box-shadow:0 0 14px #b82d66}
   .quiapo-church {top:49px;width:116%;height:260px;opacity:.2}
-  .pageant-invitation h2 {font-size:clamp(30px,7.6vw,46px);line-height:1.16;margin-top:83px;letter-spacing:-.028em}
+  .pageant-invitation h2 {font-size:clamp(30px,7.6vw,46px);line-height:1.16;margin-top:46px;letter-spacing:-.028em}
   .pageant-invitation h2 br {display:none}
   .pageant-invitation h2 em {display:block}
   .pageant-intro {font-size:14px;line-height:1.75;margin:19px auto 0;max-width:39ch}
@@ -181,7 +182,7 @@
   .event-number {font-size:65px}
   .event-number span {font-size:7px}
   .event-description h3 {font-size:27px}
-  .event-description>p:not(.event-kicker):not(.event-logistics) {font-size:12px}
+  .event-description>p:not(.event-kicker):not(.event-logistics) {font-size:14px}
   .event-logistics {margin-top:17px}
   .programme-timezone {font-size:9px}
   .pageant-story {padding:45px 0 48px}
@@ -195,7 +196,7 @@
   .pageant-apply-intro>p:not(.eyebrow) {font-size:13px;margin-top:20px;max-width:36ch}
   .candidate-essentials li {gap:17px;padding-block:21px}
   .candidate-essentials h3 {font-size:23px}
-  .candidate-essentials p {font-size:12px}
+  .candidate-essentials p {font-size:14px}
   .footer-main {display:block;padding-block:34px 20px}
   .footer-title {font-size:25px}
   .footer-main nav {gap:10px 23px;margin-top:19px}
@@ -217,4 +218,9 @@
   .pageant-event {grid-template-columns:51px 1fr;gap:20px}
   .event-number {font-size:55px}
   .event-description h3 {font-size:25px}
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .pageant-button {transition:none}
+  .pageant-button:hover {transform:none}
 }

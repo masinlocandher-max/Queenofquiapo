@@ -1,5 +1,9 @@
 function accessGate(request,area,status,env={}) {
   const headers={'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store','X-Robots-Tag':'noindex, nofollow','Referrer-Policy':'no-referrer','X-Content-Type-Options':'nosniff'};
+  if (['org','judge'].includes(domainArea(new URL(request.url).hostname))) {
+    headers['Content-Security-Policy']="frame-ancestors 'none'";
+    headers['X-Frame-Options']='DENY';
+  }
   const where=new URL(request.url).pathname;
   const label=area==='org'?'organizer':'judge';
   const back=encodeURIComponent(where);
@@ -64,11 +68,18 @@ export default {
     if(section||area==='org'||area==='judge')headers['X-Robots-Tag']='noindex, nofollow';
     if(type.startsWith('text/html')){
       // Every page loads only same-origin scripts. Enforce once sign-in is confirmed to work under the policy (QOQ_CSP=enforce).
-      headers[env.QOQ_CSP==='enforce'?'Content-Security-Policy':'Content-Security-Policy-Report-Only']="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'";
+      const privateHost=['org','judge'].includes(area);
+      const csp=env.QOQ_CSP==='enforce'?'Content-Security-Policy':'Content-Security-Policy-Report-Only';
+      headers[csp]="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'";
+      if(privateHost){
+        headers['Content-Security-Policy']=(headers['Content-Security-Policy']?headers['Content-Security-Policy']+'; ':'')+"frame-ancestors 'none'";
+        headers['X-Frame-Options']='DENY';
+      }
       headers['Permissions-Policy']='camera=(), microphone=(), geolocation=(), payment=()';
     }
     if(type.startsWith('text/calendar'))headers['Content-Disposition']='attachment; filename="'+key.split('/').pop()+'"';
     let body=request.method==='HEAD'?null:text?value:Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+    if(body && key==='/access/index.html' && env.QOQ_CHATGPT_SIGNIN==='off')body=body.replace(/<p class="small" id="chatgpt-alt">[\s\S]*?<\/p>/,'');
     if(body && type.startsWith('text/html') && area==='vote'){
       body=body.replace(/href="\/(|about\/|schedule\/|apply\/|privacy\/|terms\/|results\/)"/g,(_,suffix)=>'href="https://queenofquiapo.com/'+suffix+'"');
     }

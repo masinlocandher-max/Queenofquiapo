@@ -116,7 +116,7 @@
   background: #fff0e8;
 }
 /* Reserve the selection line so rows do not jump or misalign when a package is selected. */
-.page-vote .editorial-ticket::after {
+.page-vote .choice .editorial-ticket::after {
   content: "";
   display: block;
   min-height: 1.45rem;
@@ -160,3 +160,6 @@
 @media (max-width: 360px) {
   .store-grid, .page-vote .package-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.page-vote .linked-ticket {outline: 2px solid #8b1947; outline-offset: -1px; background: #fff0e8;}
+.ticket-preview {margin: 0; color: #7e1944; font: 650 .8125rem/1.4 var(--sans);}
