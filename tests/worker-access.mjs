@@ -81,6 +81,15 @@ test('checkout is refused before any storage while payments are off, and attempt
   assert.equal(upstream.mock.callCount(),0);
 });
 
+test('requests without an edge address use a shared rate limit',async t=>{
+  const db=limitStore(),env={...baseEnv,DB:db,QOQ_RATE_SALT:'rate-test-salt'};
+  t.after(()=>db.close());
+  t.mock.method(Date,'now',()=>1800000000000);
+  const request=()=>call(main,'/api/applications',{method:'POST',data:{}},env);
+  for(let i=0;i<60;i++) assert.equal((await request()).status,415);
+  assert.equal((await request()).status,429);
+});
+
 test('judge final lock conflict stays a conflict; no score data or secret can leak through database errors',async t=>{
   const db=limitStore(),env={...baseEnv,DB:db,QOQ_RATE_SALT:'rate-test-salt'};t.after(()=>db.close());
   let internal=false;

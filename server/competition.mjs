@@ -57,16 +57,16 @@ function domainArea(host){
 }
 async function edgeLimit(request,env,group,max,windowSeconds) {
   const {actor}=eventIdentity(request,env);
-  const ip=request.headers.get('cf-connecting-ip');
-  const visitor=actor||ip;
-  if(!visitor)return; // service verification calls may have neither
+  const ip=(request.headers.get('cf-connecting-ip') || '').trim();
+  // Requests without an edge address still count against a shared limit.
+  const visitor=actor ? 'actor:'+actor : ip ? 'edge:'+ip : 'edge:unavailable';
   if(!env.DB||!env.QOQ_RATE_SALT)reject(503,'Please try again shortly.');
   const key=await digest(encode.encode(env.QOQ_RATE_SALT+'|'+group+'|'+visitor));
   const starts=Math.floor(Date.now()/1000/windowSeconds)*windowSeconds;
   const reset=starts+windowSeconds;
   const row=await env.DB.prepare('INSERT INTO qoq_throttle (id,expires_at,hits) VALUES (?,?,1) ON CONFLICT(id) DO UPDATE SET hits=CASE WHEN qoq_throttle.expires_at=excluded.expires_at THEN qoq_throttle.hits+1 ELSE 1 END, expires_at=excluded.expires_at RETURNING hits').bind(key,reset).first();
   if(!row||row.hits>max)reject(429,'Too many attempts. Please try again later.');
-  if(Math.random()<.02)await env.DB.prepare('DELETE FROM qoq_throttle WHERE id IN (SELECT id FROM qoq_throttle WHERE expires_at < ? LIMIT 100)').bind(starts-86400).run();
+  if(Math.random()<.02)await env.DB.prepare('DELETE FROM qoq_throttle WHERE id IN (SELECT id FROM qoq_throttle WHERE expires_at < ? LIMIT 100)').bind(starts-86400).run().catch(()=>{});
 }
 async function competition(request,env,path) {
   const action=path.slice('/api/competition/'.length),area=domainArea(new URL(request.url).hostname);
@@ -122,6 +122,7 @@ async function competition(request,env,path) {
   }
   if(!publicActions.has(action))reject(404,'Not found.');
   const data=await smallJson(request);
+  if(action==='public.applications'&&env.QOQ_INTAKE_PAUSED==='yes')return json({open:false,paused:true});
   if(env.QOQ_INTAKE_BACKEND==='legacy'&&!env.QOQ_SUPABASE_URL){
     if(action==='public.catalog')return json({voting:'not_configured',paymentsEnabled:false,packages:[],candidates:[],rate:{pesos:100,points:1000}});
     if(action==='public.announcements')return json({announcements:[]});
