@@ -12,9 +12,9 @@ test('the public layout and route gates survive the feature merge', async () => 
   const homeMarkup=await home.text();
   assert.match(homeMarkup, /quiapo-church\.webp[\s\S]+How voting works[\s\S]+Find your candidate[\s\S]+Tap Vote/);
   assert.doesNotMatch(homeMarkup, /id="store-packages"/);
-  const gems=await read(main,'/assets/voting-gems.webp');
-  assert.equal(gems.status,200);
-  assert.equal(gems.headers.get('content-type'),'image/webp');
+  assert.equal((await read(main,'/assets/voting-gems.webp')).status,404);
+  const rules=await (await read(main,'/voting-rules/')).text();
+  assert.doesNotMatch(rules,/\b(?:quartz|amethyst|sapphire|emerald|ruby|diamond|gemstone)\b/i);
   const vote=await (await read(main,'/vote/')).text();
   assert.match(vote,/package-store\.js/); assert.match(vote,/Payment coming soon/); assert.match(vote,/id="checkout" hidden/);
   assert.match(await (await read(main,'/apply/')).text(), /id="candidate-form"[\s\S]+application-review/);

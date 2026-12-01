@@ -132,10 +132,13 @@ async function competition(request,env,path) {
   if(action==='order.status'){
     if(!ORDER_REF.test(data.orderRef||''))reject(404,'Order not found.');
     await edgeLimit(request,env,'lookup',300,60);
-    return json(await run('qoq_points',action,{orderRef:data.orderRef}));
+    return json(publicOrder(await run('qoq_points',action,{orderRef:data.orderRef})));
   }
   const result=await run(publicActions.get(action),action,{});
   // Checkout is offered only when the database and this deployment both say so.
-  if(action==='public.catalog')result.paymentsEnabled=result.paymentsEnabled===true&&paymentsLive(env,area);
+  if(action==='public.catalog'){
+    result.paymentsEnabled=result.paymentsEnabled===true&&paymentsLive(env,area);
+    result.packages=Array.isArray(result.packages) ? result.packages.map(({id,points,priceCentavos})=>({id,points,priceCentavos})) : [];
+  }
   return json(result);
 }

@@ -90,7 +90,7 @@ async function createOrder(request, env, area) {
   if (!paymentsLive(env, area)) reject(409, 'Online payment is coming soon. No purchase was created.');
   const input = await smallJson(request);
   const text = (value, max) => typeof value === 'string' && value.length <= max ? value.trim() : '';
-  if (!UUID.test(input.candidateId || '') || !UUID.test(input.packageId || '') || !UUID.test(input.requestId || '')) reject(422, 'Choose a candidate and a voting package.');
+  if (!UUID.test(input.candidateId || '') || !UUID.test(input.packageId || '') || !UUID.test(input.requestId || '')) reject(422, 'Choose a candidate and a vote amount.');
   const email = text(input.email, 254).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) reject(422, 'Enter a valid email address for your receipt.');
   const provider = paymentProvider(env, area);
@@ -102,7 +102,14 @@ async function createOrder(request, env, area) {
     order = await call('order.attach', {orderRef: order.orderRef, providerRef: checkout.providerRef, checkoutUrl: checkout.checkoutUrl || null});
   }
   // The checkout address is stored on the order, so a retry or a refreshed page can still reach payment.
-  return json({order, checkoutUrl: order.checkoutUrl || null}, 201);
+  return json({order:publicOrder(order), checkoutUrl: order.checkoutUrl || null}, 201);
+}
+
+// Public receipts use the actual vote quantity and price. Keep historical package
+// labels in the internal order snapshot, not on any public voting surface.
+function publicOrder(o) {
+  const {orderRef,status,creditStatus,points,amountCentavos,currency,candidate,createdAt,expiresAt,paidAt,creditedAt,checkoutUrl}=o;
+  return {orderRef,status,creditStatus,points,amountCentavos,currency,candidate,createdAt,expiresAt,paidAt,creditedAt,checkoutUrl};
 }
 
 function csv(rows, columns) {

@@ -199,8 +199,9 @@ test('paid voting stays closed in production; in a rehearsal only a correctly si
   const {db, act, send, env} = platform(t, rehearsal);
   const candidate = (await act(org, 'organizer.candidate', owner, {name: 'Alma', number: 1, published: true, consentRef: 'On file'})).body.id;
   let catalog = (await act(vote, 'public.catalog')).body;
-  const pack = catalog.packages.find(p => p.name === 'Amethyst');
+  const pack = catalog.packages.find(p => p.points === 5000);
   assert.equal(catalog.paymentsEnabled, false); assert.equal(catalog.packages.length, 6);
+  assert.ok(catalog.packages.every(p => !('name' in p)));
   const purchase = () => ({candidateId: candidate, packageId: pack.id, requestId: randomUUID(), email: 'Fan@Example.invalid'});
   assert.equal((await act(preview, 'order.create', {}, purchase())).status, 409);            // database gate still closed
 
@@ -219,6 +220,7 @@ test('paid voting stays closed in production; in a rehearsal only a correctly si
   assert.equal(created.status, 201);
   const order = created.body.order;
   assert.equal(order.status, 'awaiting_payment'); assert.equal(order.points, 5000); assert.equal(order.amountCentavos, 50000); assert.deepEqual(order.candidate, {number: 1, name: 'Alma'});
+  assert.ok(!('package' in order));
   assert.equal((await act(preview, 'order.create', {}, first)).body.order.orderRef, order.orderRef);              // refresh or double-click: same order
   // A browser cannot mark an order paid, set a price, or reach the settlement action.
   assert.equal((await act(preview, 'payment.event', owner, {type: 'paid', orderRef: order.orderRef})).status, 404);
@@ -246,6 +248,7 @@ test('paid voting stays closed in production; in a rehearsal only a correctly si
   assert.equal(total(), '5000');
   const receipt = (await act(preview, 'order.status', {}, {orderRef: order.orderRef})).body;
   assert.equal(receipt.status, 'paid'); assert.equal(receipt.creditStatus, 'credited'); assert.ok(!('email' in receipt));
+  assert.ok(!('package' in receipt));
   assert.equal((await act(preview, 'order.status', {}, {orderRef: 'QV-' + 'A'.repeat(32)})).status, 422);
   assert.equal((await act(preview, 'order.status', {}, {orderRef: "x' or 1=1--"})).status, 404);
 
