@@ -1,6 +1,10 @@
 const PHOTO_LIMIT = 5 * 1024 * 1024;
 const REQUEST_LIMIT = PHOTO_LIMIT * 2 + 65536;
-const CONSENT_VERSION = 'screening-v1';
+const CONSENT_VERSION = 'screening-2027-v2';
+// Organizer age is measured on the Manila screening date, not on the date the form was opened.
+const SCREENING_DATE = '2027-01-04';
+const MIN_BIRTH_DATE = '1900-01-01';
+const MANILA_DATE = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Manila',year:'numeric',month:'2-digit',day:'2-digit'});
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const REFERENCE = /^QOQ-[A-F0-9]{16}$/;
 const APPLICATIONS = '/api/reviewer/applications';
@@ -97,6 +101,23 @@ function measurement(form, name) {
   return Number(value);
 }
 
+function manilaToday() {
+  const parts = Object.fromEntries(MANILA_DATE.formatToParts().map(({type,value})=>[type,value]));
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+
+function realBirthDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value<MIN_BIRTH_DATE || value>manilaToday() || value>SCREENING_DATE) return false;
+  const date = new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10)===value;
+}
+
+function ageOnScreeningDate(value) {
+  if (!realBirthDate(value)) return null;
+  const years=Number(SCREENING_DATE.slice(0,4))-Number(value.slice(0,4));
+  return years-Number(value.slice(5)>SCREENING_DATE.slice(5));
+}
+
 function starts(bytes, sequence, at = 0) {
   return sequence.every((value, i) => bytes[at + i] === value);
 }
@@ -152,11 +173,6 @@ async function legacyIntakeRpc(db, action, d) {
   switch (action) {
   case 'find':
     sql='SELECT reference,fingerprint,submitted_at AS submittedAt FROM applications WHERE request_key=?';bindings=[d.requestKey];break;
-  case 'create': {
-    const p=d.profile;
-    sql='INSERT INTO applications (reference,request_key,fingerprint,storage_key,submitted_at,legal_name,female_name,email,mobile,locality,height_cm,bust_in,waist_in,hips_in,talent,experience,motivation,consent_version,portrait_type,swimsuit_type) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(request_key) DO NOTHING RETURNING reference,submitted_at AS submittedAt';
-    bindings=[d.reference,d.requestKey,d.fingerprint,d.storageKey,new Date().toISOString(),p.legalName,p.femaleName,p.email,p.mobile,p.locality,p.heightCm,p.bustIn,p.waistIn,p.hipsIn,p.talent,p.experience,p.motivation,p.consentVersion,d.portraitType,d.swimsuitType];break;
-  }
   case 'withdrawal':
     sql='SELECT reference,storage_key AS storageKey FROM applications WHERE reference=? AND request_key=?';bindings=[d.reference,d.requestKey];break;
   case 'details':
@@ -181,11 +197,9 @@ function intakeRpc(env, action, data) {
 
 async function applicationAvailability(env) {
   if (env.QOQ_INTAKE_PAUSED === 'yes') return {open:false};
-  if (env.QOQ_INTAKE_BACKEND === 'legacy') {
-    if (!env.DB || !env.BUCKET) reject(503,'Applications are temporarily unavailable. Please try again shortly.');
-    if (!env.QOQ_SUPABASE_URL) return {open:true};
-  }
-  const window = await qoqRpc(env,'qoq_edition',{p_actor:'',p_email:'',p_organizer:false,p_action:'public.applications',p_data:{}});
+  if (env.QOQ_INTAKE_BACKEND === 'legacy') reject(503,'Applications are temporarily unavailable. Please try again shortly.');
+  // A worker deployed ahead of the additive migration must not offer an intake it cannot record.
+  const window = await qoqRpc(env,'qoq_intake_2027',{p_action:'availability',p_data:{}});
   if (typeof window?.open !== 'boolean') reject(503,'Applications are temporarily unavailable. Please try again shortly.');
   return {open:window.open,opensAt:window.opensAt,closesAt:window.closesAt,edition:window.edition,
     screeningStartsAt:window.screeningStartsAt,screeningEndsAt:window.screeningEndsAt,screeningVenue:window.screeningVenue};
@@ -205,32 +219,43 @@ async function submit(request, env) {
   requireSameOrigin(request);
   const form = await readMultipart(request);
   const allowed = new Set(['legalName','femaleName','email','mobile','locality','heightCm','bustIn','waistIn','hipsIn',
-    'talent','experience','motivation','consent','portrait','swimsuit','submissionId']);
+    'talent','experience','motivation','consent','portrait','swimsuit','submissionId','birthDate','nationality','passportStatus','termsVersion']);
   for (const key of form.keys()) if (!allowed.has(key)) reject(422, 'The application includes an unsupported field.');
   const id = field(form,'submissionId',36);
   if (!UUID.test(id)) reject(422, 'Reload the application form and try again.');
+  const version = field(form,'termsVersion',40,true);
+  const requestKey = await digest(encode.encode(id));
+  const find = () => intakeRpc(env,'find',{requestKey});
+  // Existing tabs can recover a previously committed v1 submission with the same private key.
+  // An outdated form must reload before it can create a new application.
+  if (version!==CONSENT_VERSION) {
+    const prior = await find();
+    if (prior.reference) return json(applicationReceipt(prior));
+    reject(422,'The screening terms have changed. Reload the application form and review the current terms.');
+  }
   if (field(form,'consent',3) !== 'yes') reject(422, 'Please confirm the screening consent.');
   const legalName = field(form,'legalName',120), femaleName = field(form,'femaleName',120);
+  const birthDate = field(form,'birthDate',10,true);
+  if (!realBirthDate(birthDate)) reject(422,'Enter a valid date of birth that is not in the future.');
+  const nationality = field(form,'nationality',100,true);
+  if (!nationality || /[\x00-\x1f\x7f]/.test(nationality)) reject(422,'Enter your nationality, using 100 characters or fewer.');
+  const passportStatus = field(form,'passportStatus',3,true);
+  if (passportStatus && !['yes','no'].includes(passportStatus)) reject(422,'Choose Yes or No for passport status, or leave it blank.');
   const email = field(form,'email',254).toLowerCase(), mobile = field(form,'mobile',32,true);
   const locality = field(form,'locality',120);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) reject(422, 'Check your email address.');
   const profile = {legalName,femaleName,email,mobile,locality,heightCm:measurement(form,'heightCm'),bustIn:measurement(form,'bustIn'),
     waistIn:measurement(form,'waistIn'),hipsIn:measurement(form,'hipsIn'),talent:field(form,'talent',160,true),
-    experience:field(form,'experience',240,true),motivation:field(form,'motivation',600,true),consentVersion:CONSENT_VERSION};
+    experience:field(form,'experience',240,true),motivation:field(form,'motivation',600,true),consentVersion:CONSENT_VERSION,
+    birthDate,nationality,...(passportStatus?{passportStatus}:{})};
   const portrait = await photo(form,'portrait'), swimsuit = await photo(form,'swimsuit');
-  const [portraitHash, swimsuitHash, requestKey] = await Promise.all([
-    digest(portrait.bytes), digest(swimsuit.bytes), digest(encode.encode(id))
-  ]);
+  const [portraitHash, swimsuitHash] = await Promise.all([digest(portrait.bytes),digest(swimsuit.bytes)]);
   const fingerprint = await digest(encode.encode(JSON.stringify([
     Object.values(profile),portraitHash,swimsuitHash,''
   ])));
-  const find = () => intakeRpc(env,'find',{requestKey});
   const prior = await find();
   if (prior.reference) return receiptForRetry(prior, fingerprint);
-  // Supabase checks the edition in its transaction. The legacy store does not have an edition row.
-  if (env.QOQ_INTAKE_PAUSED === 'yes' || (env.QOQ_INTAKE_BACKEND === 'legacy' && !(await applicationAvailability(env)).open)) {
-    reject(409,'Applications are not open.');
-  }
+  if (!(await applicationAvailability(env)).open) reject(409,'Applications are not open.');
 
   const reference = 'QOQ-' + crypto.randomUUID().replaceAll('-','').slice(0,16).toUpperCase();
   const storageKey = crypto.randomUUID();
@@ -241,7 +266,7 @@ async function submit(request, env) {
     await mediaStore(env).put(owned[0], portrait.bytes, {httpMetadata:{contentType:portrait.type}});
     await mediaStore(env).put(owned[1], swimsuit.bytes, {httpMetadata:{contentType:swimsuit.type}});
     inserting = true;
-    const result = await intakeRpc(env,'create',{reference,requestKey,fingerprint,storageKey,profile,portraitType:portrait.type,swimsuitType:swimsuit.type});
+    const result = await qoqRpc(env,'qoq_intake_2027',{p_action:'create',p_data:{reference,requestKey,fingerprint,storageKey,profile,portraitType:portrait.type,swimsuitType:swimsuit.type}});
     if (result.reference) return json(applicationReceipt(result),201);
   } catch (err) {
     if (inserting) {
@@ -275,8 +300,10 @@ async function applicantStatus(request, env) {
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
   const notFound = 'No application matches that reference number and email address. Check both and try again.';
   if (!REFERENCE.test(reference) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) reject(404, notFound);
-  const row = await intakeRpc(env, 'details', {reference});
-  if (!row.reference || String(row.email || '').toLowerCase() !== email) reject(404, notFound);
+  const legacy = env.QOQ_INTAKE_BACKEND === 'legacy';
+  const row = legacy ? await intakeRpc(env,'details',{reference})
+    : await qoqRpc(env,'qoq_intake_2027',{p_action:'status',p_data:{reference,email}});
+  if (!row.reference || (legacy && String(row.email || '').toLowerCase()!==email)) reject(404,notFound);
   return json({reference: row.reference, submittedAt: row.submittedAt, stage: APPLICANT_STAGES[row.status] || 'received'});
 }
 
@@ -345,6 +372,7 @@ async function review(request, env, pathname) {
     }});
   }
   const {storageKey,portraitType,swimsuitType,...application} = row;
+  if (application.termsVersion===CONSENT_VERSION) application.ageAtScreening=ageOnScreeningDate(application.birthDate);
   return json({application});
 }
 

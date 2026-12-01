@@ -2,29 +2,34 @@
 // and withdrawal later with the private key. Real HTTP into the built Worker, real SQL in a disposable database.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash, randomUUID} from 'node:crypto';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import worker from '../dist/server/index.js';
-import {available, createDb, dropDb, exec, fakeSupabase, secret, intake, rpc, owner} from './helpers/db.mjs';
+import {available, createDb, dropDb, exec, fakeSupabase, secret, intake, rpc, owner, migrationFiles} from './helpers/db.mjs';
 
 const skip = !available() && 'PostgreSQL test server is not available';
 const main = 'https://queenofquiapo.com';
+const org = 'https://org.queenofquiapo.com';
+const judge = 'https://judge.queenofquiapo.com';
+const identity = {'oai-authenticated-user-id':owner.id,'oai-authenticated-user-email':owner.email};
+const policyVersion = 'screening-2027-v2';
 const jpeg = seed => Uint8Array.from([255, 216, 255, 224, ...Array.from({length: 40}, (_, i) => (seed * 31 + i) % 251), 255, 217]);
 
-function platform(t) {
-  const db = createDb('applicant'), media = new Map(), throttle = new DatabaseSync(':memory:');
+function platform(t, count) {
+  const db = createDb('applicant',{count}), media = new Map(), throttle = new DatabaseSync(':memory:');
   throttle.exec(readFileSync(new URL('../drizzle/0001_throttle.sql', import.meta.url), 'utf8'));
   t.after(() => { dropDb(db); throttle.close(); });
   t.mock.method(globalThis, 'fetch', fakeSupabase(db, media));
   const env = {REVIEWER_EMAIL: 'owner@example.invalid', QOQ_SUPABASE_URL: 'https://synthetic.supabase.co', QOQ_PUBLISHABLE_KEY: 'k', QOQ_SERVER_SECRET: secret, QOQ_RATE_SALT: 'salt',
     DB: {prepare: sql => ({bind: (...a) => ({first: async () => throttle.prepare(sql).get(...a), run: async () => throttle.prepare(sql).run(...a)})})}};
-  const send = (path, {method = 'GET', headers = {}, json, body, ip = '198.51.100.20'} = {}) => worker.fetch(new Request(main + path, {method,
-    headers: {origin: main, 'cf-connecting-ip': ip, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env);
+  const send = (path, {method = 'GET', headers = {}, json, body, ip = '198.51.100.20', host = main} = {}) => worker.fetch(new Request(host + path, {method,
+    headers: {origin: host, 'cf-connecting-ip': ip, ...(json !== undefined ? {'content-type': 'application/json'} : {}), ...headers}, body: json !== undefined ? JSON.stringify(json) : body}), env);
   const apply = async (fields = {}, headers = {}) => {
     const form = new FormData(), id = fields.submissionId || randomUUID();
     for (const [name, value] of Object.entries({submissionId: id, legalName: 'Juana Dela Cruz', femaleName: 'Reyna Juana', email: 'Juana@Example.invalid', mobile: '', locality: 'Quiapo',
-      heightCm: '170', bustIn: '34', waistIn: '26', hipsIn: '35', consent: 'yes', ...fields})) form.set(name, value);
+      birthDate:'1998-01-05',nationality:'Filipino',termsVersion:policyVersion,
+      heightCm: '170', bustIn: '34', waistIn: '26', hipsIn: '35', consent: 'yes', ...fields})) if (value!==undefined) form.set(name, value);
     form.set('portrait', new Blob([jpeg(fields.seed ?? 1)], {type: 'image/jpeg'}), 'portrait.jpg');
     form.set('swimsuit', new Blob([jpeg(2)], {type: 'image/jpeg'}), 'swimsuit.jpg');
     form.delete('seed');
@@ -108,6 +113,77 @@ test('the private form token recovers an existing receipt without sending applic
   assert.equal((await (await send('/api/applications/availability')).json()).open,false);
   assert.equal(exec(db,'select count(*) from qoq_private.applications'),'1');
   assert.equal(media.size,2);
+});
+
+test('current intake records only approved fields and typed consent evidence behind organizer access', {skip}, async t => {
+  const {apply, db, send, status, media} = platform(t);
+  for (const fields of [
+    {birthDate:undefined}, {birthDate:'2026-02-29'}, {birthDate:'2026-13-20'}, {birthDate:'1900-02-29'}, {birthDate:'1899-12-31'},
+    {birthDate:'2999-01-01'}, {birthDate:'1998-1-04'}, {nationality:'   '}, {nationality:'A'.repeat(101)},
+    {passportStatus:'maybe'}, {passportNumber:'not-collected'}, {ageAtScreening:'22'}, {consent:undefined},
+    {termsVersion:undefined}, {termsVersion:'screening-v1'}, {termsVersion:'screening-2027-v3'}
+  ]) assert.equal((await apply(fields)).status,422,JSON.stringify(fields));
+  assert.equal(media.size,0);
+  assert.equal(exec(db,'select count(*) from qoq_private.applications'),'0');
+
+  const accepted = await apply({birthDate:'1998-01-04', nationality:'  Filipino  ', passportStatus:'no'});
+  assert.equal(accepted.status,201);
+  assert.deepEqual(Object.keys(accepted.body).sort(),['edition','reference','submittedAt']);
+  const path='/api/reviewer/applications/'+accepted.body.reference;
+  assert.equal((await send(path,{headers:identity})).status,404);
+  assert.equal((await send(path,{host:judge,headers:identity})).status,404);
+  assert.equal((await send(path,{host:org})).status,401);
+  const record = await (await send(path,{host:org,headers:identity})).json();
+  assert.equal(record.application.birthDate,'1998-01-04');
+  assert.equal(record.application.nationality,'Filipino');
+  assert.equal(record.application.passportStatus,'no');
+  assert.equal(record.application.ageAtScreening,29);
+  assert.equal(record.application.termsVersion,policyVersion);
+  assert.ok(Number.isFinite(Date.parse(record.application.termsAcceptedAt)));
+  assert.match(exec(db,"select profile->>'termsVersion' from qoq_private.applications"), /^screening-2027-v2$/);
+
+  const optional=await apply({passportStatus:''});
+  const {application}=await (await send('/api/reviewer/applications/'+optional.body.reference,{host:org,headers:identity})).json();
+  assert.equal(application.ageAtScreening,28);
+  assert.ok(!Object.hasOwn(application,'passportStatus'));
+  assert.deepEqual(Object.keys((await status(accepted.body.reference,'juana@example.invalid')).body).sort(),['reference','stage','submittedAt']);
+  const lookup = await rpc(db,'qoq_intake_2027',{p_secret:secret,p_action:'status',p_data:{reference:accepted.body.reference,email:'juana@example.invalid'}});
+  assert.deepEqual(Object.keys(lookup).sort(),['reference','status','submittedAt']);
+  const csv=await (await send('/api/reviewer/export.csv',{host:org,headers:identity})).text();
+  for (const value of ['1998-01-04','Filipino','passportStatus','termsVersion','Date of birth']) assert.ok(!csv.includes(value));
+});
+
+test('the v2 RPC requires valid evidence while preexisting applications and rollback intake stay compatible', {skip}, async t => {
+  const {apply, db, send} = platform(t);
+  const id=randomUUID();
+  const hash=value=>createHash('sha256').update(value).digest('hex');
+  const profile={legalName:'Prior Name',femaleName:'Prior Stage',email:'prior@example.invalid',locality:'Quiapo',
+    heightCm:170,bustIn:34,waistIn:26,hipsIn:35,consentVersion:'screening-v1'};
+  const prior={reference:'QOQ-0123456789ABCDEF',requestKey:hash(id),fingerprint:hash('prior'),storageKey:randomUUID(),
+    profile,portraitType:'image/jpeg',swimsuitType:'image/jpeg'};
+  const versioned = (data,key=secret)=>rpc(db,'qoq_intake_2027',{p_secret:key,p_action:'create',p_data:data});
+  assert.equal((await versioned(prior)).error.code,'22023');
+  for (const inputs of [{birthDate:'2026-02-29'},{nationality:2},{passportStatus:null},{termsAcceptedAt:'1998-01-01'}, {legalName:null}]) {
+    const invalid={...prior,profile:{...profile,consentVersion:policyVersion,birthDate:'1998-01-05',nationality:'Filipino',...inputs}};
+    assert.equal((await versioned(invalid)).error.code,'22023');
+  }
+  assert.equal((await versioned(prior,'invalid')).error.code,'42501');
+  assert.equal((await intake(db,'create',prior)).reference,prior.reference);
+  const retry=await apply({submissionId:id,termsVersion:undefined,birthDate:undefined,nationality:undefined});
+  assert.equal(retry.status,200);
+  assert.equal(retry.body.reference,prior.reference);
+  const {application}=await (await send('/api/reviewer/applications/'+prior.reference,{host:org,headers:identity})).json();
+  for (const field of ['birthDate','nationality','passportStatus','ageAtScreening','termsVersion','termsAcceptedAt']) assert.ok(!Object.hasOwn(application,field));
+});
+
+test('a Worker deployed before the DB migration cannot offer or save current intake', {skip}, async t => {
+  const count = migrationFiles().findIndex(file=>file.endsWith('_qoq_application_requirements.sql'));
+  assert.ok(count>0);
+  const {apply, db, send, media}=platform(t,count);
+  assert.equal((await send('/api/applications/availability')).status,503);
+  assert.equal((await apply()).status,503);
+  assert.equal(exec(db,'select count(*) from qoq_private.applications'),'0');
+  assert.equal(media.size,0);
 });
 
 test('withdrawal works later, from any device, with the private key and only with it', {skip}, async t => {

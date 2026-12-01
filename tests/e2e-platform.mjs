@@ -37,6 +37,7 @@ function platform(t, extraEnv = {}) {
 function applicationForm(overrides = {}) {
   const form = new FormData();
   const fields = {submissionId: randomUUID(), legalName: 'Juana Dela Cruz', femaleName: 'Reyna Juana', email: 'juana@example.invalid', mobile: '09170000001', locality: 'Quiapo, Manila',
+    birthDate:'1999-01-05',nationality:'Filipino',termsVersion:'screening-2027-v2',
     heightCm: '171.5', bustIn: '34', waistIn: '26', hipsIn: '35', talent: 'Folk dance', experience: '', motivation: 'Panata', consent: 'yes', ...overrides};
   for (const [name, value] of Object.entries(fields)) if (value !== undefined && !(value instanceof Blob)) form.set(name, value);
   form.set('portrait', overrides.portrait ?? new Blob([jpeg(1)], {type: 'image/jpeg'}), 'face.jpg');
