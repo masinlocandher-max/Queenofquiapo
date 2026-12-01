@@ -21,8 +21,9 @@ function platform(t, extraEnv = {}) {
   throttle.exec(readFileSync(new URL('../drizzle/0001_throttle.sql', import.meta.url), 'utf8'));
   t.after(() => { dropDb(db); throttle.close(); });
   const upstream = fakeSupabase(db, media);
-  const control = {failRpc: null, loseAck: null, resend: null};
+  const control = {failRpc: null, loseAck: null, resend: null, outbound: []};
   t.mock.method(globalThis, 'fetch', async (url, init) => {
+    control.outbound.push(String(url));
     if (String(url) === 'https://api.resend.com/emails') {
       assert.ok(control.resend, 'Unexpected call to Resend');
       return control.resend(init);
@@ -47,7 +48,7 @@ test('Resend receipt and approval are distinct, committed, private and safe to r
   const email = 'one@example.invalid', submissionId = randomUUID();
   const submit = (overrides={}) => send(main,'/api/applications',{method:'POST',body:applicationForm({submissionId,email,...overrides}),context});
   control.resend = init => {
-    assert.equal(init.redirect,'error');
+    assert.equal(init.redirect,'manual');
     assert.equal(init.headers.Authorization,'Bearer re_synthetic_key');
     assert.match(init.headers['Idempotency-Key'],/^qoq-application-v1\/[a-z0-9-]{36}$/);
     assert.equal(exec(db,'select count(*) from qoq_private.applications'),'1');
@@ -97,6 +98,27 @@ test('Resend receipt and approval are distinct, committed, private and safe to r
   assert.equal((await retry(org,owner)).status,409);
   assert.equal(await detail(),undefined);
 });
+
+test('a simulated Resend redirect fails without forwarding the credential or message', {skip}, async t => {
+  const {send, control} = platform(t,{QOQ_APPLICATION_EMAIL_ENABLED:'yes',QOQ_RESEND_API_KEY:'re_synthetic_key'});
+  const pending = [], endpoint = 'https://api.resend.com/emails';
+  const redirectTarget = 'https://mail-redirect.example.invalid/collect';
+  control.resend = init => {
+    assert.equal(init.redirect,'manual');
+    assert.deepEqual(JSON.parse(init.body).to,['redirect-test@example.invalid']);
+    return Response.redirect(redirectTarget,307);
+  };
+  const receipt = await send(main,'/api/applications',{method:'POST',
+    body:applicationForm({email:'redirect-test@example.invalid'}),context:{waitUntil: promise => pending.push(promise)}});
+  assert.equal(receipt.status,201);
+  const {reference} = await receipt.json();
+  assert.equal(pending.length,1);
+  await Promise.all(pending);
+  const detail = await send(org,'/api/reviewer/applications/'+reference,{headers:owner});
+  assert.deepEqual((await detail.json()).application.applicationEmails,{receipt:'failed'});
+  assert.deepEqual(control.outbound.filter(url => !url.startsWith('https://synthetic.supabase.co/')),[endpoint]);
+});
+
 function applicationForm(overrides = {}) {
   const form = new FormData();
   const fields = {submissionId: randomUUID(), legalName: 'Juana Dela Cruz', femaleName: 'Reyna Juana', email: 'juana@example.invalid', mobile: '09170000001', locality: 'Quiapo, Manila',

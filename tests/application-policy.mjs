@@ -24,15 +24,42 @@ test('application requirements are available before the form and match the priva
   assert.match(read('public/apply.js'), /screening-2027-v2/);
 });
 
-test('both photo samples are bundled and described inside the requirements dialog', () => {
+test('the approved samples are available on the Apply page and inside the requirements dialog', () => {
   const form = read('public/apply/index.html');
   const dialog = form.match(/<dialog id="application-requirements"[\s\S]*?<\/dialog>/)?.[0];
-  assert.ok(dialog);
-  for (const photo of ['headshot', 'swimsuit']) {
-    const asset = `assets/screening-sample-${photo}.webp`;
-    assert.match(dialog, new RegExp(`<img[^>]*src="/${asset}"[^>]*alt="[^"]+"`));
-    const image = readFileSync(new URL(`../public/${asset}`, import.meta.url));
-    assert.equal(image.subarray(8, 12).toString(), 'WEBP');
+  const publicSamples=form.match(/<section\b[^>]*\bid="photo-samples"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(dialog && publicSamples);
+  assert.ok(form.indexOf(publicSamples)<form.indexOf('id="candidate-form"'));
+  for (const sample of ['headshot','swimsuit']) {
+    const asset='assets/screening-sample-'+sample+'.webp';
+    const bytes=readFileSync(new URL('../public/'+asset,import.meta.url));
+    assert.equal(bytes.subarray(8,12).toString(),'WEBP');
+    for (const location of [publicSamples,dialog]) {
+      assert.ok(location.includes('src="/'+asset+'"'));
+      assert.equal((location.match(/Sample photo · Not a candidate/g)||[]).length,2);
+      assert.match(location,/plain white background/i);
+      assert.match(location,/light makeup/i);
+      assert.match(location,/head to toe/i);
+    }
   }
-  assert.match(dialog, /don’t need to copy the pose or styling/);
+  assert.match(dialog,/background and framing only/i);
+  assert.match(read('public/application-samples.css'),/\.application-sample-image img\s*\{[^}]*object-fit:\s*contain/);
+  assert.match(dialog, /<input id="requirements-agreement" type="checkbox" required>/);
+  assert.doesNotMatch(form, /ml-tucay/);
+});
+
+test('withdrawal is available on another device and the private key is excluded from public receipt copies',()=>{
+  const form=read('public/apply/index.html');
+  const status=read('public/apply/status/index.html');
+  const script=read('public/apply.js');
+  const statusScript=read('public/apply/status.js');
+  const styles=read('public/application-samples.css');
+  assert.match(form,/<details[^>]*receipt-private-controls[^>]*id="withdraw-options">[\s\S]*?id="receipt-key"[\s\S]*?id="withdraw-key-copy"/);
+  assert.doesNotMatch(form,/<details[^>]*id="withdraw-options"[^>]*\bopen(?=\s|>)/);
+  assert.match(status,/<details[^>]*id="withdraw-panel">[\s\S]*?id="withdraw-form"[\s\S]*?name="key" type="password"/);
+  assert.match(statusScript,/method:'DELETE'[\s\S]*?'X-Application-Token':key/);
+  const download=script.match(/const text = \[[^\n]*Check status \(reference \+ email\)[^\n]*/)?.[0];
+  assert.ok(download);
+  assert.doesNotMatch(download, /receipt-key|submissionToken|withdraw/i);
+  assert.match(styles,/@media print\s*\{[\s\S]*?\.receipt-private-controls[\s\S]*?#receipt-key[\s\S]*?display:\s*none\s*!important/);
 });

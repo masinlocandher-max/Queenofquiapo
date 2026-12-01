@@ -400,7 +400,7 @@
     catch { el('receipt-feedback').textContent = 'Copy is unavailable. Select the reference number above, or download your receipt.'; }
   });
   el('receipt-clear').addEventListener('click', () => {
-    if (!window.confirm('Clear this receipt from this tab? Before clearing it, save your reference number and your private withdrawal key. Your application will not be withdrawn.')) return;
+    if (!window.confirm('Clear this receipt from this tab? Save your reference number and, separately, your private withdrawal key first. Your application will not be withdrawn.')) return;
     tab.drop(savedReceipt); tab.drop(marker);
     el('receipt-reference').textContent = el('receipt-key').textContent = el('receipt-feedback').textContent = '';
     el('withdraw-options').open = false;
@@ -417,10 +417,11 @@
   el('withdraw-key-copy').addEventListener('click', async () => {
     const key = el('receipt-key'), control = el('withdraw-key-copy');
     try { await navigator.clipboard.writeText(key.textContent); control.textContent = 'Private key copied'; }
-    catch { const range = document.createRange(); range.selectNodeContents(key); getSelection().removeAllRanges(); getSelection().addRange(range); control.textContent = 'Private key selected'; }
+    catch { const range = document.createRange(); range.selectNodeContents(key); getSelection().removeAllRanges(); getSelection().addRange(range); control.textContent = 'Select and copy the key'; }
   });
   el('receipt-download').addEventListener('click', () => {
-    const text = ['QUEEN OF QUIAPO 2027 — APPLICATION RECEIPT', 'Reference: ' + el('receipt-reference').textContent, 'Received: ' + el('receipt-time').textContent, 'Status: Submitted for screening', '', ...[...receipt.querySelectorAll(':scope > p')].filter(p => p.id !== 'receipt-feedback').map(p => p.textContent), '', 'Schedule: https://queenofquiapo.com/schedule/'].join('\n\n');
+    // Explicit fields only. Private receipt controls never enter the downloadable file.
+    const text = ['QUEEN OF QUIAPO 2027 — APPLICATION RECEIPT', 'Reference: ' + el('receipt-reference').textContent, 'Received: ' + el('receipt-time').textContent, 'Status: Submitted for screening', el('receipt-next-steps').textContent.trim(), 'Check status (reference + email): https://www.queenofquiapo.com/apply/status/', 'Schedule: https://www.queenofquiapo.com/schedule/'].join('\n\n');
     const url = URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'})), link = document.createElement('a');
     link.href = url; link.download = el('receipt-reference').textContent + '-receipt.txt'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url),1000);
     el('receipt-feedback').textContent = 'Receipt download requested. Keep the file with your application reference.';

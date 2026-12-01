@@ -20,25 +20,43 @@ const action = (host, name, headers, data={},env) => call(host,'/api/competition
 
 test('application-only deployment hides the wider public site and voting endpoints without changing staff access', async t=>{
   const upstream=t.mock.method(globalThis,'fetch',async()=>Response.json({unexpected:true}));
-  for(const [host,path] of [[main,'/vote'],[main,'/vote/?candidate=old'],[main,'/candidates/'],[main,'/results/index.html'],[main,'/about/'],[preview,'/voting-rules/'],[vote,'/']]){
+  for(const [host,path] of [[main,'/vote'],[main,'/vote/?candidate=old'],[main,'/vote/?package=diamond#checkout'],[main,'/candidates/'],[main,'/results/index.html'],[main,'/about'],[main,'/about/'],[main,'/about/index.html'],[preview,'/about/'],[preview,'/voting-rules/'],[vote,'/'],[vote,'/vote/']]){
     const response=await call(host,path);
     assert.equal(response.status,302,host+path);
     assert.equal(response.headers.get('location'),'https://www.queenofquiapo.com/apply/');
     assert.match(response.headers.get('cache-control'),/no-store/);
   }
+  const head=await call(main,'/about',{method:'HEAD'});
+  assert.equal(head.status,302);assert.equal(await head.text(),'');
+  for(const host of [main,preview,vote,org,judge])for(const path of ['/contact','/contact/','/contact/index.html']){
+    assert.equal((await call(host,path)).status,404,host+path);
+    assert.equal((await call(host,path,{},{...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'})).status,404,host+path);
+  }
   for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
     const response=await call(main,path);
     assert.equal(response.status,200,path);
     const html=await response.text();
-    assert.doesNotMatch(html,/href="\/(?:vote|candidates|results|voting-rules|about)(?:\/|")/);
+    assert.doesNotMatch(html,/href="\/(?:about|contact|vote|candidates|results|voting-rules|packages|checkout)(?:\/|")/);
   }
   for(const host of [main,vote,preview,org,judge])for(const actionName of ['order.create','order.status','public.catalog','public.results','public.peoplesChoice']){
     assert.equal((await action(host,actionName,{})).status,404,host+' '+actionName);
   }
   assert.equal(upstream.mock.callCount(),0);
   assert.equal((await call(org,'/')).status,401);
+  assert.equal((await call(org,'/',{headers:owner})).status,200);
   assert.equal((await call(judge,'/')).status,401);
-  assert.equal((await call(main,'/vote/',{},{...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'})).status,200);
+  const voting={...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'};
+  assert.equal((await call(main,'/about/',{},voting)).status,200);
+  const votePage=await call(main,'/vote/',{},voting);
+  assert.equal(votePage.status,200);
+  const voteMarkup=await votePage.text();
+  assert.match(voteMarkup,/<dialog\b[^>]+id="vote-quantity-dialog"/);
+  assert.match(voteMarkup,/id="vote-amount-choices"/);
+  assert.match(voteMarkup,/href="\/package-store\.css\?v=voteamounts1"/);
+  for(const asset of ['/script.js','/package-store.js?v=voteamounts1','/voting.js']){
+    assert.ok(voteMarkup.includes('src="'+asset+'"'),asset);
+    assert.equal((await call(main,asset,{},voting)).status,200,asset);
+  }
 });
 function limitStore(){
   const db=new DatabaseSync(':memory:');db.exec(readFileSync(new URL('../drizzle/0001_throttle.sql',import.meta.url),'utf8'));
