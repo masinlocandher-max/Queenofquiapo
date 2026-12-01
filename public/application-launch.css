@@ -98,12 +98,17 @@
 .requirements-header h2{margin:0;font:400 clamp(1.65rem,5.5vw,2.65rem)/1.09 var(--serif);letter-spacing:-.035em}
 .requirements-header h2:focus{outline:0}
 .application-requirements h3{margin:0 0 .45rem;color:#4a1a2d;font:650 1rem/1.4 var(--sans)}
-.application-requirements p,.requirements-photo-list dd{margin:.34rem 0 0;font:.875rem/1.55 var(--sans);color:#63414f}
+.application-requirements p{margin:.34rem 0 0;font:.875rem/1.55 var(--sans);color:#63414f}
 .application-requirements a{color:#762346;text-decoration:underline;text-underline-offset:.2em}
-.requirements-photo-list{display:grid;gap:.55rem;margin:.65rem 0}
-.requirements-photo-list div{padding:.65rem .8rem;border-left:3px solid #a6586a;background:#f8ebe7}
-.requirements-photo-list dt{font:650 .875rem/1.45 var(--sans)}
-.requirements-photo-list dd{margin:.12rem 0 0}
+.requirements-photo-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.45rem,2vw,.85rem);margin:.75rem 0}
+.requirements-photo{min-width:0;margin:0;overflow:hidden;border:1px solid #e6cdc4;border-radius:8px;background:#fffaf5}
+.requirements-photo-frame{height:clamp(8rem,41vw,12.25rem);overflow:hidden;background:#fff;border-bottom:1px solid #e6cdc4}
+.requirements-photo-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.requirements-photo--headshot img{object-fit:cover;object-position:center 13%;transform:scale(1.17);transform-origin:50% 0%}
+.requirements-photo--swimsuit .requirements-photo-frame{background:#f4eff4}
+.requirements-photo figcaption{padding:clamp(.45rem,2vw,.75rem)}
+.requirements-photo figcaption strong{display:block;font:650 .875rem/1.4 var(--sans)}
+.requirements-photo figcaption p{margin:.18rem 0 0}
 .requirements-links{display:flex;flex-wrap:wrap;gap:.45rem 1rem}
 .requirements-footer{display:grid;gap:.55rem;justify-items:start;padding-top:.85rem;border-top:1px solid #e6cdc4}
 .requirements-consent{display:flex;align-items:start;gap:.68rem;font:550 .875rem/1.55 var(--sans);cursor:pointer}
@@ -115,5 +120,5 @@
 .launch-application .field-grid select{display:block;width:100%;min-width:0;min-height:47px;margin-top:6px;padding:12px;border:1px solid #bf9b93;border-radius:6px;background:#fffaf6;color:#442432;font:400 16px/1.4 var(--sans)}
 .launch-application .field-grid select:focus-visible{outline:3px solid #822345;outline-offset:3px}
 .launch-application .launch-terms-confirmation{margin:1rem 0}
-@media(min-width:600px){.requirements-photo-list{grid-template-columns:1fr 1fr}}
+@media(max-width:285px){.requirements-photo-list{grid-template-columns:1fr}}
 @media print{.application-requirements{display:none!important}}
