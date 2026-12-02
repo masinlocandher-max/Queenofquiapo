@@ -45,3 +45,18 @@ test('the satin overlay is a lightweight transparent decoration, separate from t
   const css = await (await get('/home-hero.css')).text();
   assert.match(css,/url\(['"]?\/assets\/maroon-hero-drape\.webp/);
 });
+
+test('the portrait has a lightweight decorative gold arch below the cutout', async () => {
+  const response = await get('/assets/portrait-gold-arch.svg');
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('content-type'),'image/svg+xml');
+  const svg = await response.text();
+  assert.match(svg, /<svg\b[^>]*viewBox="0 0 500 650"/);
+  assert.doesNotMatch(svg, /<(?:script|image|foreignObject)\b/i);
+  assert.ok(Buffer.byteLength(svg) < 12000);
+  const css = await (await get('/home-hero.css')).text();
+  const layer = css.match(/\.home-reign-portrait::before\s*\{([^}]+)\}/)?.[1];
+  assert.match(layer, /z-index:\s*-1/);
+  assert.match(layer, /pointer-events:\s*none/);
+  assert.match(layer, /portrait-gold-arch\.svg/);
+});

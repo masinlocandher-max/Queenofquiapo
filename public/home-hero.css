@@ -118,9 +118,26 @@
 .home-reign-actions a:focus-visible {outline-color:#f5d9b4}
 
 .home-reign-portrait {
+  position:relative;
+  isolation:isolate;
   min-width:0;
   margin:0;
   text-align:center;
+}
+/* An architectural silhouette, stacked behind the cutout and independent of its edge. */
+.home-reign-portrait::before {
+  content:"";
+  position:absolute;
+  top:-1.45rem;
+  left:50%;
+  z-index:-1;
+  width:min(calc(100% + 1.15rem),27.5rem);
+  aspect-ratio:500 / 650;
+  transform:translateX(-50%);
+  background:url('/assets/portrait-gold-arch.svg') center top / contain no-repeat;
+  -webkit-mask-image:linear-gradient(#000 69%,transparent 97%);
+  mask-image:linear-gradient(#000 69%,transparent 97%);
+  pointer-events:none;
 }
 .home-reign-portrait__image {
   display:block;
@@ -176,4 +193,5 @@
   .home-reign-copy .home-theme {max-width:17ch;text-wrap:wrap}
   .home-reign-actions {justify-content:flex-start}
   .home-reign-portrait__image {width:min(100%,29.375rem)}
+  .home-reign-portrait::before {top:-2.1rem;width:min(calc(100% + .75rem),35rem)}
 }

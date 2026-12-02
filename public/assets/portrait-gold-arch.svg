@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 650">
+  <defs>
+    <radialGradient id="candlelight">
+      <stop stop-color="#f2c695" stop-opacity=".23"/>
+      <stop offset=".46" stop-color="#d99574" stop-opacity=".13"/>
+      <stop offset=".78" stop-color="#c87362" stop-opacity=".06"/>
+      <stop offset="1" stop-color="#c87362" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="outer" x1="75" y1="22" x2="373" y2="584" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#a7734c" stop-opacity=".48"/>
+      <stop offset=".25" stop-color="#ffe1aa" stop-opacity=".84"/>
+      <stop offset=".46" stop-color="#bb895f" stop-opacity=".63"/>
+      <stop offset=".62" stop-color="#f7d2a0" stop-opacity=".58"/>
+      <stop offset="1" stop-color="#a87758" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="inner" x1="340" y1="26" x2="176" y2="564" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b88763" stop-opacity=".47"/>
+      <stop offset=".24" stop-color="#f1cfa2" stop-opacity=".58"/>
+      <stop offset=".6" stop-color="#d7ad83" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#c0865f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="jamb" x1="0" y1="211" x2="0" y2="475" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d6a373" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#e2b988" stop-opacity=".7"/>
+      <stop offset=".48" stop-color="#ffe0ac" stop-opacity=".54"/>
+      <stop offset="1" stop-color="#ae7555" stop-opacity="0"/>
+    </linearGradient>
+    <path id="pilaster" d="M18 475V306l10-10v-36l9-9v-26m0 76 8-8v-25m-27 77h10l9-9"/>
+    <path id="star" d="M0-9C1.2-3.5 3.5-1.2 9 0 3.5 1.2 1.2 3.5 0 9-1.2 3.5-3.5 1.2-9 0-3.5-1.2-1.2-3.5 0-9Z"/>
+  </defs>
+  <ellipse cx="250" cy="228" rx="232" ry="228" fill="url(#candlelight)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 582V225C37 110 132 25 250 25s213 85 213 200v357" stroke="url(#outer)" stroke-width="2.15"/>
+    <path d="M52 561V228C52 120 140 40 250 40s198 80 198 188v333" stroke="url(#inner)" stroke-width="1.25"/>
+    <path d="M73 171C99 102 170 55 250 55s151 47 177 116" stroke="url(#inner)" stroke-width=".8" opacity=".52"/>
+    <g stroke="url(#jamb)" stroke-width="1.25">
+      <use href="#pilaster"/>
+      <use href="#pilaster" transform="translate(500) scale(-1 1)"/>
+      <path d="M12 327h11m454 0h11" stroke-width=".9"/>
+    </g>
+    <path d="M232 26h10l8-9 8 9h10m-24 14 6 7 6-7" stroke="#f4d1a2" stroke-opacity=".72" stroke-width="1"/>
+  </g>
+  <g fill="#fbe0b4">
+    <use href="#star" transform="translate(57 191) scale(.68)" opacity=".62"/>
+    <use href="#star" transform="translate(443 191) scale(.68)" opacity=".62"/>
+    <use href="#star" transform="translate(17 327) scale(.43)" opacity=".63"/>
+    <use href="#star" transform="translate(483 327) scale(.43)" opacity=".63"/>
+  </g>
+</svg>
