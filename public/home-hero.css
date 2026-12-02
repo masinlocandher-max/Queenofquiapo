@@ -1,26 +1,26 @@
 /* Homepage campaign stage. The portrait is cut out, never boxed into a card. */
+/* A single satin backdrop runs beneath the wordmark, copy, arch and portrait. */
 .home-hero--reigning {
-  --reign-cream:#fff7ed;
-  --reign-pale:#f0dacb;
-  --reign-muted:#e0c5ba;
+  --reign-cream:#fff9f2;
+  --reign-pale:#f0d9cd;
+  --reign-muted:#ead1c7;
+  --reign-wine:#410c1b;
   isolation:isolate;
-  background-color:#3b1422;
-  background-image:
-    radial-gradient(ellipse at 50% 73%,#b98170a6 0%,#8b4b5554 31%,transparent 61%),
-    linear-gradient(161deg,#2c0e1a 5%,#512333 62%,#32131f 100%);
+  background:#350813;
 }
-/* Fabric is part of the stage, below both the church silhouette and the content. */
 .home-hero--reigning::before {
   content:"";
   position:absolute;
-  inset:auto -7% 0;
-  height:min(69vw,34rem);
+  inset:0;
   z-index:-1;
   pointer-events:none;
-  background:url('/assets/maroon-hero-drape.webp') center bottom / 100% 100% no-repeat;
-  opacity:.64;
-  -webkit-mask-image:linear-gradient(transparent,#000 30%);
-  mask-image:linear-gradient(transparent,#000 30%);
+  background-image:
+    linear-gradient(180deg,#2b061361 0%,#31071387 31%,#360a1430 61%,#28060f69 100%),
+    radial-gradient(ellipse at 51% 67%,#c67c6147 0%,#a2494226 29%,transparent 63%),
+    url('/assets/maroon-satin-stage.webp');
+  background-position:center,center,53% center;
+  background-size:100% 100%,100% 100%,max(100%,42rem) 100%;
+  background-repeat:no-repeat;
 }
 .home-hero--reigning .home-hero__church {
   left:-5%;
@@ -74,8 +74,8 @@
 .home-reign-copy .intake-note {
   gap:.45rem;
   padding:.3rem .62rem;
-  border-color:#e0c5ba4a;
-  background:transparent;
+  border-color:#eed0bd42;
+  background:#25050e40;
   color:var(--reign-cream);
   font:550 .8125rem/1.45 var(--sans);
 }
@@ -83,7 +83,7 @@
   width:.375rem;
   height:.375rem;
   flex:none;
-  background:#f0cfac;
+  background:#e8c59f;
 }
 .home-reign-copy .intake-note[data-state=open]::before {background:#9cd7a3}
 .home-reign-actions {
@@ -98,10 +98,10 @@
   min-height:48px;
   padding:.74rem 1.12rem;
   font:650 .9375rem/1.3 var(--sans);
-  color:#421724;
+  color:var(--reign-wine);
   background:var(--reign-cream);
 }
-.home-reign-actions .btn--light:hover {background:#f0dacb;color:#421724}
+.home-reign-actions .btn--light:hover {background:#f1ddce;color:var(--reign-wine)}
 .home-reign-status-link {
   display:inline-flex;
   min-height:44px;
@@ -115,7 +115,7 @@
   text-underline-offset:.3em;
 }
 .home-reign-status-link:hover {color:#fff;text-decoration-color:currentColor}
-.home-reign-actions a:focus-visible {outline-color:#f5d9b4}
+.home-reign-actions a:focus-visible {outline-color:#f0d0a9}
 
 .home-reign-portrait {
   position:relative;
@@ -169,17 +169,13 @@
 }
 
 @media (min-width:820px) {
-  .home-hero--reigning {
-    background-image:
-      radial-gradient(ellipse at 73% 57%,#d1a58b9c 0%,#a469635e 22%,#87414d42 39%,transparent 64%),
-      linear-gradient(111deg,#2c0e1a 0%,#421a29 47%,#542534 78%,#331421 100%);
-  }
   .home-hero--reigning::before {
-    inset:0;
-    height:auto;
-    opacity:.61;
-    -webkit-mask-image:none;
-    mask-image:none;
+    background-image:
+      linear-gradient(105deg,#2a050f8c 0%,#31071263 35%,#36091423 64%,#24050e55 100%),
+      radial-gradient(ellipse at 72% 56%,#d6946e52 0%,#a64b4b30 29%,transparent 58%),
+      url('/assets/maroon-satin-stage.webp');
+    background-position:center,center,center;
+    background-size:100% 100%,100% 100%,100% 100%;
   }
   .home-hero--reigning .home-hero__church {width:min(40rem,52%);bottom:-7%;opacity:.08}
   .home-hero--reigning .home-reign-grid {

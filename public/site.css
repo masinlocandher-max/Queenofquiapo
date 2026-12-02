@@ -1,9 +1,9 @@
 /* Queen of Quiapo 2027 — shared design system for every public page.
    Deep maroon and warm gold on ivory. Serif display, plain sans for reading. No external fonts. */
 :root{
-  --maroon-900:#3a0b1b;--maroon-800:#4c0f24;--maroon-700:#621530;--maroon-600:#7a1f3d;--maroon-100:#f6e9e6;
+  --maroon-900:#340811;--maroon-800:#4e0c1d;--maroon-700:#601127;--maroon-600:#781c32;--maroon-100:#f7e9e9;
   --gold-600:#9c7a2f;--gold-500:#b8913f;--gold-300:#e2c98d;--gold-100:#f7eedb;
-  --ivory:#fbf6ef;--paper:#fffdf9;--ink:#2b1118;--muted:#694e57;--line:#e8d8cd;
+  --ivory:#fbf5f1;--paper:#fffdf9;--ink:#2c1018;--muted:#60464e;--line:#e8d7d3;
   --success:#2c6a43;--success-bg:#eaf4ed;--warn:#7a5a10;--warn-bg:#fbf1d9;--error:#9b2335;--error-bg:#fbeaec;
   --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
   --sans:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;
@@ -116,16 +116,17 @@ p{margin:0 0 1em}
 .intake-note{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(226,201,141,.4);font-size:.9rem;color:#fbeedd}
 .intake-note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold-300)}
 .intake-note[data-state=open]::before{background:#8fd3a3}
-.date-strip{background:var(--paper);border-bottom:1px solid var(--line)}
+.date-strip{background:var(--maroon-800);border-top:1px solid #f4c6ab33;border-bottom:1px solid #f4c6ab33;color:#fff5ef}
 .date-strip__list{width:min(100% - 2*var(--gutter),var(--wrap));margin:0 auto;padding:0;list-style:none;display:grid}
 @media (min-width:760px){.date-strip__list{grid-template-columns:1fr 1fr}}
 .date-strip__item{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;padding:18px 0}
-.date-strip__item + .date-strip__item{border-top:1px solid var(--line)}
-@media (min-width:760px){.date-strip__item + .date-strip__item{border-top:0;border-left:1px solid var(--line);padding-left:clamp(16px,3vw,36px)}}
-.date-strip__day{grid-row:span 2;font:500 2.6rem/1 var(--serif);color:var(--maroon-600);min-width:2.2ch}
-.date-strip__day small{display:block;font:600 .7rem/1.6 var(--sans);letter-spacing:.14em;color:var(--gold-600);text-transform:uppercase}
+.date-strip__item + .date-strip__item{border-top:1px solid #f4c6ab33}
+@media (min-width:760px){.date-strip__item + .date-strip__item{border-top:0;border-left:1px solid #f4c6ab33;padding-left:clamp(16px,3vw,36px)}}
+.date-strip__day{grid-row:span 2;font:500 2.6rem/1 var(--serif);color:#fff5ef;min-width:2.2ch}
+.date-strip__day small{display:block;font:600 .7rem/1.6 var(--sans);letter-spacing:.14em;color:#ebc5a8;text-transform:uppercase}
 .date-strip__item strong{font:500 1.15rem var(--serif)}
-.date-strip__meta{color:var(--muted);font-size:.95rem}
+.date-strip__meta{color:#efd1d0;font-size:.95rem}
+.date-strip .tbc{background:#fff5ef16;color:#fff5ef;border:1px solid #f4c6ab38}
 .split{display:grid;gap:clamp(24px,5vw,64px)}
 @media (min-width:860px){.split{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
 .steps{list-style:none;margin:0;padding:0;counter-reset:step;display:grid;gap:0}

@@ -34,16 +34,20 @@ test('both responsive portrait files have actual WebP alpha and bounded weights'
   }
 });
 
-test('the satin overlay is a lightweight transparent decoration, separate from the hero portrait', async () => {
-  const response = await get('/assets/maroon-hero-drape.webp');
+test('one lightweight satin image spans the entire hero rather than repeating per column', async () => {
+  const response = await get('/assets/maroon-satin-stage.webp');
   assert.equal(response.status,200);
   assert.equal(response.headers.get('content-type'),'image/webp');
   const webp = Buffer.from(await response.arrayBuffer());
-  assert.equal(webp.subarray(8,16).toString(),'WEBPVP8X');
-  assert.equal(webp[20] & 0x10,0x10,'overlay alpha');
+  assert.equal(webp.subarray(8,12).toString(),'WEBP');
   assert.ok(webp.length < 60000);
   const css = await (await get('/home-hero.css')).text();
-  assert.match(css,/url\(['"]?\/assets\/maroon-hero-drape\.webp/);
+  const layer = css.match(/\.home-hero--reigning::before\s*\{([^}]+)\}/)?.[1];
+  assert.match(layer,/inset:\s*0/);
+  assert.match(layer,/pointer-events:\s*none/);
+  assert.match(layer,/background-repeat:\s*no-repeat/);
+  assert.match(layer,/url\(['"]?\/assets\/maroon-satin-stage\.webp/);
+  assert.doesNotMatch(css,/url\(['"]?\/assets\/maroon-hero-drape\.webp/);
 });
 
 test('the portrait has a lightweight decorative gold arch below the cutout', async () => {
