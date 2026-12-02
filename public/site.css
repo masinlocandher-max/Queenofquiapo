@@ -47,7 +47,7 @@ p{margin:0 0 1em}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:1.25rem}
 
 /* Header and navigation */
-.site-header{background:var(--maroon-800);color:#fff;border-bottom:2px solid var(--gold-500)}
+.site-header{background:#390b18;color:#fff;border-bottom:1px solid #deb1814f}
 .site-header__inner{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto;min-height:68px;display:flex;align-items:center;gap:1.5rem}
 .brand{display:flex;align-items:center;gap:.7rem;min-width:0;color:#fff;text-decoration:none;margin-right:auto}
 .brand:hover{color:#fff}
@@ -116,13 +116,13 @@ p{margin:0 0 1em}
 .intake-note{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem .8rem;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(226,201,141,.4);font-size:.9rem;color:#fbeedd}
 .intake-note::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold-300)}
 .intake-note[data-state=open]::before{background:#8fd3a3}
-.date-strip{background:var(--maroon-800);border-top:1px solid #f4c6ab33;border-bottom:1px solid #f4c6ab33;color:#fff5ef}
+.date-strip{background:linear-gradient(100deg,#330813,#4e1324 38%,#340811 80%);border-top:1px solid #e9be878c;border-bottom:1px solid #c6926b65;color:#fff5ef}
 .date-strip__list{width:min(100% - 2*var(--gutter),var(--wrap));margin:0 auto;padding:0;list-style:none;display:grid}
 @media (min-width:760px){.date-strip__list{grid-template-columns:1fr 1fr}}
 .date-strip__item{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;padding:18px 0}
-.date-strip__item + .date-strip__item{border-top:1px solid #f4c6ab33}
-@media (min-width:760px){.date-strip__item + .date-strip__item{border-top:0;border-left:1px solid #f4c6ab33;padding-left:clamp(16px,3vw,36px)}}
-.date-strip__day{grid-row:span 2;font:500 2.6rem/1 var(--serif);color:#fff5ef;min-width:2.2ch}
+.date-strip__item + .date-strip__item{border-top:1px solid #c6926b45}
+@media (min-width:760px){.date-strip__item + .date-strip__item{border-top:0;border-left:1px solid #c6926b45;padding-left:clamp(16px,3vw,36px)}}
+.date-strip__day{grid-row:span 2;font:500 2.6rem/1 var(--serif);color:#eed1aa;min-width:2.2ch}
 .date-strip__day small{display:block;font:600 .7rem/1.6 var(--sans);letter-spacing:.14em;color:#ebc5a8;text-transform:uppercase}
 .date-strip__item strong{font:500 1.15rem var(--serif)}
 .date-strip__meta{color:#efd1d0;font-size:.95rem}

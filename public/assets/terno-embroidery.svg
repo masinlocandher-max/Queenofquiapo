@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 680" fill="none">
+  <defs>
+    <linearGradient id="thread" x1="477" y1="125" x2="606" y2="596" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#9a5b51" stop-opacity=".16"/>
+      <stop offset=".18" stop-color="#fff2cd" stop-opacity=".8"/>
+      <stop offset=".4" stop-color="#a36960" stop-opacity=".56"/>
+      <stop offset=".68" stop-color="#f4cc9f" stop-opacity=".87"/>
+      <stop offset="1" stop-color="#b67c70" stop-opacity=".14"/>
+    </linearGradient>
+    <linearGradient id="cut" x1="-.7" y1="-1" x2=".8" y2="1">
+      <stop stop-color="#fcf3df"/>
+      <stop offset=".28" stop-color="#ce9e92"/>
+      <stop offset=".56" stop-color="#ffedc4"/>
+      <stop offset="1" stop-color="#985761"/>
+    </linearGradient>
+    <radialGradient id="sheen">
+      <stop stop-color="#ffe5b7" stop-opacity=".21"/>
+      <stop offset=".42" stop-color="#d29a89" stop-opacity=".09"/>
+      <stop offset="1" stop-color="#c58278" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="flash">
+      <stop stop-color="#fff7d7" stop-opacity=".93"/>
+      <stop offset=".2" stop-color="#f8d8a1" stop-opacity=".41"/>
+      <stop offset="1" stop-color="#f8d8a1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="118" x2="0" y2="666" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".14" stop-color="#fff"/>
+      <stop offset=".76" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="falloff"><path d="M0 108h660v567H0z" fill="url(#fade)"/></mask>
+    <g id="navette">
+      <path d="M0-15C-3-9-8-4-8 0s5 9 8 15c3-6 8-11 8-15S3-9 0-15Z" fill="#f1c499" stroke="#fff0d1" stroke-width=".75"/>
+      <path d="M0-12-4.5 0 0 11 4.5 0Z" fill="#fff0d9"/>
+      <path d="M0-12 0 0-4.5 0ZM0 0l4.5 0L0 11Z" fill="#b17c83"/>
+      <path d="M0-12 4.5 0 0 0ZM0 0v11L-4.5 0Z" fill="#e7bca2"/>
+      <path d="M-6.2 0H6.2M0-10V10" stroke="#fff9e6" stroke-width=".5" stroke-opacity=".78"/>
+    </g>
+    <g id="rhinestone">
+      <path d="M0-8 5.7-5.7 8 0 5.7 5.7 0 8-5.7 5.7-8 0-5.7-5.7Z" fill="url(#cut)" stroke="#f9dfb6" stroke-width=".75"/>
+      <path d="M0-5.8 4 0 0 5.8-4 0Z" fill="#ffebcb"/>
+      <path d="M-5.7-5.7-4 0H-8ZM0 5.8l5.7-.1L0 8Z" fill="#9c636e"/>
+      <path d="M0-5.8 4 0 0 0ZM0 0v5.8L-4 0Z" fill="#d6a696"/>
+    </g>
+    <g id="pearls">
+      <circle r="2.35" fill="#fbe1b5"/>
+      <circle cx="-.55" cy="-.7" r=".8" fill="#fff9ea"/>
+    </g>
+    <g id="glint">
+      <circle r="23" fill="url(#flash)"/>
+      <path d="M0-17C.95-5 3-1.8 13 0 3 1.8.95 5 0 17-.95 5-3 1.8-13 0-3-1.8-.95-5 0-17Z" fill="#fff1cb"/>
+      <circle r="2" fill="#fffdf3"/>
+    </g>
+  </defs>
+  <g mask="url(#falloff)">
+    <ellipse cx="588" cy="315" rx="63" ry="206" fill="url(#sheen)"/>
+    <ellipse cx="115" cy="464" rx="64" ry="112" fill="url(#sheen)"/>
+    <g stroke="url(#thread)" stroke-linecap="round">
+      <path d="M508 127C563 157 598 217 610 278S620 395 586 444 472 514 438 596" stroke-width="1.55"/>
+      <path d="M521 131C571 162 608 226 622 280S630 397 595 453 489 534 454 604" stroke-width=".75"/>
+      <path d="M545 165C559 198 549 223 556 255c5 24 34 41 49 69m-10 125c-32 14-57 13-78 22-24 11-36 30-50 54" stroke-width=".9"/>
+      <path d="M89 259C47 335 52 398 83 452s78 79 115 149M102 260C61 344 65 397 94 448s79 87 113 153" stroke-width="1.2"/>
+      <path d="M71 425c29 2 56 8 71 27m-47-16c-14-28-23-54-20-79" stroke-width=".8"/>
+      <path d="M600 211C627 265 638 329 630 374M61 359c-4 48 9 80 27 107" stroke-width="1.3" stroke-dasharray="1 7"/>
+      <path d="M597 467C557 508 486 544 474 586M98 476c24 30 52 56 68 90" stroke-width="1.2" stroke-dasharray="1 6"/>
+    </g>
+    <g>
+      <use href="#navette" transform="translate(541 165) rotate(-31) scale(.78)"/>
+      <use href="#rhinestone" transform="translate(565 185) rotate(23) scale(.64)"/>
+      <use href="#navette" transform="translate(579 211) rotate(-27) scale(1.06)"/>
+      <use href="#rhinestone" transform="translate(601 240) rotate(18) scale(.94)"/>
+      <use href="#navette" transform="translate(605 265) rotate(-18) scale(.94)"/>
+      <use href="#rhinestone" transform="translate(618 286) scale(.64)"/>
+      <use href="#navette" transform="translate(616 313) rotate(-6) scale(1.17)"/>
+      <use href="#rhinestone" transform="translate(620 341) rotate(7) scale(.9)"/>
+      <use href="#navette" transform="translate(616 369) rotate(13) scale(1.03)"/>
+      <use href="#rhinestone" transform="translate(606 397) rotate(15) scale(.86)"/>
+      <use href="#navette" transform="translate(591 423) rotate(29) scale(.98)"/>
+      <use href="#rhinestone" transform="translate(582 450) rotate(17) scale(.7)"/>
+      <use href="#navette" transform="translate(554 474) rotate(55) scale(1.11)"/>
+      <use href="#rhinestone" transform="translate(526 492) rotate(19) scale(.84)"/>
+      <use href="#navette" transform="translate(504 512) rotate(49) scale(.84)"/>
+      <use href="#rhinestone" transform="translate(486 541) scale(.64)"/>
+      <use href="#navette" transform="translate(460 565) rotate(29) scale(.61)"/>
+
+      <use href="#navette" transform="translate(87 291) rotate(27) scale(.55)"/>
+      <use href="#rhinestone" transform="translate(72 322) scale(.7)"/>
+      <use href="#navette" transform="translate(67 349) rotate(11) scale(.78)"/>
+      <use href="#rhinestone" transform="translate(65 377) scale(.57)"/>
+      <use href="#navette" transform="translate(70 407) rotate(-17) scale(.86)"/>
+      <use href="#rhinestone" transform="translate(82 435) scale(.78)"/>
+      <use href="#navette" transform="translate(97 466) rotate(-33) scale(1.05)"/>
+      <use href="#rhinestone" transform="translate(123 491) rotate(18) scale(.7)"/>
+      <use href="#navette" transform="translate(144 516) rotate(-36) scale(.82)"/>
+      <use href="#rhinestone" transform="translate(163 542) scale(.62)"/>
+      <use href="#navette" transform="translate(187 574) rotate(-32) scale(.57)"/>
+    </g>
+    <g opacity=".78">
+      <use href="#pearls" transform="translate(554 211)"/><use href="#pearls" transform="translate(554 225) scale(.72)"/>
+      <use href="#pearls" transform="translate(558 246)"/><use href="#pearls" transform="translate(570 264) scale(.74)"/>
+      <use href="#pearls" transform="translate(580 278)"/><use href="#pearls" transform="translate(592 294) scale(.72)"/>
+      <use href="#pearls" transform="translate(633 301)"/><use href="#pearls" transform="translate(633 340)"/>
+      <use href="#pearls" transform="translate(629 358) scale(.75)"/><use href="#pearls" transform="translate(590 448)"/>
+      <use href="#pearls" transform="translate(564 454) scale(.75)"/><use href="#pearls" transform="translate(547 458)"/>
+      <use href="#pearls" transform="translate(532 464) scale(.74)"/><use href="#pearls" transform="translate(522 472)"/>
+      <use href="#pearls" transform="translate(81 361) scale(.72)"/><use href="#pearls" transform="translate(84 390)"/>
+      <use href="#pearls" transform="translate(91 414) scale(.72)"/><use href="#pearls" transform="translate(106 439)"/>
+      <use href="#pearls" transform="translate(119 442) scale(.72)"/><use href="#pearls" transform="translate(136 452)"/>
+    </g>
+    <use href="#glint" transform="translate(593 220) rotate(-9) scale(.76)"/>
+    <use href="#glint" transform="translate(622 323) rotate(8) scale(1.12)"/>
+    <use href="#glint" transform="translate(568 467) rotate(11) scale(.72)"/>
+    <use href="#glint" transform="translate(88 447) rotate(-10) scale(.91)"/>
+  </g>
+</svg>

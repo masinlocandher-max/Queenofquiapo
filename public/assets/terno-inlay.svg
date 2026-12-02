@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 680" fill="none">
+  <defs>
+    <linearGradient id="metal" x1="62" y1="92" x2="593" y2="586" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8e574b" stop-opacity=".37"/><stop offset=".3" stop-color="#f2c58e" stop-opacity=".78"/><stop offset=".6" stop-color="#dc9c78" stop-opacity=".52"/><stop offset="1" stop-color="#bc8562" stop-opacity=".08"/>
+    </linearGradient>
+    <pattern id="capiz" width="25" height="34" patternUnits="userSpaceOnUse">
+      <path d="M12.5 0 25 17 12.5 34 0 17Z" stroke="#e8b78c" stroke-opacity=".47" stroke-width=".6"/>
+      <path d="M12.5 0v34M0 17h25" stroke="#e8b78c" stroke-opacity=".12" stroke-width=".55"/>
+      <path d="m12.5 8 6.6 9-6.6 9-6.6-9Z" fill="#dfae84" fill-opacity=".16"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" y1="84" x2="0" y2="642" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff" stop-opacity="0"/><stop offset=".13" stop-color="#fff"/><stop offset=".64" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="falloff"><rect x="0" y="55" width="660" height="620" fill="url(#fade)"/></mask>
+  </defs>
+  <g mask="url(#falloff)">
+    <path d="M520 110h77v486h-77z" fill="url(#capiz)" opacity=".8"/>
+    <path d="M597 605V140q0-32-32-32H115l-41 41v459" stroke="url(#metal)" stroke-width="1.3"/>
+    <path d="M586 600V152q0-30-30-30H119l-31 31v448" stroke="url(#metal)" stroke-width=".65"/>
+    <path d="M63 560V238m545 329V248M520 122v483m77-437h18m-18 348h18M56 416h32" stroke="url(#metal)" stroke-width=".9"/>
+    <path d="m88 227 4.5 6-4.5 6-4.5-6zM597 248l5 6.7-5 6.7-5-6.7Z" fill="#f1c497" opacity=".7"/>
+  </g>
+</svg>

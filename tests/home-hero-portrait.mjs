@@ -50,17 +50,29 @@ test('one lightweight satin image spans the entire hero rather than repeating pe
   assert.doesNotMatch(css,/url\(['"]?\/assets\/maroon-hero-drape\.webp/);
 });
 
-test('the portrait has a lightweight decorative gold arch below the cutout', async () => {
-  const response = await get('/assets/portrait-gold-arch.svg');
-  assert.equal(response.status,200);
-  assert.equal(response.headers.get('content-type'),'image/svg+xml');
-  const svg = await response.text();
-  assert.match(svg, /<svg\b[^>]*viewBox="0 0 500 650"/);
-  assert.doesNotMatch(svg, /<(?:script|image|foreignObject)\b/i);
-  assert.ok(Buffer.byteLength(svg) < 12000);
+test('the Beaded Terno artwork is lightweight, served locally and stays behind the portrait', async () => {
+  let bytes = 0;
+  for (const [name, viewBox] of [
+    ['stage','1440 850'],['beaded-seam','1440 850'],['inlay','660 680'],['embroidery','660 680']
+  ]) {
+    const response = await get('/assets/terno-' + name + '.svg');
+    assert.equal(response.status,200);
+    assert.equal(response.headers.get('content-type'),'image/svg+xml');
+    const svg = await response.text();
+    assert.ok(svg.includes('viewBox="0 0 ' + viewBox + '"'));
+    assert.doesNotMatch(svg, /<(?:script|image|foreignObject)\b|\bon\w+\s*=/i);
+    assert.doesNotMatch(svg, /\bhref=["'](?!#)/i);
+    bytes += Buffer.byteLength(svg);
+  }
+  assert.ok(bytes < 22000);
   const css = await (await get('/home-hero.css')).text();
   const layer = css.match(/\.home-reign-portrait::before\s*\{([^}]+)\}/)?.[1];
   assert.match(layer, /z-index:\s*-1/);
   assert.match(layer, /pointer-events:\s*none/);
-  assert.match(layer, /portrait-gold-arch\.svg/);
+  assert.match(layer, /terno-embroidery\.svg[\s\S]+terno-inlay\.svg/);
+  assert.match(css, /terno-beaded-seam\.svg[\s\S]+terno-stage\.svg/);
+  assert.doesNotMatch(css, /\/review\//);
+  const applyCss = await (await get('/application-samples.css')).text();
+  assert.match(applyCss, /\/assets\/terno-inlay\.svg/);
+  assert.doesNotMatch(applyCss, /\/review\/|terno-embroidery/);
 });

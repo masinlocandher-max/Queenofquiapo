@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" fill="none">
+  <defs>
+    <linearGradient id="upper" x1="20" y1="34" x2="208" y2="414" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#19050b"/><stop offset=".31" stop-color="#781b34"/><stop offset=".44" stop-color="#a44458"/><stop offset=".55" stop-color="#410c1e"/><stop offset=".79" stop-color="#220610"/><stop offset="1" stop-color="#521025" stop-opacity=".12"/>
+    </linearGradient>
+    <linearGradient id="wine" x1="1012" y1="660" x2="1405" y2="271" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#22050d" stop-opacity=".04"/><stop offset=".29" stop-color="#5c142a"/><stop offset=".66" stop-color="#7c1d36"/><stop offset=".89" stop-color="#541024"/><stop offset="1" stop-color="#21060e"/>
+    </linearGradient>
+    <linearGradient id="lift" x1="1468" y1="188" x2="1035" y2="633" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2a0713"/><stop offset=".2" stop-color="#80233c"/><stop offset=".43" stop-color="#ac4e60"/><stop offset=".55" stop-color="#68162f"/><stop offset=".73" stop-color="#360815"/><stop offset="1" stop-color="#1e060b" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="satin" x1="1439" y1="522" x2="873" y2="730" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#621229"/><stop offset=".22" stop-color="#9f3d54"/><stop offset=".35" stop-color="#66182e"/><stop offset=".7" stop-color="#2d0714"/><stop offset="1" stop-color="#4b1021" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="1420" y1="520" x2="1127" y2="784" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#e1a095" stop-opacity=".04"/><stop offset=".41" stop-color="#edab9f" stop-opacity=".56"/><stop offset="1" stop-color="#d18276" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hem" x1="627" y1="652" x2="627" y2="850" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#270610" stop-opacity="0"/><stop offset=".48" stop-color="#68162f" stop-opacity=".3"/><stop offset=".65" stop-color="#7d293c" stop-opacity=".52"/><stop offset=".84" stop-color="#350a18" stop-opacity=".92"/><stop offset="1" stop-color="#29050e"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(1013 355) rotate(89) scale(375 438)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d08772" stop-opacity=".3"/><stop offset=".55" stop-color="#bd5565" stop-opacity=".12"/><stop offset="1" stop-color="#8a2a45" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path fill="url(#glow)" d="M520 0h920v850H520z"/>
+  <!-- Silk enters from the upper left and the darker inner folds leave space for the title. -->
+  <path fill="url(#upper)" fill-opacity=".76" d="M0 0h644C442 11 330 32 239 85 121 154 71 210 0 271V0Z"/>
+  <path fill="#ac4a62" fill-opacity=".17" d="M0 186C103 126 152 83 251 50 385 5 487 14 588 0H475C295 0 177 44 68 113c-31 19-52 29-68 35v38Z"/>
+  <path stroke="#d78787" stroke-opacity=".29" d="M0 220C79 162 140 108 235 63c75-35 177-57 281-59"/>
+  <path stroke="#bd6a78" stroke-opacity=".19" d="M0 254C84 183 134 137 214 92 309 39 434 9 561 5"/>
+  <!-- A pleated, terno-inspired silhouette grows from a single sweep at stage right. -->
+  <path fill="url(#wine)" d="M1440 49c-35 8-73 29-103 57-44 41-79 98-108 178-39 111-58 214-109 285-43 59-98 86-176 119 147 13 282-20 405-106 31-22 61-48 91-78V49Z"/>
+  <path fill="url(#lift)" d="M1440 68c-104 74-160 170-186 287-28 124-70 217-147 276 102-31 218-119 333-246V68Z"/>
+  <path fill="url(#wine)" d="M1440 154c-91 108-105 199-146 297-34 79-86 134-168 180 115-30 228-100 314-205V154Z"/>
+  <path fill="url(#lift)" d="M1440 220c-59 130-89 225-143 302-43 63-108 109-185 137 122-21 235-78 328-159V220Z"/>
+  <path fill="url(#satin)" d="M1440 330c-46 89-82 172-152 239-43 42-102 75-188 100 160-13 261-63 340-123V330Z"/>
+  <path fill="url(#lift)" fill-opacity=".89" d="M1440 397c-54 79-104 145-169 188-66 44-150 72-255 94 151 4 310-43 424-125V397Z"/>
+  <path fill="url(#satin)" d="M1440 469c-71 75-169 125-282 165-86 31-185 46-304 48 168 41 347 32 483-8 39-12 73-29 103-43V469Z"/>
+  <path fill="url(#satin)" fill-opacity=".8" d="M1440 562c-73 41-158 78-262 97-142 27-289 19-453 25 204 52 511 82 715-11V562Z"/>
+  <g stroke="url(#edge)" stroke-width="1.1">
+    <path d="M1440 68c-104 74-160 170-186 287-28 124-70 217-147 276"/>
+    <path d="M1440 220c-59 130-89 225-143 302-43 63-108 109-185 137"/>
+    <path d="M1440 397c-54 79-104 145-169 188-66 44-150 72-255 94"/>
+    <path d="M1440 469c-71 75-169 125-282 165-86 31-185 46-304 48"/>
+    <path d="M1440 562c-73 41-158 78-262 97-142 27-289 19-453 25"/>
+  </g>
+  <path fill="url(#hem)" d="M0 704c196-24 348 14 492 45 205 45 410 43 588-13 135-42 247-92 360-144v258H0V704Z"/>
+  <path stroke="#de9789" stroke-opacity=".14" d="M0 788c181-16 364 13 538 33 199 23 380 4 548-36 114-27 234-73 354-130"/>
+</svg>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 850" fill="none">
+  <defs>
+    <linearGradient id="champagne" x1="105" y1="110" x2="1360" y2="710" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c8956a" stop-opacity=".18"/><stop offset=".18" stop-color="#fddbb8" stop-opacity=".67"/>
+      <stop offset=".43" stop-color="#dd9974" stop-opacity=".3"/><stop offset=".72" stop-color="#f6d6bc" stop-opacity=".72"/>
+      <stop offset=".93" stop-color="#fff2d4" stop-opacity=".93"/><stop offset="1" stop-color="#ce9175" stop-opacity=".64"/>
+    </linearGradient>
+    <linearGradient id="top" x1="12" y1="200" x2="683" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#c38a76" stop-opacity="0"/><stop offset=".23" stop-color="#f7d7ad" stop-opacity=".54"/>
+      <stop offset=".44" stop-color="#fff2cc" stop-opacity=".75"/><stop offset=".82" stop-color="#e8b68d" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#c28b70" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="warm" cx="0" cy="0" r="1" gradientTransform="translate(1300 665) rotate(148) scale(430 253)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f8af89" stop-opacity=".29"/><stop offset=".34" stop-color="#c77267" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#8e3954" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shine"><stop stop-color="#fff1d7" stop-opacity=".63"/><stop offset=".23" stop-color="#faca96" stop-opacity=".36"/><stop offset="1" stop-color="#edab86" stop-opacity="0"/></radialGradient>
+    <g id="light">
+      <circle r="16" fill="url(#shine)"/>
+      <path d="M0-10 1.5-1.3 8 0 1.5 1.3 0 10-1.5 1.3-8 0-1.5-1.3Z" fill="#fff2db"/>
+      <path d="M-3-3 3 3m0-6-6 6" stroke="#ffecce" stroke-width=".7" opacity=".7"/>
+      <circle r="1.6" fill="#fffcf4"/>
+    </g>
+    <g id="stone">
+      <path d="M0-4 3.9 0 0 4-3.9 0Z" fill="#b47d64"/>
+      <path d="M0-4 1.3-.5-3.9 0Z" fill="#ffebce"/>
+      <path d="M1.3-.5 3.9 0 0 4Z" fill="#e3ae9d"/>
+      <path d="M-1.2.2 0-1.5 1.5 0 0 1.4Z" fill="#fff5e6"/>
+    </g>
+  </defs>
+  <path d="M745 476h695v374H745z" fill="url(#warm)"/>
+  <g stroke="url(#top)">
+    <path d="M-12 221C49 183 146 104 222 73 327 31 473 12 674-5" stroke-width="1.2"/>
+    <path d="M-10 209C50 171 144 96 220 65 324 23 478 5 675-11" stroke-width="2.25" stroke-linecap="round" stroke-dasharray=".1 7.5"/>
+    <path d="M18 215C91 161 166 110 231 85 323 48 439 22 598 13" stroke-width="1.4" stroke-linecap="round" stroke-dasharray=".1 7"/>
+  </g>
+  <g opacity=".88">
+    <use href="#light" x="222" y="73"/><use href="#stone" x="163" y="103"/><use href="#stone" x="263" y="59"/>
+    <use href="#stone" x="300" y="47"/><use href="#light" transform="translate(356 35) scale(.65)"/><use href="#stone" x="412" y="24"/>
+  </g>
+  <!-- Bead chains follow the folds, leaving the midpoint free for the portrait and its credit. -->
+  <g stroke="url(#champagne)" stroke-linecap="round">
+    <path d="M-22 722C105 727 249 783 443 795 614 806 798 805 933 783 1133 750 1265 693 1456 587" stroke-width="1.05"/>
+    <path d="M-22 714C105 719 250 775 444 787 615 798 797 797 932 775 1132 742 1264 685 1456 579" stroke-width="2.75" stroke-dasharray=".1 7.2"/>
+    <path d="M-22 730C105 735 249 791 443 803 614 814 798 813 933 791 1133 758 1265 701 1456 595" stroke-width="1.8" stroke-dasharray=".1 7.2"/>
+    <path d="M1034 786c108-24 268-70 423-167" stroke-width=".9" opacity=".68"/>
+    <path d="M1090 787c104-28 226-69 367-155" stroke-width="2" stroke-dasharray=".1 6.7" opacity=".74"/>
+  </g>
+  <g>
+    <use href="#stone" x="252" y="766"/><use href="#stone" x="293" y="776"/>
+    <use href="#light" transform="translate(333 782) scale(.66)"/><use href="#stone" x="388" y="791"/>
+    <use href="#stone" x="1132" y="738"/><use href="#stone" x="1164" y="727"/><use href="#stone" x="1191" y="716"/>
+    <use href="#light" transform="translate(1230 701) scale(.88)"/><use href="#stone" x="1267" y="686"/>
+    <use href="#stone" x="1301" y="669"/><use href="#light" transform="translate(1341 649) scale(1.12)"/><use href="#stone" x="1395" y="622"/>
+  </g>
+</svg>

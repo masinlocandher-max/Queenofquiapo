@@ -1,12 +1,11 @@
-/* Homepage campaign stage. The portrait is cut out, never boxed into a card. */
-/* A single satin backdrop runs beneath the wordmark, copy, arch and portrait. */
+/* The Beaded Terno campaign. One continuous stage sits behind both hero columns. */
 .home-hero--reigning {
   --reign-cream:#fff9f2;
   --reign-pale:#f0d9cd;
   --reign-muted:#ead1c7;
   --reign-wine:#410c1b;
   isolation:isolate;
-  background:#350813;
+  background:#27050f;
 }
 .home-hero--reigning::before {
   content:"";
@@ -15,20 +14,13 @@
   z-index:-1;
   pointer-events:none;
   background-image:
-    linear-gradient(180deg,#2b061361 0%,#31071387 31%,#360a1430 61%,#28060f69 100%),
-    radial-gradient(ellipse at 51% 67%,#c67c6147 0%,#a2494226 29%,transparent 63%),
+    url('/assets/terno-beaded-seam.svg'),
+    linear-gradient(180deg,#26051186,#34081419 61%,#27050f42),
+    url('/assets/terno-stage.svg'),
     url('/assets/maroon-satin-stage.webp');
-  background-position:center,center,53% center;
-  background-size:100% 100%,100% 100%,max(100%,42rem) 100%;
+  background-position:87% bottom,center,88% 100%,52% center;
+  background-size:max(108%,44rem) 90%,100% 100%,max(100%,46rem) min(100%,43rem),max(100%,42rem) 100%;
   background-repeat:no-repeat;
-}
-.home-hero--reigning .home-hero__church {
-  left:-5%;
-  right:auto;
-  bottom:-2%;
-  width:min(45rem,115%);
-  opacity:.065;
-  filter:grayscale(1) brightness(2.3);
 }
 .home-hero--reigning .home-reign-grid {
   grid-template-columns:minmax(0,1fr);
@@ -41,36 +33,53 @@
   text-align:center;
 }
 .home-reign-copy .home-reign-edition {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:.65rem;
   margin:0 0 .7rem;
-  color:var(--reign-pale);
+  color:#ead0b4;
   font:650 .72rem/1.45 var(--sans);
   letter-spacing:.12em;
 }
-.home-reign-copy .home-brand-title {margin:0 0 clamp(1rem,3vw,1.65rem)}
+.home-reign-copy .home-reign-edition::before {
+  content:"";
+  width:7px;
+  height:7px;
+  flex:none;
+  transform:rotate(45deg);
+  border:1px solid #ffe4b6;
+  background:linear-gradient(145deg,#fff1ce,#d8a476 44%,#853752 62%,#eed3bb);
+  box-shadow:0 0 8px #f7cbaa63;
+}
+.home-reign-copy .home-brand-title {margin:0 0 1.06rem}
 .home-reign-copy .home-logo {
   width:min(76vw,100%,16.25rem);
   height:auto;
   margin-inline:auto;
 }
 .home-reign-copy .home-theme {
-  max-width:19ch;
+  max-width:100%;
   margin:0 auto .68rem;
   color:var(--reign-cream);
-  font:650 clamp(1.85rem,4.7vw,3.4rem)/1.06 var(--sans);
-  letter-spacing:-.045em;
+  font:640 clamp(1.78rem,7vw,2.65rem)/1.08 var(--sans);
+  letter-spacing:-.057em;
   text-wrap:balance;
 }
 .home-reign-copy .home-theme em {
-  color:var(--reign-pale);
-  font-style:normal;
+  display:block;
+  color:#f6daca;
+  margin-top:.13em;
+  font:italic 500 1.08em/1.04 var(--serif);
+  letter-spacing:-.05em;
 }
 .home-reign-copy .home-reign-lede {
   max-width:41ch;
-  margin:0 auto 1rem;
-  color:var(--reign-muted);
+  margin:.68rem auto 1rem;
+  color:#f0dcd1;
   font:400 clamp(.9375rem,2.1vw,1.075rem)/1.6 var(--sans);
 }
-.home-reign-copy .home-availability {margin:0 auto .85rem}
+.home-reign-copy .home-availability {margin:0 auto .76rem}
 .home-reign-copy .intake-note {
   gap:.45rem;
   padding:.3rem .62rem;
@@ -99,7 +108,9 @@
   padding:.74rem 1.12rem;
   font:650 .9375rem/1.3 var(--sans);
   color:var(--reign-wine);
-  background:var(--reign-cream);
+  border-color:#f7dbaf;
+  background:linear-gradient(155deg,#fffcf8 38%,#f4dfc8);
+  box-shadow:0 0 0 1px #f4c59752,0 3px 12px #1a050f55;
 }
 .home-reign-actions .btn--light:hover {background:#f1ddce;color:var(--reign-wine)}
 .home-reign-status-link {
@@ -124,19 +135,18 @@
   margin:0;
   text-align:center;
 }
-/* An architectural silhouette, stacked behind the cutout and independent of its edge. */
+/* Capiz-inspired inlay and crystal embroidery stay behind the cutout. */
 .home-reign-portrait::before {
   content:"";
   position:absolute;
-  top:-1.45rem;
+  top:-1.8rem;
   left:50%;
   z-index:-1;
-  width:min(calc(100% + 1.15rem),27.5rem);
-  aspect-ratio:500 / 650;
+  width:min(calc(100% + 2.4rem),39rem);
+  aspect-ratio:660 / 680;
   transform:translateX(-50%);
-  background:url('/assets/portrait-gold-arch.svg') center top / contain no-repeat;
-  -webkit-mask-image:linear-gradient(#000 69%,transparent 97%);
-  mask-image:linear-gradient(#000 69%,transparent 97%);
+  background:url('/assets/terno-embroidery.svg') center / contain no-repeat,
+    url('/assets/terno-inlay.svg') center / contain no-repeat;
   pointer-events:none;
 }
 .home-reign-portrait__image {
@@ -145,16 +155,23 @@
   height:auto;
   margin-inline:auto;
   /* Fade only the photographed hem. The crown, face and shoulders stay untouched. */
-  -webkit-mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);
-  mask-image:linear-gradient(#000 0%,#000 85%,transparent 100%);
+  -webkit-mask-image:linear-gradient(#000 0%,#000 82%,transparent 100%);
+  mask-image:linear-gradient(#000 0%,#000 82%,transparent 100%);
 }
 .home-reign-portrait figcaption {
   display:grid;
-  gap:.18rem;
-  margin:.2rem 0 0;
-  color:var(--reign-muted);
+  align-items:center;
+  gap:.2rem;
+  width:max-content;
+  max-width:100%;
+  margin:.15rem auto 0;
+  padding:.35rem .5rem 0;
+  border-top:1px solid transparent;
+  border-image:linear-gradient(90deg,transparent,#f0ca9d 36% 64%,transparent) 1;
+  color:#f0d3c1;
   font:500 .8rem/1.35 var(--sans);
 }
+.home-reign-portrait figcaption span {font-size:.7rem;letter-spacing:.09em;text-transform:uppercase}
 .home-reign-portrait figcaption strong {
   color:var(--reign-cream);
   font:650 .95rem/1.25 var(--sans);
@@ -163,7 +180,6 @@
 @media (max-width:480px) {
   .home-hero--reigning .home-reign-grid {padding-top:1.5rem;gap:1.2rem}
   .home-reign-copy .home-logo {width:min(65vw,14.25rem)}
-  .home-reign-copy .home-brand-title {margin-bottom:.95rem}
   .home-reign-copy .home-reign-lede {margin-bottom:.8rem}
   .home-reign-actions {gap:.3rem .75rem}
 }
@@ -171,23 +187,27 @@
 @media (min-width:820px) {
   .home-hero--reigning::before {
     background-image:
-      linear-gradient(105deg,#2a050f8c 0%,#31071263 35%,#36091423 64%,#24050e55 100%),
-      radial-gradient(ellipse at 72% 56%,#d6946e52 0%,#a64b4b30 29%,transparent 58%),
+      url('/assets/terno-beaded-seam.svg'),
+      linear-gradient(90deg,#22040edb 0%,#2b06149b 31%,#37091c36 62%,#3007100f 100%),
+      url('/assets/terno-stage.svg'),
       url('/assets/maroon-satin-stage.webp');
-    background-position:center,center,center;
-    background-size:100% 100%,100% 100%,100% 100%;
+    background-position:center,center,center,center;
+    background-size:100% 100%,100% 100%,100% 100%,cover;
   }
-  .home-hero--reigning .home-hero__church {width:min(40rem,52%);bottom:-7%;opacity:.08}
   .home-hero--reigning .home-reign-grid {
-    grid-template-columns:minmax(0,1fr) minmax(0,.98fr);
-    gap:clamp(1.5rem,4vw,4rem);
-    padding:clamp(2.5rem,4.7vw,4.5rem) 0 clamp(2rem,3.5vw,3.25rem);
+    grid-template-columns:minmax(0,.99fr) minmax(0,1.11fr);
+    gap:clamp(1.45rem,3.2vw,3.55rem);
+    padding:clamp(1.9rem,3.1vw,3.1rem) 0 clamp(1.4rem,2.35vw,2.4rem);
   }
   .home-reign-copy {text-align:left}
-  .home-reign-copy .home-logo {width:min(100%,25rem)}
+  .home-reign-copy .home-reign-edition {justify-content:flex-start}
+  .home-reign-copy .home-brand-title {margin-bottom:1.38rem}
+  .home-reign-copy .home-logo {width:min(100%,24.5rem)}
   .home-reign-copy :is(.home-logo,.home-theme,.home-reign-lede,.home-availability) {margin-inline:0}
-  .home-reign-copy .home-theme {max-width:17ch;text-wrap:wrap}
+  .home-reign-copy .home-theme {font-size:clamp(1.85rem,4.23vw,3.25rem)}
+  .home-reign-copy .home-reign-lede {margin-top:.82rem}
   .home-reign-actions {justify-content:flex-start}
-  .home-reign-portrait__image {width:min(100%,29.375rem)}
-  .home-reign-portrait::before {top:-2.1rem;width:min(calc(100% + .75rem),35rem)}
+  .home-reign-portrait__image {width:min(100%,31rem)}
+  .home-reign-portrait::before {top:-2.76rem;width:min(calc(100% + 5.4rem),42.6rem)}
+  .home-reign-portrait figcaption {margin-top:.28rem;padding:.44rem .8rem .4rem}
 }
