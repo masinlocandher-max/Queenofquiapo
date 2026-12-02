@@ -73,6 +73,10 @@ test('the historical winners page and all 13 portraits are public even with voti
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /href="\/winners\/" aria-current="page"/);
+    assert.match(html, /<ol class="past-queen-grid wrap" id="winners-track"/);
+    assert.match(html, /data-winners-prev aria-controls="winners-track"/);
+    assert.match(html, /data-winners-next aria-controls="winners-track"/);
+    assert.match(html, /src="\/winners\/gallery\.js"/);
     assert.deepEqual([...html.matchAll(/<time datetime="(\d{4})">\d{4}<\/time> · (?:Miss Gay Quiapo|Queen of Quiapo)<\/span><strong>([^<]+)<\/strong>/g)]
       .map(([, year, name]) => [Number(year), name]), expected);
     assert.match(html, /2017-mari-jean-legaspi\.webp" alt="[^"]+beige/);
@@ -90,6 +94,7 @@ test('the historical winners page and all 13 portraits are public even with voti
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', asset);
   }
   assert.equal((await call(main, '/winners/gallery.css')).status, 200);
+  assert.equal((await call(main, '/winners/gallery.js')).status, 200);
   for (const host of [org, judge, vote]) assert.equal((await call(host, '/winners/')).status, 404);
 });
 function limitStore(){

@@ -1,14 +1,15 @@
 .winners-head {
+  padding-block: clamp(18px, 2.4vw, 30px);
   background: radial-gradient(ellipse at 85% 10%, #761a36, transparent 60%), var(--maroon-900);
   border-bottom: 1px solid #b8913f66;
 }
-.winners-head h1 { color: #fff8ef; }
+.winners-head h1 { color: #fff8ef; margin-bottom: .2em; }
 .winners-head .eyebrow { color: var(--gold-300); }
 .winners-head .lede { color: #f4e2db; }
 .past-queen-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(12px, 2.1vw, 25px);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1rem;
   padding: clamp(24px, 5vw, 56px) 0;
   margin-block: 0;
   list-style-type: '';
@@ -31,30 +32,92 @@
 }
 .past-queen figcaption {
   display: grid;
-  gap: .4rem;
+  gap: .35rem;
   padding: clamp(11px, 1.7vw, 20px);
   border-top: 1px solid var(--line);
 }
-.past-queen-year {
-  color: var(--maroon-700);
-  font-size: .71rem;
-  font-weight: 650;
-  line-height: 1.35;
+.past-queen-year { color: var(--maroon-700); font-size: .875rem; font-weight: 650; line-height: 1.35; }
+.past-queen figcaption strong { font: 500 clamp(1.2rem, 2.5vw, 1.75rem)/1.12 var(--serif); overflow-wrap: anywhere; }
+.past-queen figcaption small { color: var(--muted); font-size: .75rem; }
+
+.winners-gallery[data-enhanced] {
+  --portrait-width: min(71vw, 24rem, max(16rem, 49vh));
+  --portrait-gap: clamp(.65rem, 2vw, 1.65rem);
+  background: radial-gradient(ellipse at 50% 26%, #441329, #1c070e 72%);
+  color: #fff6ed;
+  border-bottom: 1px solid #b8913f66;
 }
-.past-queen figcaption strong {
-  font: 500 clamp(1.08rem, 2.05vw, 1.5rem)/1.16 var(--serif);
-  overflow-wrap: anywhere;
+.winners-controls {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: clamp(.65rem, 3.5vw, 1.55rem);
+  padding: 1.05rem .85rem .1rem;
 }
-.past-queen figcaption small {
-  color: var(--muted);
-  font-size: .69rem;
+.winners-step {
+  min-width: 5.2rem;
+  min-height: 44px;
+  padding: .45rem .7rem;
+  border: 1px solid #c9a170a0;
+  border-radius: 999px;
+  background: #3e1023;
+  color: #fff4e4;
+  font: 600 .875rem/1.25 var(--sans);
+  cursor: pointer;
 }
-@media (min-width: 375px) {
-  .past-queen-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.winners-step:hover { background: #6b2742; }
+.winners-count {
+  color: #f0d39e;
+  font: 600 .875rem/1.25 var(--sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
-@media (min-width: 680px) {
-  .past-queen-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.winners-sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.winners-gallery[data-enhanced] .past-queen-grid {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  max-width: 76rem;
+  gap: var(--portrait-gap);
+  overflow-x: auto;
+  padding-block: 1.15rem 2.25rem;
+  /* Percentage padding resolves against the containing block. Use the capped
+     width here so the boundary portraits still center on wide screens. */
+  padding-inline: max(0px, calc((min(100%, 76rem) - var(--portrait-width)) / 2));
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent, black min(10%, 3rem), black max(90%, calc(100% - 3rem)), transparent);
 }
-@media (min-width: 1024px) {
-  .past-queen-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.winners-gallery[data-enhanced] .past-queen-grid::-webkit-scrollbar { display: none; }
+.winners-gallery[data-enhanced] .past-queen-grid[data-repositioning] { scroll-snap-type: none; }
+.winners-gallery[data-enhanced] .past-queen-grid:focus-visible { outline-offset: -3px; }
+.winners-gallery[data-enhanced] [data-winner-slide] {
+  flex: 0 0 var(--portrait-width);
+  min-width: 0;
+  scroll-snap-align: center;
+  cursor: pointer;
+}
+.winners-gallery[data-enhanced] .past-queen {
+  border-color: #96674b;
+  border-radius: clamp(11px, 2vw, 18px);
+  background: #fff5e9;
+  color: var(--ink);
+  filter: brightness(.52) saturate(.78);
+  transform: scale(.88);
+  transition: transform 240ms ease, filter 240ms ease, box-shadow 240ms ease;
+}
+.winners-gallery[data-enhanced] [data-in-focus] { cursor: default; }
+.winners-gallery[data-enhanced] [data-in-focus] .past-queen {
+  filter: none;
+  transform: none;
+  box-shadow: 0 1rem 2.1rem #0a020bb0, 0 0 0 1px #e5c39878;
+}
+@media (min-width: 760px) {
+  .winners-head .wrap { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 1.5rem; align-items: end; }
+  .winners-head .eyebrow { grid-column: 1 / -1; }
+  .winners-head .lede { padding-bottom: .45rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winners-gallery[data-enhanced] .past-queen { transition: none; }
 }

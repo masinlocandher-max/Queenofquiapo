@@ -43,13 +43,21 @@ export async function validateWinners(entries, publicDir) {
 export function renderWinners(entries) {
   if (!entries.length) return '';
   const cards = entries.map(entry => `
-        <li><figure class="past-queen">
+        <li data-winner-slide><figure class="past-queen">
             <img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}>
             <figcaption><span class="past-queen-year"><time datetime="${escapeHtml(entry.year)}">${escapeHtml(entry.year)}</time> · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Portrait · ${escapeHtml(entry.credit.trim())}</small></figcaption>
         </figure></li>`).join('');
   return `
-      <ol class="past-queen-grid wrap" aria-label="Titleholders in chronological order">${cards}
-      </ol>`;
+      <section class="winners-gallery" aria-label="Past winners portraits">
+        <div class="winners-controls" hidden>
+          <button class="winners-step" type="button" data-winners-prev aria-controls="winners-track">Previous</button>
+          <span class="winners-count" data-winners-count aria-hidden="true"></span>
+          <button class="winners-step" type="button" data-winners-next aria-controls="winners-track">Next</button>
+          <span class="winners-sr-only" role="status" data-winners-status></span>
+        </div>
+        <ol class="past-queen-grid wrap" id="winners-track" aria-label="Titleholders in chronological order">${cards}
+        </ol>
+      </section>`;
 }
 
 export async function pastWinnersSection(root, configPath = join(root, 'config/past-winners.json')) {
