@@ -15,7 +15,7 @@ After building, `npm run dev` previews the Worker locally without production ide
 | `docs/DEPLOYMENT.md` | Release sequence, rollback, smoke test, test suites |
 | `docs/PAYMENTS.md` | Purchased-points model, ledger, payment switches and the activation gate |
 | `docs/VIDEOS.md` | The Official Screening video and the Pageant OST lyric video: hosting, file preparation and switching them on |
-| `docs/PAST-WINNERS.md` | How to add past winners’ photos to the About page (photo, credit and the winner’s permission required) |
+| `docs/PAST-WINNERS.md` | How to update the historical Past Winners gallery (photo, credit and publication approval required) |
 | `config/edition.json` | The single source for edition dates; a test checks every page, calendar file and the database seed against it |
 | `.env.example` | Environment variable names |
 
