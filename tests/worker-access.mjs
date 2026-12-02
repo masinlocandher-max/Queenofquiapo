@@ -32,7 +32,7 @@ test('application-only deployment hides the wider public site and voting endpoin
     assert.equal((await call(host,path)).status,404,host+path);
     assert.equal((await call(host,path,{},{...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'})).status,404,host+path);
   }
-  for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/','/winners/']){
+  for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
     const response=await call(main,path);
     assert.equal(response.status,200,path);
     const html=await response.text();
@@ -59,7 +59,7 @@ test('application-only deployment hides the wider public site and voting endpoin
   }
 });
 
-test('the historical winners page and all 13 portraits are public even with voting off', async () => {
+test('the historical archive is on the homepage and old winners links still resolve', async () => {
   const expected = [
     [2011, 'Boom Reyes Penaflor'], [2012, 'Ivy Mei'], [2013, 'Matrica Mae Centino'],
     [2014, 'Aya Garcia'], [2015, 'Francine Garcia'], [2016, 'Alexis Romualdez'],
@@ -67,23 +67,30 @@ test('the historical winners page and all 13 portraits are public even with voti
     [2020, 'Cassey Paculan'], [2024, 'Yeng Lavitoria'], [2025, 'RB Jean Buhain'], [2026, 'ML Tucay']
   ];
   const home = await (await call(main, '/')).text();
-  assert.match(home, /href="\/winners\/">Past Winners<\/a>/);
+  assert.match(home, /href="\/#past-winners">Past Winners<\/a>/);
+  assert.match(home, /href="\/#past-winners" data-close>Past Winners<\/a>/);
   for (const host of [main, preview]) {
-    const response = await call(host, '/winners/');
+    for (const alias of ['/winners','/winners/','/winners/index.html']) {
+      const redirect = await call(host, alias);
+      assert.equal(redirect.status, 308);
+      assert.equal(redirect.headers.get('location'), '/#past-winners');
+    }
+    const response = await call(host, '/');
     assert.equal(response.status, 200);
     const html = await response.text();
-    assert.match(html, /href="\/winners\/" aria-current="page"/);
+    assert.match(html, /<section id="past-winners" class="winners-archive"/);
     assert.match(html, /<ol class="past-queen-grid wrap" id="winners-track"/);
     assert.match(html, /data-winners-prev aria-controls="winners-track"/);
     assert.match(html, /data-winners-next aria-controls="winners-track"/);
     assert.match(html, /src="\/winners\/gallery\.js"/);
+    assert.equal([...html.matchAll(/data-winners-year="/g)].length, 13);
     assert.deepEqual([...html.matchAll(/<time datetime="(\d{4})">\d{4}<\/time> · (?:Miss Gay Quiapo|Queen of Quiapo)<\/span><strong>([^<]+)<\/strong>/g)]
       .map(([, year, name]) => [Number(year), name]), expected);
     assert.match(html, /2017-mari-jean-legaspi\.webp" alt="[^"]+beige/);
     assert.match(html, /2018-ayesha-tolentino-lopez\.webp" alt="[^"]+black beaded gown and the 2018 sash/);
     assert.doesNotMatch(html, /publication approval confirmed in chat/);
   }
-  const html = await (await call(main, '/winners/')).text();
+  const html = home;
   const assets = [...html.matchAll(/<img src="(\/assets\/winners\/[^"]+)" alt="[^"]+"/g)].map(([, asset]) => asset);
   assert.equal(new Set(assets).size, expected.length);
   for (const asset of assets) {
@@ -93,8 +100,11 @@ test('the historical winners page and all 13 portraits are public even with voti
     const bytes = Buffer.from(await portrait.arrayBuffer());
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', asset);
   }
-  assert.equal((await call(main, '/winners/gallery.css')).status, 200);
+  const style = await call(main, '/winners/gallery.css');
+  assert.equal(style.status, 200);
+  assert.match(await style.text(), /\/assets\/quiapo-church\.webp/);
   assert.equal((await call(main, '/winners/gallery.js')).status, 200);
+  assert.equal((await call(main, '/winners/ml-tucay-stage-mask.svg')).headers.get('content-type'), 'image/svg+xml');
   for (const host of [org, judge, vote]) assert.equal((await call(host, '/winners/')).status, 404);
 });
 function limitStore(){

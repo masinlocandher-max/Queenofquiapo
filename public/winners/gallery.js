@@ -6,7 +6,9 @@
   const originals = Array.from(track.children);
   if (originals.length < 2) return;
 
-  const count = gallery.querySelector('[data-winners-count]');
+  const timeline = gallery.querySelector('.winners-years');
+  const years = Array.from(timeline.querySelectorAll('[data-winners-year]'));
+  const watermark = gallery.querySelector('[data-winners-watermark]');
   const status = gallery.querySelector('[data-winners-status]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const size = originals.length;
@@ -27,6 +29,7 @@
   let settleTimer;
   let resizeFrame = 0;
   let jumping = false;
+  let selectedYear = -1;
   const logicalIndex = index => (index + size - 1) % size;
   const offset = slide => {
     const card = slide.getBoundingClientRect();
@@ -39,12 +42,23 @@
     slides[active].setAttribute('data-in-focus', '');
     const logical = logicalIndex(active);
     const year = originals[logical].querySelector('time').textContent;
-    count.textContent = year + ' · ' + (logical + 1) + ' of ' + size;
+    if (logical !== selectedYear) {
+      years[selectedYear]?.removeAttribute('aria-current');
+      const selected = years[logical];
+      selected.setAttribute('aria-current', 'true');
+      watermark.textContent = year;
+      selectedYear = logical;
+    }
   };
   const say = () => {
     const original = originals[logicalIndex(active)];
     const message = original.querySelector('strong').textContent + ', ' + original.querySelector('time').textContent;
     if (status.textContent !== message) status.textContent = message;
+  };
+  const centerYear = () => {
+    const button = years[selectedYear].getBoundingClientRect();
+    const rail = timeline.getBoundingClientRect();
+    timeline.scrollTo({left: timeline.scrollLeft + button.left + button.width / 2 - rail.left - rail.width / 2, behavior: 'instant'});
   };
   const nearest = () => {
     let index = 0;
@@ -64,6 +78,7 @@
     track.scrollLeft = offset(slides[index]);
     destination = index;
     focus(index);
+    centerYear();
     requestAnimationFrame(() => {
       track.removeAttribute('data-repositioning');
       jumping = false;
@@ -77,6 +92,7 @@
     else {
       destination = index;
       focus(index);
+      centerYear();
     }
     say();
   };
@@ -95,13 +111,19 @@
   gallery.setAttribute('data-enhanced', '');
   track.tabIndex = 0;
   gallery.querySelector('.winners-controls').hidden = false;
+  watermark.hidden = false;
   jump(size);
-  // A high-priority first portrait keeps the current titleholder visible on mobile.
-  const firstPortrait = originals[size - 1].querySelector('img');
-  firstPortrait.loading = 'eager';
-  firstPortrait.fetchPriority = 'high';
   gallery.querySelector('[data-winners-prev]').addEventListener('click', () => go(destination - 1));
   gallery.querySelector('[data-winners-next]').addEventListener('click', () => go(destination + 1));
+  timeline.addEventListener('click', event => {
+    const button = event.target.closest('[data-winners-year]');
+    if (!button) return;
+    const index = Number(button.dataset.winnersYear);
+    if (Math.abs(index - active) > 2) {
+      jump(index);
+      say();
+    } else go(index);
+  });
   track.addEventListener('click', event => {
     const index = slides.indexOf(event.target.closest('[data-winner-slide]'));
     if (index !== active) go(index);

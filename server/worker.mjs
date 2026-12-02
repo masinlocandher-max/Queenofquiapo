@@ -57,6 +57,11 @@ export default {
       }catch(e){return json({error:e instanceof IntakeError?e.message:'The service is temporarily unavailable. Please try again.'},e instanceof IntakeError?e.status:503);}
     }
     if(!['HEAD','GET'].includes(request.method))return new Response('Method not allowed',{status:405,headers:{...common,Allow:'GET, HEAD'}});
+    if (['/winners', '/winners/', '/winners/index.html'].includes(path)) {
+      return ['public','preview'].includes(area)
+        ? new Response(null, {status: 308, headers: {...common, Location: '/#past-winners'}})
+        : hidden();
+    }
     let route=path;
     if(path==='/'&&area==='org')route='/organizer/';
     if(path==='/'&&area==='judge')route='/judge/';

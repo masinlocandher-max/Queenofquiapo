@@ -23,10 +23,10 @@ async function collect(dir){
 }
 await collect(source);
 // Past winners are published from config/past-winners.json only when each has a photo, a credit and a permission record.
-const winners = assets['/winners/index.html'];
-if (!winners[1].includes('<!-- past-winners -->')) throw Error('The Past Winners page is missing its <!-- past-winners --> marker');
+const home = assets['/index.html'];
+if (!home[1].includes('<!-- past-winners -->')) throw Error('The homepage is missing its <!-- past-winners --> marker');
 const winnerGallery = await pastWinnersSection(root, process.env.QOQ_PAST_WINNERS_CONFIG || undefined);
-winners[1] = winners[1].replace('<!-- past-winners -->', winnerGallery || '<p class="wrap">No portraits are currently listed.</p>');
+home[1] = home[1].replace('<!-- past-winners -->', winnerGallery);
 // Videos are linked from their host only once config/videos.json gives an address; otherwise their markers vanish.
 const videos = await videoSections(root, process.env.QOQ_VIDEOS_CONFIG || undefined, {allowLocal: process.env.QOQ_ALLOW_LOCAL_MEDIA === 'yes'});
 for (const [name, marker] of [['screening', '/schedule/index.html'], ['anthem', '/index.html']]) {

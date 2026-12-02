@@ -3,14 +3,14 @@
 //
 // This release is application-only: voting, candidates, results and packages are deliberately absent from navigation.
 export const CONTACT_EMAIL = 'queenofquiapo@gmail.com';
-const NAV = [['/', 'Home'], ['/winners/', 'Past Winners'], ['/schedule/', 'Screening schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
+const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Screening schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
 
 function current(route, href) {
   if (href === '/') return route === '/';
   if (href === '/apply/') return route === '/apply/';
   return route.startsWith(href);
 }
-const links = route => NAV.map(([href, label]) => `<a href="${href}"${current(route, href) ? ' aria-current="page"' : ''}>${label}</a>`).join('');
+const links = (route, menu = false) => NAV.map(([href, label]) => `<a href="${href}"${current(route, href) ? ' aria-current="page"' : ''}${menu && href.startsWith('/#') ? ' data-close' : ''}>${label}</a>`).join('');
 
 export function header(route) {
   return `<a class="skip" href="#content">Skip to content</a>
@@ -30,7 +30,7 @@ export function footer(route) {
 </div></footer>
 <dialog id="menu-dialog" class="menu-dialog" aria-label="Main menu">
   <div class="menu-dialog__top"><span>Queen of Quiapo</span><button class="menu-dialog__close" type="button" data-close aria-label="Close menu">Close</button></div>
-  <nav aria-label="Main">${links(route)}</nav>
+  <nav aria-label="Main">${links(route, true)}</nav>
   <p class="menu-dialog__contact"><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p>
 </dialog>`;
 }
