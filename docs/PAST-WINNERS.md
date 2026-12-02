@@ -1,12 +1,12 @@
-# Past queens gallery (About page)
+# Past Winners gallery
 
-The About page shows a **Past queens** gallery only when `config/past-winners.json` lists at least one complete entry. Today the list is empty, so the section does not appear. No photo is taken from the internet and no placeholder is ever shown.
+The public `/winners/` page shows historical titleholders from `config/past-winners.json`. It is independent of the 2027 Results page and remains visible in applications-only mode. The current archive includes the 13 titleholders supplied by FMB&CO for 2011–2020 and 2024–2026. No entries are inferred for the years not supplied.
 
 ## What each past winner needs
 
 1. **The photo itself**, from the winner or the photographer: ideally a portrait in a vertical (3:4) frame, at least 900 px tall.
 2. **Permission to publish it**, from the winner. Writing is best: a reply by message or email is enough. Keep it with your records.
-3. **The photographer's name** for the credit (or "Courtesy of the winner").
+3. **The photographer's name** for the credit, or a courtesy credit naming the source that supplied the portrait when the photographer is not credited.
 
 The build refuses to publish an entry that is missing the photo, the credit or the permission record, so an incomplete entry can never go live by accident.
 
@@ -39,6 +39,8 @@ Put the photo in `public/assets/winners/` (lower-case name like `2016-alexis.web
 - `permission`: who agreed and when. It is checked by the build but **never shown** on the website.
 - `focus` (optional): `top`, `center` or `bottom` — which part of a tall photo to keep if it is trimmed to fit the card.
 
-Entries appear newest first. To remove a winner's photo at her request, delete her entry and her file, then rebuild and redeploy.
+Entries appear oldest first. For the December 2026 batch, FMB&CO supplied the portraits and confirmed approval for the website. The approval date records that confirmation, not individual consent dates, and the courtesy credit does not assert who photographed the portraits. The 2018 portrait has a digital correction to the sash year.
+
+To remove a winner's photo at her request, delete her entry and her file, then rebuild and redeploy.
 
 If you send the photos and permissions, they can be resized and added for you.

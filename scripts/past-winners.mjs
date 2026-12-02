@@ -1,7 +1,7 @@
-// Past winners gallery for the About page, built from config/past-winners.json at build time.
+// Historical winners gallery, built from config/past-winners.json at build time.
 //
 // Each entry is published only with a real photo in public/assets/winners/, a photo credit, and a record of who gave
-// permission and when. With no entries, the About page shows no gallery at all: nothing is invented or left as a placeholder.
+// publication approval and when. With no entries, no gallery is rendered.
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
 
@@ -11,7 +11,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const escapeHtml = text => String(text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
 const text = (value, max) => typeof value === 'string' && value.trim() && value.trim().length <= max;
 
-// Returns the entries sorted newest first, or throws an Error listing every problem found.
+// Returns the entries in chronological order, or throws an Error listing every problem found.
 export async function validateWinners(entries, publicDir) {
   if (!Array.isArray(entries)) throw Error('config/past-winners.json must be a list');
   const problems = [], seen = new Set();
@@ -37,22 +37,26 @@ export async function validateWinners(entries, publicDir) {
     } catch { problems.push(where + ': photo public/assets/winners/' + entry.photo + ' was not found'); }
   }
   if (problems.length) throw Error('Past winners cannot be published:\n  - ' + problems.join('\n  - '));
-  return [...entries].sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
+  return [...entries].sort((a, b) => a.year - b.year || a.title.localeCompare(b.title));
 }
 
 export function renderWinners(entries) {
   if (!entries.length) return '';
   const cards = entries.map(entry => `
-          <figure class="past-queen">
+        <li data-winner-slide><figure class="past-queen">
             <img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}>
-            <figcaption><span class="past-queen-year">${escapeHtml(entry.year)} · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Photo: ${escapeHtml(entry.credit.trim())}</small></figcaption>
-          </figure>`).join('');
+            <figcaption><span class="past-queen-year"><time datetime="${escapeHtml(entry.year)}">${escapeHtml(entry.year)}</time> · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Portrait · ${escapeHtml(entry.credit.trim())}</small></figcaption>
+        </figure></li>`).join('');
   return `
-      <section class="story-part past-queens" aria-labelledby="past-queens-title">
-        <h2 id="past-queens-title">Past queens</h2>
-        <p>The queens who have carried the crown of Quiapo, shown with their permission.</p>
-        <div class="past-queen-grid">${cards}
+      <section class="winners-gallery" aria-label="Past winners portraits">
+        <div class="winners-controls" hidden>
+          <button class="winners-step" type="button" data-winners-prev aria-controls="winners-track">Previous</button>
+          <span class="winners-count" data-winners-count aria-hidden="true"></span>
+          <button class="winners-step" type="button" data-winners-next aria-controls="winners-track">Next</button>
+          <span class="winners-sr-only" role="status" data-winners-status></span>
         </div>
+        <ol class="past-queen-grid wrap" id="winners-track" aria-label="Titleholders in chronological order">${cards}
+        </ol>
       </section>`;
 }
 
