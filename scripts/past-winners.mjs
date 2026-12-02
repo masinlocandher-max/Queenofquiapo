@@ -47,17 +47,27 @@ export function renderWinners(entries) {
             <img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}>
             <figcaption><span class="past-queen-year"><time datetime="${escapeHtml(entry.year)}">${escapeHtml(entry.year)}</time> · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Portrait · ${escapeHtml(entry.credit.trim())}</small></figcaption>
         </figure></li>`).join('');
+  const timeline = entries.map((entry, i) =>
+    `<button type="button" class="winners-year-link" data-winners-year="${i + 1}" aria-controls="winners-track" aria-label="${escapeHtml(entry.year + ', ' + entry.name.trim())}">${escapeHtml(entry.year)}</button>`).join('');
   return `
-      <section class="winners-gallery" aria-label="Past winners portraits">
-        <div class="winners-controls" hidden>
+    <section id="past-winners" class="winners-archive" aria-labelledby="winners-heading">
+      <header class="winners-head wrap">
+        <p class="winners-kicker">Past Winners</p>
+        <h2 id="winners-heading">The crown, through time</h2>
+        <p class="winners-intro">From Miss Gay Quiapo to Queen of Quiapo, meet the women who carried the crown.</p>
+      </header>
+      <div class="winners-gallery">
+        <span class="winners-watermark" data-winners-watermark aria-hidden="true" hidden></span>
+        <div class="winners-controls wrap" hidden>
           <button class="winners-step" type="button" data-winners-prev aria-controls="winners-track">Previous</button>
-          <span class="winners-count" data-winners-count aria-hidden="true"></span>
+          <div class="winners-years" role="group" aria-label="Jump to a year">${timeline}</div>
           <button class="winners-step" type="button" data-winners-next aria-controls="winners-track">Next</button>
           <span class="winners-sr-only" role="status" data-winners-status></span>
         </div>
         <ol class="past-queen-grid wrap" id="winners-track" aria-label="Titleholders in chronological order">${cards}
         </ol>
-      </section>`;
+      </div>
+    </section>`;
 }
 
 export async function pastWinnersSection(root, configPath = join(root, 'config/past-winners.json')) {

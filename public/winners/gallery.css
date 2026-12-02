@@ -1,95 +1,154 @@
-.winners-head {
-  padding-block: clamp(18px, 2.4vw, 30px);
-  background: radial-gradient(ellipse at 85% 10%, #761a36, transparent 60%), var(--maroon-900);
-  border-bottom: 1px solid #b8913f66;
+/* One stage for the archive. The photos keep their original color and proportions. */
+.winners-archive {
+  --archive-gold: #f0d4a2;
+  --archive-ivory: #fff2e8;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-block: clamp(32px, 4.2vw, 64px) clamp(29px, 4vw, 52px);
+  color: var(--archive-ivory);
+  background: radial-gradient(ellipse at 50% 43%, #5a172f 0, #2d0d20 43%, #180b14 76%);
 }
-.winners-head h1 { color: #fff8ef; margin-bottom: .2em; }
-.winners-head .eyebrow { color: var(--gold-300); }
-.winners-head .lede { color: #f4e2db; }
+.winners-archive::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #c99071;
+  opacity: .17;
+  mask: url("/assets/quiapo-church.webp") center 78% / min(112%, 85rem) auto no-repeat;
+  pointer-events: none;
+}
+.winners-head { position: relative; z-index: 1; text-align: center; padding-bottom: clamp(16px, 2.4vw, 25px); }
+.winners-kicker {
+  margin: 0 0 .8rem;
+  color: var(--archive-gold);
+  font: 650 .79rem/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .23em;
+}
+.winners-head h2 {
+  margin: 0;
+  color: var(--archive-ivory);
+  font: 690 clamp(2.1rem, 5.5vw, 5.1rem)/.98 var(--sans);
+  letter-spacing: -.07em;
+  text-wrap: balance;
+}
+.winners-intro {
+  margin: 1rem auto 0;
+  max-width: 43ch;
+  color: #efdcd9;
+  font: 400 1rem/1.5 var(--sans);
+  text-wrap: pretty;
+}
+.winners-gallery { position: relative; isolation: isolate; }
 .past-queen-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: 1rem;
-  padding: clamp(24px, 5vw, 56px) 0;
+  padding: 1.3rem 0 0;
   margin-block: 0;
   list-style-type: '';
 }
-.past-queen {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
+.past-queen { height: 100%; margin: 0; text-align: center; }
 .past-queen img {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: contain;
-  background: #30242a;
+  mask-image: radial-gradient(ellipse 68% 70% at 50% 46%, #000 68%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 88%, transparent);
+  mask-composite: intersect;
 }
-.past-queen figcaption {
-  display: grid;
-  gap: .35rem;
-  padding: clamp(11px, 1.7vw, 20px);
-  border-top: 1px solid var(--line);
+.past-queen img[src$="/2026-ml-tucay.webp"] { mask: url("/winners/ml-tucay-stage-mask.svg") center / contain no-repeat; }
+.past-queen figcaption { display: grid; gap: .38rem; padding: .45rem .25rem 0; }
+.past-queen-year {
+  color: var(--archive-gold);
+  font: 650 .76rem/1.35 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .10em;
 }
-.past-queen-year { color: var(--maroon-700); font-size: .875rem; font-weight: 650; line-height: 1.35; }
-.past-queen figcaption strong { font: 500 clamp(1.2rem, 2.5vw, 1.75rem)/1.12 var(--serif); overflow-wrap: anywhere; }
-.past-queen figcaption small { color: var(--muted); font-size: .75rem; }
+.past-queen figcaption strong {
+  color: var(--archive-ivory);
+  font: 640 clamp(1.32rem, 3.15vw, 2.7rem)/1.04 var(--sans);
+  letter-spacing: -.049em;
+  overflow-wrap: break-word;
+}
+.past-queen figcaption small { color: #e7cfcf; font: 400 .76rem/1.4 var(--sans); }
 
 .winners-gallery[data-enhanced] {
-  --portrait-width: min(71vw, 24rem, max(16rem, 49vh));
-  --portrait-gap: clamp(.65rem, 2vw, 1.65rem);
-  background: radial-gradient(ellipse at 50% 26%, #441329, #1c070e 72%);
-  color: #fff6ed;
-  border-bottom: 1px solid #b8913f66;
+  --portrait-width: min(70vw, 24rem, max(16rem, 49vh));
+  --portrait-gap: clamp(.25rem, 1vw, 1rem);
+}
+.winners-watermark {
+  position: absolute;
+  z-index: -1;
+  inset: 1.2em 0 auto;
+  color: #efba9620;
+  -webkit-text-stroke: 1px #fad09c29;
+  font: 710 clamp(6rem, 24vw, 19rem)/.7 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.11em;
+  text-indent: -.11em;
+  text-align: center;
+  pointer-events: none;
 }
 .winners-controls {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  gap: clamp(.65rem, 3.5vw, 1.55rem);
-  padding: 1.05rem .85rem .1rem;
+  gap: clamp(.35rem, 1.5vw, 1.2rem);
+  max-width: 62rem;
 }
+.winners-step, .winners-year-link { min-height: 44px; cursor: pointer; }
 .winners-step {
-  min-width: 5.2rem;
-  min-height: 44px;
-  padding: .45rem .7rem;
-  border: 1px solid #c9a170a0;
+  padding: .42rem .72rem;
+  border: 1px solid #f0d4a25e;
   border-radius: 999px;
-  background: #3e1023;
-  color: #fff4e4;
-  font: 600 .875rem/1.25 var(--sans);
-  cursor: pointer;
+  background: #1a091587;
+  color: var(--archive-ivory);
+  font: 620 .82rem/1.25 var(--sans);
 }
 .winners-step:hover { background: #6b2742; }
-.winners-count {
-  color: #f0d39e;
-  font: 600 .875rem/1.25 var(--sans);
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+.winners-years {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+  border-block: 1px solid #e7bc8c31;
 }
+.winners-years::-webkit-scrollbar, .winners-gallery[data-enhanced] .past-queen-grid::-webkit-scrollbar { display: none; }
+.winners-year-link {
+  flex: none;
+  min-width: 3.15rem;
+  padding: .4rem .48rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: #f2d5d5;
+  font: 590 .87rem/1.2 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.winners-year-link:hover { background: #f5c59414; }
+.winners-year-link[aria-current="true"] { border-color: var(--archive-gold); color: #ffe6b8; font-weight: 760; }
+.winners-year-link:focus-visible { outline-offset: -3px; }
 .winners-sr-only { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .winners-gallery[data-enhanced] .past-queen-grid {
   display: flex;
   align-items: stretch;
   width: 100%;
-  max-width: 76rem;
+  max-width: 73rem;
   gap: var(--portrait-gap);
   overflow-x: auto;
-  padding-block: 1.15rem 2.25rem;
-  /* Percentage padding resolves against the containing block. Use the capped
-     width here so the boundary portraits still center on wide screens. */
-  padding-inline: max(0px, calc((min(100%, 76rem) - var(--portrait-width)) / 2));
+  padding-block: clamp(10px, 1.5vw, 19px) .75rem;
+  padding-inline: max(0px, calc((min(100%, 73rem) - var(--portrait-width)) / 2));
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  mask-image: linear-gradient(90deg, transparent, black min(10%, 3rem), black max(90%, calc(100% - 3rem)), transparent);
+  mask-image: linear-gradient(90deg, transparent, black min(3%, 2.5rem), black max(97%, calc(100% - 2.5rem)), transparent);
 }
-.winners-gallery[data-enhanced] .past-queen-grid::-webkit-scrollbar { display: none; }
 .winners-gallery[data-enhanced] .past-queen-grid[data-repositioning] { scroll-snap-type: none; }
 .winners-gallery[data-enhanced] .past-queen-grid:focus-visible { outline-offset: -3px; }
 .winners-gallery[data-enhanced] [data-winner-slide] {
@@ -99,25 +158,22 @@
   cursor: pointer;
 }
 .winners-gallery[data-enhanced] .past-queen {
-  border-color: #96674b;
-  border-radius: clamp(11px, 2vw, 18px);
-  background: #fff5e9;
-  color: var(--ink);
-  filter: brightness(.52) saturate(.78);
-  transform: scale(.88);
-  transition: transform 240ms ease, filter 240ms ease, box-shadow 240ms ease;
+  filter: brightness(.47) saturate(.72);
+  transform: scale(.83);
+  transform-origin: center 49%;
+  transition: transform 240ms ease, filter 240ms ease;
+}
+.winners-gallery[data-enhanced] .past-queen figcaption {
+  opacity: .67;
+  transition: opacity 240ms ease;
 }
 .winners-gallery[data-enhanced] [data-in-focus] { cursor: default; }
-.winners-gallery[data-enhanced] [data-in-focus] .past-queen {
-  filter: none;
-  transform: none;
-  box-shadow: 0 1rem 2.1rem #0a020bb0, 0 0 0 1px #e5c39878;
-}
-@media (min-width: 760px) {
-  .winners-head .wrap { display: grid; grid-template-columns: 1.1fr 1fr; column-gap: 1.5rem; align-items: end; }
-  .winners-head .eyebrow { grid-column: 1 / -1; }
-  .winners-head .lede { padding-bottom: .45rem; }
+.winners-gallery[data-enhanced] [data-in-focus] .past-queen { filter: none; transform: none; }
+.winners-gallery[data-enhanced] [data-in-focus] figcaption { opacity: 1; }
+@media (max-width: 620px) {
+  .winners-archive::before { background: #b67e64; opacity: .20; mask-position: 52% 66%; mask-size: auto 48%; }
+  .winners-watermark { inset-block-start: 1.4em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .winners-gallery[data-enhanced] .past-queen { transition: none; }
+  .winners-gallery[data-enhanced] .past-queen, .winners-gallery[data-enhanced] .past-queen figcaption { transition: none; }
 }

@@ -10,7 +10,7 @@ createServer(async (incoming, outgoing) => {
   try {
     const previewUrl = new URL(incoming.url, 'http://localhost:' + port);
     if (previewUrl.pathname === '/__preview/responsive') {
-      const pages = ['/', '/about/', '/schedule/', '/apply/', '/vote/', '/winners/'];
+      const pages = ['/', '/#past-winners', '/about/', '/schedule/', '/apply/', '/vote/'];
       const page = pages.includes(previewUrl.searchParams.get('page')) ? previewUrl.searchParams.get('page') : '/';
       const width = [320, 390, 768].includes(Number(previewUrl.searchParams.get('width'))) ? Number(previewUrl.searchParams.get('width')) : 390;
       outgoing.writeHead(200, {'Content-Type': 'text/html; charset=utf-8', 'Cache-Control':'no-store'});

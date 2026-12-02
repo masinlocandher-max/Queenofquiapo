@@ -1,6 +1,6 @@
 # Past Winners gallery
 
-The public `/winners/` page shows historical titleholders from `config/past-winners.json`. It is independent of the 2027 Results page and remains visible in applications-only mode. The current archive includes the 13 titleholders supplied by FMB&CO for 2011–2020 and 2024–2026. No entries are inferred for the years not supplied.
+The homepage’s Past Winners section (`/#past-winners`) shows historical titleholders from `config/past-winners.json`. The old `/winners/` URL redirects there. The archive is independent of 2027 results and remains visible in applications-only mode. It contains the 13 titleholders supplied by FMB&CO for 2011–2020 and 2024–2026. No entries are inferred for other years.
 
 ## What each past winner needs
 
