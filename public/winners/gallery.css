@@ -51,16 +51,26 @@
   list-style-type: '';
 }
 .past-queen { height: 100%; margin: 0; text-align: center; }
+.past-queen-media {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  mask-image: linear-gradient(180deg, #000 82%, transparent 100%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
 .past-queen img {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 3 / 4;
-  object-fit: contain;
-  mask-image: radial-gradient(ellipse 68% 70% at 50% 46%, #000 68%, #000 75%, transparent 98%), linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(180deg, transparent, #000 5%, #000 88%, transparent);
-  mask-composite: intersect;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  mask-image: radial-gradient(ellipse 36% 44% at 51% 31%, #000 72%, transparent 100%), radial-gradient(ellipse 62% 55% at 50% 85%, #000 69%, transparent 100%);
 }
-.past-queen img[src$="/2026-ml-tucay.webp"] { mask: url("/winners/ml-tucay-stage-mask.svg") center / contain no-repeat; }
+.past-queen-media[data-winner-cutout] img {
+  mask: none;
+  height: auto;
+  transform: scale(1.76);
+  transform-origin: center 1%;
+}
 .past-queen figcaption { display: grid; gap: .38rem; padding: .45rem .25rem 0; }
 .past-queen-year {
   color: var(--archive-gold);
@@ -110,6 +120,19 @@
   font: 620 .82rem/1.25 var(--sans);
 }
 .winners-step:hover { background: #6b2742; }
+.winners-playback {
+  grid-column: 1 / -1;
+  justify-self: center;
+  min-height: 44px;
+  margin-block: -.15rem -.3rem;
+  padding-inline: .75rem;
+  border: 0;
+  background: transparent;
+  color: var(--archive-gold);
+  font: 600 .8rem/1.3 var(--sans);
+  cursor: pointer;
+}
+.winners-playback:hover { text-decoration: underline; text-underline-offset: .2em; }
 .winners-years {
   display: flex;
   align-items: center;

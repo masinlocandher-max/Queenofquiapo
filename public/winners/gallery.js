@@ -10,6 +10,7 @@
   const years = Array.from(timeline.querySelectorAll('[data-winners-year]'));
   const watermark = gallery.querySelector('[data-winners-watermark]');
   const status = gallery.querySelector('[data-winners-status]');
+  const playback = gallery.querySelector('[data-winners-playback]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const size = originals.length;
   const wrapSlide = original => {
@@ -30,6 +31,14 @@
   let resizeFrame = 0;
   let jumping = false;
   let selectedYear = -1;
+  let rotationTimer;
+  let onScreen = false;
+  let hovered = false;
+  let focused = false;
+  let userPaused = reduceMotion.matches;
+  let holdUntil = 0;
+  let announceMove = true;
+  const rotationDelay = 5500;
   const logicalIndex = index => (index + size - 1) % size;
   const offset = slide => {
     const card = slide.getBoundingClientRect();
@@ -94,18 +103,38 @@
       focus(index);
       centerYear();
     }
-    say();
+    if (announceMove) say();
   };
-  const go = index => {
+  const go = (index, automatic = false) => {
     if (index < 0 || index >= slides.length) return;
     if (jumping) {
-      requestAnimationFrame(() => go(index));
+      requestAnimationFrame(() => go(index, automatic));
       return;
     }
+    announceMove = !automatic;
     destination = index;
     track.scrollTo({left: offset(slides[index]), behavior: reduceMotion.matches ? 'instant' : 'smooth'});
     clearTimeout(settleTimer);
     settleTimer = setTimeout(settle, 170);
+  };
+  const canRotate = () => onScreen && !document.hidden && !hovered && !focused && !userPaused;
+  const scheduleRotation = () => {
+    clearTimeout(rotationTimer);
+    if (!canRotate()) return;
+    rotationTimer = setTimeout(() => {
+      if (!canRotate()) return;
+      go(destination - 1, true);
+      scheduleRotation();
+    }, Math.max(rotationDelay, holdUntil - Date.now()));
+  };
+  const holdRotation = () => {
+    announceMove = true;
+    holdUntil = Date.now() + 8500;
+    scheduleRotation();
+  };
+  const updatePlayback = () => {
+    playback.textContent = userPaused ? 'Play slideshow' : 'Pause slideshow';
+    scheduleRotation();
   };
 
   gallery.setAttribute('data-enhanced', '');
@@ -113,11 +142,61 @@
   gallery.querySelector('.winners-controls').hidden = false;
   watermark.hidden = false;
   jump(size);
-  gallery.querySelector('[data-winners-prev]').addEventListener('click', () => go(destination - 1));
-  gallery.querySelector('[data-winners-next]').addEventListener('click', () => go(destination + 1));
+  updatePlayback();
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting && entry.intersectionRatio >= 0.42;
+      scheduleRotation();
+    }, {threshold: [0, 0.42]}).observe(track);
+  } else {
+    onScreen = true;
+    scheduleRotation();
+  }
+  document.addEventListener('visibilitychange', scheduleRotation);
+  reduceMotion.addEventListener('change', event => {
+    if (event.matches) userPaused = true;
+    updatePlayback();
+  });
+  gallery.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = true;
+    scheduleRotation();
+  });
+  gallery.addEventListener('pointerleave', event => {
+    if (event.pointerType !== 'mouse') return;
+    hovered = false;
+    scheduleRotation();
+  });
+  gallery.addEventListener('focusin', () => {
+    focused = true;
+    scheduleRotation();
+  });
+  gallery.addEventListener('focusout', () => queueMicrotask(() => {
+    focused = gallery.contains(document.activeElement);
+    scheduleRotation();
+  }));
+  playback.addEventListener('click', () => {
+    userPaused = !userPaused;
+    if (!userPaused) {
+      focused = false;
+      holdUntil = 0;
+    }
+    updatePlayback();
+  });
+  gallery.addEventListener('pointerdown', holdRotation, {passive: true});
+  gallery.addEventListener('wheel', holdRotation, {passive: true});
+  gallery.querySelector('[data-winners-prev]').addEventListener('click', () => {
+    holdRotation();
+    go(destination - 1);
+  });
+  gallery.querySelector('[data-winners-next]').addEventListener('click', () => {
+    holdRotation();
+    go(destination + 1);
+  });
   timeline.addEventListener('click', event => {
     const button = event.target.closest('[data-winners-year]');
     if (!button) return;
+    holdRotation();
     const index = Number(button.dataset.winnersYear);
     if (Math.abs(index - active) > 2) {
       jump(index);
@@ -132,6 +211,7 @@
     const index = {ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: 1, End: size}[event.key];
     if (index === undefined) return;
     event.preventDefault();
+    holdRotation();
     go(index);
   });
   track.addEventListener('scroll', () => {

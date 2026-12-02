@@ -82,6 +82,8 @@ test('the historical archive is on the homepage and old winners links still reso
     assert.match(html, /<ol class="past-queen-grid wrap" id="winners-track"/);
     assert.match(html, /data-winners-prev aria-controls="winners-track"/);
     assert.match(html, /data-winners-next aria-controls="winners-track"/);
+    assert.match(html, /data-winners-playback aria-controls="winners-track">Pause slideshow/);
+    assert.match(html, /data-winner-cutout="full-length"><img src="\/assets\/winners\/2026-ml-tucay-transparent\.webp"/);
     assert.match(html, /src="\/winners\/gallery\.js"/);
     assert.equal([...html.matchAll(/data-winners-year="/g)].length, 13);
     assert.deepEqual([...html.matchAll(/<time datetime="(\d{4})">\d{4}<\/time> · (?:Miss Gay Quiapo|Queen of Quiapo)<\/span><strong>([^<]+)<\/strong>/g)]
@@ -99,12 +101,15 @@ test('the historical archive is on the homepage and old winners links still reso
     assert.equal(portrait.headers.get('content-type'), 'image/webp', asset);
     const bytes = Buffer.from(await portrait.arrayBuffer());
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP', asset);
+    if (asset.endsWith('2026-ml-tucay-transparent.webp')) {
+      assert.equal(bytes.toString('ascii', 12, 16), 'VP8X');
+      assert.equal(bytes[20] & 0x10, 0x10, 'ML Tucay’s WebP must carry an alpha channel');
+    }
   }
   const style = await call(main, '/winners/gallery.css');
   assert.equal(style.status, 200);
   assert.match(await style.text(), /\/assets\/quiapo-church\.webp/);
   assert.equal((await call(main, '/winners/gallery.js')).status, 200);
-  assert.equal((await call(main, '/winners/ml-tucay-stage-mask.svg')).headers.get('content-type'), 'image/svg+xml');
   for (const host of [org, judge, vote]) assert.equal((await call(host, '/winners/')).status, 404);
 });
 function limitStore(){
