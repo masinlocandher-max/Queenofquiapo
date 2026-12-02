@@ -10,6 +10,8 @@ The homepage’s Past Winners section (`/#past-winners`) shows historical titleh
 
 The build refuses to publish an entry that is missing the photo, the credit or the permission record, so an incomplete entry can never go live by accident.
 
+Portraits share a 4:5 display crop. Use `"cutout": "full-length"` for a full-length portrait with true transparency that needs to be sized to the shared stage. The slideshow starts with the latest titleholder, rotates only while visible, and provides a pause button alongside the year selector. It starts paused for visitors who prefer reduced motion.
+
 ## Asking for permission (copy and adapt)
 
 > Hi [name]! We are building a "Past queens" gallery on the official Queen of Quiapo website (queenofquiapo.com) to honor the queens who came before. May we publish your [year] [title] photo there, with your name and the photographer's credit? You can ask us to remove it at any time. Salamat po!
