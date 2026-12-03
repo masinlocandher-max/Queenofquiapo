@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#390b18">
-  <meta name="description" content="Apply for Queen of Quiapo 2027. Requirements, Terms and Conditions, and the private candidate application.">
+  <meta name="description" content="Check Queen of Quiapo 2027 application availability, screening requirements, photo samples and Application Terms.">
   <meta property="og:title" content="Apply · Queen of Quiapo">
-  <meta property="og:description" content="Requirements and the candidate application for Queen of Quiapo 2027.">
+  <meta property="og:description" content="Current application status, screening requirements and photo samples for Queen of Quiapo 2027.">
   <title>Apply · Queen of Quiapo</title>
   <link rel="icon" href="/assets/icon.png">
   <link rel="stylesheet" href="/site.css">
@@ -20,11 +20,22 @@
   <header class="page-head"><div class="wrap">
     <p class="eyebrow">Queen of Quiapo 2027 · Candidate application</p>
     <h1>Apply</h1>
-    <p class="lede">Read the requirements and Terms first. The form opens once you agree.</p>
+    <p class="lede">Check whether applications are open and review what you’ll need for screening.</p>
+    <section class="application-state" id="application-state" data-state="paused" aria-labelledby="availability-title">
+      <div>
+        <h2 id="availability-title">Online applications are currently paused</h2>
+        <p id="availability-message" role="status">New applications cannot be submitted until organizers publish the approved retention period for screening records.</p>
+        <div id="availability-pause-details">
+          <p>Eligibility and application dates will be posted here once approved. For now, you can review the requirements and photo samples below.</p>
+          <a href="/privacy/#s6">Read the Privacy Notice on record retention</a>
+        </div>
+      </div>
+      <button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button>
+    </section>
     <div class="actions">
       <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start an application</button>
       <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
-      <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>View requirements</button>
+      <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Review screening requirements</button>
       <a class="quiet-link" href="/apply/status/">Check status</a>
     </div>
   </div></header>
@@ -32,6 +43,7 @@
     <div class="application-sample-intro">
       <h2 id="photo-samples-title">Screening photo samples</h2>
       <p>Use a plain white background. Match the framing, not the model’s styling or appearance.</p>
+      <p>Use JPG, PNG or WebP. If your iPhone photo is HEIC, export a JPEG copy.</p>
     </div>
     <div class="application-sample-grid">
       <figure class="application-sample-card application-sample-card--headshot">
@@ -47,12 +59,11 @@
   <div class="wrap apply-layout">
     <div id="application">
       <noscript><p class="application-notice">Read the <a href="/terms/#application-terms">Application Terms</a>. Enable JavaScript to check availability and use the online form.</p></noscript>
-      <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
-      <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
+      <nav class="form-index" aria-label="Application sections" hidden><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
+      <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications" hidden>
       <input type="hidden" name="submissionId">
       <input type="hidden" name="termsVersion">
       <input type="hidden" name="consent">
-      <div class="application-state" id="application-state"><div><h2>Application availability</h2><p id="availability-message" role="status">Checking application availability…</p></div><button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button></div>
       <div class="journey-progress" id="journey-progress" hidden><p id="step-label" role="status"></p><progress id="step-progress" max="5" value="1" aria-label="Application progress"></progress></div>
       <p class="form-guide" id="application-guide" hidden>All fields are required unless marked optional. Keep this page open. Your answers and photos are not saved as a draft.</p>
       <p class="submit-error" id="step-error" role="alert" tabindex="-1" hidden></p>

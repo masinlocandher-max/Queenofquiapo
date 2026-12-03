@@ -216,7 +216,7 @@
     const preview = el('requirements-preview');
     preview.hidden = mayAgree;
     preview.textContent = !available
-      ? 'Applications are not open. You can read the requirements, but cannot enter information or submit.'
+      ? 'This is a read-only preview. The form and consent step are available only when applications are open.'
       : 'This is a read-only preview. No information is collected here.';
     termsContinue.disabled = !mayAgree || !agreement.checked;
   }
@@ -241,6 +241,7 @@
     form.elements.termsVersion.value = termsVersion;
     form.elements.consent.value = 'yes';
     started = true;
+    form.hidden = formIndex.hidden = false;
     formIndex.removeAttribute('aria-disabled');
     el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = false;
     el('step-next').disabled = button.disabled = false;
@@ -285,13 +286,22 @@
       return true;
     } finally { clearTimeout(timeout); }
   }
+  const availabilityPanel = el('application-state');
+  const availabilityTitle = el('availability-title'), availabilityMessage = el('availability-message');
+  const pauseTitle = availabilityTitle.textContent, pauseMessage = availabilityMessage.textContent;
+  const setAvailability = (state, title, message) => {
+    availabilityPanel.dataset.state = state;
+    availabilityTitle.textContent = title;
+    availabilityMessage.textContent = message;
+    el('availability-pause-details').hidden = state !== 'paused';
+  };
   let checking = false;
   async function checkAvailability() {
     if (checking) return;
     checking = true;
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
     available = false; button.disabled = el('step-next').disabled = true; el('availability-retry').hidden = true;
-    el('availability-message').textContent = 'Checking application availability…';
+    availabilityPanel.setAttribute('aria-busy','true');
     syncApplicationControls();
     try {
       const response = await fetch('/api/applications/availability', {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
@@ -299,16 +309,21 @@
       if (!response.ok || typeof data?.open !== 'boolean') throw Error();
       available = data.open;
       if (typeof data.screeningVenue === 'string' && data.screeningVenue.trim()) el('receipt-venue').textContent = 'Screening venue: ' + data.screeningVenue + '.';
-      const opens = formatTime(data.opensAt), closes = formatTime(data.closesAt);
-      el('availability-message').textContent = available
-        ? (closes ? 'Applications close on ' + closes + ' (Philippine time).' : 'Applications are open for screening.')
-        : (opens && new Date(data.opensAt) > new Date() ? 'Applications open on ' + opens + ' (Philippine time).' : 'Applications are not open at this time. Check the pageant schedule for updates.');
+      if (available) {
+        const closes = formatTime(data.closesAt);
+        setAvailability('open','Online applications are open',
+          'Review and agree to the Application Terms before starting.' + (closes ? ' Applications close on ' + closes + ' (Philippine time).' : ''));
+      } else {
+        // A stored window is not an announcement. Until intake opens, the published pause remains the public message.
+        setAvailability('paused',pauseTitle,pauseMessage);
+      }
       el('availability-retry').hidden = available;
     } catch {
-      el('availability-message').textContent = 'We could not check application availability. Check your connection and try again.';
+      setAvailability('paused',pauseTitle,pauseMessage);
       el('availability-retry').hidden = false;
     } finally {
       checking = false; clearTimeout(timeout);
+      availabilityPanel.removeAttribute('aria-busy');
       el('step-next').disabled = !started || sending || Boolean(pendingBody);
       button.disabled = sending || !started || (!available && !pendingBody);
       syncApplicationControls();
@@ -377,7 +392,10 @@
           error.hidden = false; error.focus(); return;
         }
         if (status === 409 && /applications are not open/i.test(result?.error || '')) {
-          available = false; syncApplicationControls(); el('availability-message').textContent = 'Applications are not open at this time. Your entries remain in this tab.'; el('availability-retry').hidden = false;
+          available = false; syncApplicationControls();
+          setAvailability('paused',pauseTitle,pauseMessage);
+          el('availability-retry').hidden = false;
+          availabilityPanel.scrollIntoView({block:'center'});
         }
         throw Error(message);
       }
@@ -409,7 +427,7 @@
     started = false; available = false;
     steps.forEach(part => { part.hidden = true; });
     el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = true;
-    receipt.hidden = true; form.hidden = formIndex.hidden = false;
+    receipt.hidden = form.hidden = formIndex.hidden = true;
     formIndex.setAttribute('aria-disabled','true');
     checkAvailability();
     el('application-state').scrollIntoView({block:'start'});

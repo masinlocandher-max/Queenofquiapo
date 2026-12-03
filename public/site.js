@@ -6,7 +6,7 @@
   const labels = {
     checking:'Checking application availability…',
     open:'Applications are open',
-    closed:'Applications are not open right now',
+    closed:'Online applications are not open',
     error:'Application availability is temporarily unavailable'
   };
   const set = state => {
