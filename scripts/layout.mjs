@@ -2,6 +2,8 @@
 // markers; the build fills them in and marks the current page, so navigation can never drift between pages.
 //
 // This release is application-only: voting, candidates, results and packages are deliberately absent from navigation.
+import {prismaticEmblem} from './brand-lockup.mjs';
+
 export const CONTACT_EMAIL = 'queenofquiapo@gmail.com';
 const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Screening schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
 
@@ -15,7 +17,7 @@ const links = (route, menu = false) => NAV.map(([href, label]) => `<a href="${hr
 export function header(route) {
   return `<a class="skip" href="#content">Skip to content</a>
 <header class="site-header"><div class="site-header__inner">
-  <a class="brand" href="/" aria-label="Queen of Quiapo, home"><img src="/assets/icon.png" alt="" width="36" height="36"><span class="brand__name">Queen of Quiapo<small>2027 · Quiapo, Manila</small></span></a>
+  <a class="brand" href="/" aria-label="Queen of Quiapo, home">${prismaticEmblem('header')}<span class="brand__name">Queen of Quiapo<small>2027 · Quiapo, Manila</small></span></a>
   <nav class="site-nav" aria-label="Main">${links(route)}</nav>
   <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" data-open="menu-dialog"><span class="menu-button__icon" aria-hidden="true"></span>Menu</button>
 </div></header>`;
@@ -23,7 +25,7 @@ export function header(route) {
 
 export function footer(route) {
   return `<footer class="site-footer"><div class="site-footer__inner">
-  <div class="site-footer__brand"><img src="/assets/icon.png" alt="" width="40" height="40"><p><strong>Queen of Quiapo 2027</strong><br>A Tribute to Faith, Tradition, and Grace</p></div>
+  <div class="site-footer__brand">${prismaticEmblem('footer')}<p><strong>Queen of Quiapo 2027</strong><br>A Tribute to Faith, Tradition, and Grace</p></div>
   <nav class="site-footer__nav" aria-label="Footer">${links(route)}</nav>
   <div class="site-footer__contact"><p><a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a><br>Barangay 306, Quiapo, Manila</p>
     <p class="site-footer__legal"><a href="/privacy/">Privacy Notice</a> · <a href="/terms/">Terms</a> · Managed by FMB&amp;CO.</p></div>

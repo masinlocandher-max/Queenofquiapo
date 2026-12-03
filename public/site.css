@@ -51,7 +51,8 @@ p{margin:0 0 1em}
 .site-header__inner{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto;min-height:68px;display:flex;align-items:center;gap:1.5rem}
 .brand{display:flex;align-items:center;gap:.7rem;min-width:0;color:#fff;text-decoration:none;margin-right:auto}
 .brand:hover{color:#fff}
-.brand img{width:36px;height:36px;flex:none;border-radius:8px}
+.prismatic-emblem{display:block;flex:none;height:auto;aspect-ratio:1536 / 773}
+.prismatic-emblem--header{width:clamp(43px,7vw,66px)}
 .brand__name{font:500 1.2rem/1.1 var(--serif);display:flex;flex-direction:column}
 .brand__name small{font:600 .68rem/1.4 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-300);margin-top:3px}
 .site-nav{display:none;gap:.2rem}
@@ -78,7 +79,7 @@ p{margin:0 0 1em}
 .site-footer__inner{width:min(100% - 2*var(--gutter),var(--wrap));margin-inline:auto;padding:40px 0 32px;display:grid;gap:28px}
 @media (min-width:860px){.site-footer__inner{grid-template-columns:1.1fr 1fr 1fr;align-items:start}}
 .site-footer__brand{display:flex;gap:.9rem;align-items:flex-start}
-.site-footer__brand img{border-radius:8px}
+.prismatic-emblem--footer{width:clamp(50px,7vw,76px);margin-top:.11rem}
 .site-footer__brand strong{font:500 1.15rem var(--serif);color:#fff}
 .site-footer__nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.1rem 1rem}
 .site-footer__nav a,.site-footer a{color:#f2e3e4;text-decoration:none;min-height:40px;display:inline-flex;align-items:center}

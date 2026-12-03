@@ -10,7 +10,7 @@ test('the homepage includes the credited transparent portrait without changing t
   const response = await get('/');
   assert.equal(response.status,200);
   const html = await response.text();
-  const hero = html.split('<section class="date-strip"')[0];
+  const hero = html.match(/<section class="home-hero home-hero--reigning"[\s\S]+?<\/section>/)?.[0];
   assert.match(hero, /ML Tucay/);
   assert.match(hero, /Queen of Quiapo Universe 2026/);
   assert.match(hero, /ml-tucay-hero-alpha-540\.webp\s+540w/);
@@ -18,6 +18,23 @@ test('the homepage includes the credited transparent portrait without changing t
   assert.match(hero, /href="\/apply\/"[^>]*data-intake-label-open="Start an application"/);
   assert.match(hero, /href="\/apply\/status\/"/);
   assert.equal((await get('/vote/')).status,302);
+});
+
+test('the branded, borderless winners gallery is the next homepage chapter after the hero', async () => {
+  const html = await (await get('/')).text();
+  assert.match(html, /<section class="home-hero home-hero--reigning"[\s\S]+?<\/section>\s*<section id="past-winners"/);
+  for (const placement of ['header', 'archive', 'footer']) {
+    assert.match(html, new RegExp('prismatic-emblem--' + placement + '[^>]+viewBox="0 111 1536 773"'));
+  }
+  assert.match(html, /data-winner-crop="trim-border"[^>]*><img src="\/assets\/winners\/2012-ivy-mei\.webp"/);
+  assert.match(html, /data-winner-cutout="full-length"[^>]*><img src="\/assets\/winners\/2026-ml-tucay-transparent\.webp"/);
+  assert.doesNotMatch(html, /data-winners-watermark/);
+  const css = await (await get('/winners/gallery.css')).text();
+  assert.match(css, /\.past-queen-media\s*\{\s*aspect-ratio: 4 \/ 5/);
+  assert.doesNotMatch(css.match(/\.past-queen img\s*\{[^}]+\}/)[0], /mask|filter/);
+  const mark = await get('/assets/quiapo-prismatic-emblem.webp');
+  assert.equal(mark.headers.get('content-type'), 'image/webp');
+  assert.ok((await mark.arrayBuffer()).byteLength < 18000);
 });
 
 test('both responsive portrait files have actual WebP alpha and bounded weights', async () => {
