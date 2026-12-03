@@ -1,0 +1,172 @@
+/* The same fabric gives the public homepage and portrait archive one visual thread. */
+.page-home {
+  --qoq-fabric: url("/assets/winners-satin-stage.webp");
+  --qoq-catchlights:
+    radial-gradient(circle 5px at 12% 17%, #ffedc9 .8px, #d6924977 1.8px, transparent 5px),
+    radial-gradient(circle 3px at 16% 29%, #fbd497 1px, transparent 3px),
+    radial-gradient(circle 6px at 25% 72%, #fff2cf 1px, #e9a65381 2px, transparent 6px),
+    radial-gradient(circle 3px at 31% 64%, #e7a76fb8 1px, transparent 3px),
+    radial-gradient(circle 4px at 39% 88%, #ffe0ad 1px, transparent 4px),
+    radial-gradient(circle 3px at 61% 79%, #fbe2ac9c 1px, transparent 3px),
+    radial-gradient(circle 5px at 72% 71%, #ffdfaf 1px, #dd975f75 2px, transparent 5px),
+    radial-gradient(circle 4px at 81% 39%, #ffe8bd .9px, transparent 4px),
+    radial-gradient(circle 6px at 90% 21%, #fff4da 1px, #e5bb767f 2px, transparent 6px),
+    radial-gradient(circle 3px at 92% 49%, #f5c47fba 1px, transparent 3px),
+    radial-gradient(circle 4px at 86% 85%, #f7ca97 1px, transparent 4px);
+}
+
+/* Narrow, feathered crops join the hero’s text and portrait across the grid. */
+.home-hero--reigning .home-reign-grid { isolation: isolate; }
+.home-hero--reigning .home-reign-grid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--qoq-catchlights);
+  pointer-events: none;
+  opacity: .72;
+}
+.home-hero--reigning .home-reign-copy { position: relative; }
+.home-hero--reigning .home-reign-copy::after {
+  content: "";
+  position: absolute;
+  inset: calc(100% - .15rem) 4% auto;
+  height: clamp(25px, 7vw, 51px);
+  z-index: -1;
+  background: var(--qoq-fabric) center 91% / 108% auto no-repeat;
+  mask-image: radial-gradient(ellipse 55% 50%, #000 23%, transparent 100%);
+  opacity: .78;
+  pointer-events: none;
+}
+@media (min-width: 820px) {
+  .home-hero--reigning .home-reign-copy::after { content: none; }
+  .home-hero--reigning .home-reign-grid::after {
+    content: "";
+    position: absolute;
+    inset: 9% auto 4% 43.5%;
+    width: clamp(4rem, 10vw, 9rem);
+    z-index: -1;
+    background: var(--qoq-fabric) 88% 75% / auto 115% no-repeat;
+    mask-image: radial-gradient(ellipse 48% 58%, #000 24%, transparent 100%);
+    transform: rotate(-13deg);
+    opacity: .77;
+    pointer-events: none;
+  }
+}
+
+/* The horizontal seams remain light enough for the application information. */
+.home-fabric-chapter {
+  position: relative;
+  isolation: isolate;
+  padding-block-start: clamp(48px, 7vw, 86px);
+}
+.home-fabric-chapter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(34px, 5vw, 64px);
+  background: var(--qoq-fabric) center 89% / max(100%, 42rem) auto no-repeat;
+  mask-image: linear-gradient(180deg, #000 0%, #000c 26%, transparent 100%),
+    linear-gradient(90deg, transparent, #000 17%, #000 78%, transparent);
+  mask-composite: intersect;
+  opacity: .8;
+  pointer-events: none;
+}
+.home-fabric-chapter--story::before { transform: scaleX(-1); background-position: center 97%; }
+.home-fabric-columns, .home-fabric-columns > :nth-child(2) { position: relative; isolation: isolate; }
+.home-fabric-columns > :nth-child(2)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -.9rem 8% auto;
+  height: 1.35rem;
+  background: var(--qoq-fabric) 55% 92% / 100% auto no-repeat;
+  mask-image: radial-gradient(ellipse 54% 49%, #000 19%, transparent 100%);
+  opacity: .51;
+  pointer-events: none;
+}
+.home-fabric-columns--dates > :nth-child(2)::before { inset-block-start: -.7rem; opacity: .81; }
+@media (min-width: 760px) {
+  .home-fabric-columns--dates > :nth-child(2)::before {
+    inset: 8% auto 10% -1.85rem;
+    width: 3.7rem;
+    height: auto;
+    background-position: 91% 80%;
+    background-size: auto 170%;
+  }
+}
+@media (min-width: 860px) {
+  .split.home-fabric-columns { --qoq-split-gap: clamp(24px, 5vw, 64px); }
+  .split.home-fabric-columns > :nth-child(2)::before {
+    inset: 0 auto 0 calc(-1 * var(--qoq-split-gap) * .89);
+    width: calc(var(--qoq-split-gap) * .85);
+    height: auto;
+    background-position: 91% 76%;
+    background-size: auto 112%;
+    opacity: .64;
+  }
+}
+
+/* A continuous sheer-over-satin set, with small gold reflections on the folds. */
+.winners-archive { background: #1a080f; }
+.winners-archive::after {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image:
+    linear-gradient(180deg, #1d091944 0%, #1c0c1450 39%, #2409161a 73%, #19070dc7 100%),
+    radial-gradient(ellipse at 50% 50%, #331930db, #2c10226b 49%, transparent 73%),
+    var(--qoq-fabric);
+  background-position: center;
+  background-size: 100% 100%, 100% 100%, cover;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.winners-archive::before {
+  background: linear-gradient(180deg, #fff0c5b5, #daa06cb8 66%, #9b473f75);
+  opacity: .22;
+}
+.winners-head h2 { text-shadow: 0 3px 22px #17050d, 0 0 31px #eabc6851; }
+.winners-gallery::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--qoq-catchlights);
+  opacity: .76;
+  pointer-events: none;
+}
+.winners-watermark { -webkit-text-stroke: 1px #ffdcaf54; }
+.winners-gallery[data-enhanced] [data-winner-slide] { position: relative; }
+.winners-gallery[data-enhanced] [data-winner-slide]::after {
+  --qoq-seam-width: clamp(2.1rem, 6vw, 5.35rem);
+  content: "";
+  position: absolute;
+  inset-block: 7% 16%;
+  inset-inline-end: calc((var(--portrait-gap) + var(--qoq-seam-width)) / -2);
+  width: var(--qoq-seam-width);
+  background: var(--qoq-fabric) 94% 77% / auto 113% no-repeat;
+  mask-image: radial-gradient(ellipse 48% 56%, #000 24%, transparent 100%);
+  transform: rotate(-8deg);
+  opacity: .72;
+  pointer-events: none;
+}
+.winners-gallery[data-enhanced] [data-winner-slide]:nth-child(even)::after {
+  background-position: 5% 80%;
+  transform: scaleX(-1) rotate(-6deg);
+}
+.winners-gallery[data-enhanced] .past-queen { position: relative; z-index: 1; }
+@media (max-width: 620px) {
+  .winners-archive::after { background-size: 100% 100%; background-position: center; }
+  .winners-archive::before { opacity: .23; }
+  .winners-gallery[data-enhanced] [data-winner-slide]::after { inset-block: 8% 12%; opacity: .65; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .winners-gallery::before { animation: qoq-fabric-glint 8s ease-in-out infinite alternate; }
+}
+@keyframes qoq-fabric-glint {
+  from { opacity: .48; }
+  to { opacity: .96; }
+}
