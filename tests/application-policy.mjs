@@ -65,7 +65,6 @@ test('Apply leads with the pause and keeps the form gated until availability and
   assert.ok(availability);
   assert.doesNotMatch(availability, /data\.opensAt|setAvailability\('(closed|scheduled)'/);
   assert.match(availability, /if \(available\)[\s\S]*?else \{[\s\S]*?setAvailability\('paused',pauseTitle,pauseMessage\)/);
-  assert.match(read('public/index.html'), /data-intake-label-open="Start an application">Review screening requirements<\/a>/);
   assert.match(html, /photo is HEIC, export a JPEG copy/);
 });
 

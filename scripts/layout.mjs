@@ -1,15 +1,14 @@
 // One header, menu and footer for every public page. Pages carry <!-- site:header --> and <!-- site:footer -->
 // markers; the build fills them in and marks the current page, so navigation can never drift between pages.
 //
-// This release is application-only: voting, candidates, results and packages are deliberately absent from navigation.
+// Public navigation showcases the pageant. Existing receipts can still link directly to status and withdrawal.
 import {prismaticEmblem} from './brand-lockup.mjs';
 
 export const CONTACT_EMAIL = 'queenofquiapo@gmail.com';
-const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Screening schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
+const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Screening schedule']];
 
 function current(route, href) {
   if (href === '/') return route === '/';
-  if (href === '/apply/') return route === '/apply/';
   return route.startsWith(href);
 }
 const links = (route, menu = false) => NAV.map(([href, label]) => `<a href="${href}"${current(route, href) ? ' aria-current="page"' : ''}${menu && href.startsWith('/#') ? ' data-close' : ''}>${label}</a>`).join('');

@@ -80,8 +80,8 @@ test('the historical archive is on the homepage and old winners links still reso
     const html = await response.text();
     assert.match(html, /<section id="past-winners" class="winners-archive"/);
     assert.match(html, /<ol class="past-queen-grid wrap" id="winners-track"/);
-    assert.match(html, /data-winners-prev aria-controls="winners-track"/);
-    assert.match(html, /data-winners-next aria-controls="winners-track"/);
+    assert.doesNotMatch(html, /data-winners-prev|data-winners-next/);
+    assert.match(html, /id="winners-track-help">Swipe to browse/);
     assert.match(html, /data-winners-playback aria-controls="winners-track">Pause slideshow/);
     assert.match(html, /class="past-queen-media"><img src="\/assets\/winners\/2026-ml-tucay\.webp"/);
     assert.match(html, /src="\/winners\/gallery\.js"/);

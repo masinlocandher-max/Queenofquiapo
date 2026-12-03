@@ -15,7 +15,20 @@
     radial-gradient(circle 4px at 86% 85%, #f7ca97 1px, transparent 4px);
 }
 
-/* Narrow, feathered crops join the hero’s text and portrait across the grid. */
+/* All chapters share one satin backdrop; edge lighting fades into the next section. */
+.page-home main {
+  color: #fff2e8;
+  background:
+    linear-gradient(180deg, #27050f 0%, #210b169e 20%, #200a14c2 55%, #200a1496 84%, var(--maroon-900) 100%),
+    var(--qoq-fabric) center / 100% 100% no-repeat #210a15;
+}
+.page-home .home-hero--reigning { background: transparent; }
+.page-home .home-hero--reigning::before {
+  mask-image: linear-gradient(180deg, #000 0 79%, transparent 100%);
+}
+.page-home .site-footer { margin-top: 0; }
+
+/* Narrow, feathered folds join the hero’s text and portrait across the grid. */
 .home-hero--reigning .home-reign-grid { isolation: isolate; }
 .home-hero--reigning .home-reign-grid::before {
   content: "";
@@ -54,26 +67,24 @@
   }
 }
 
-/* The horizontal seams remain light enough for the application information. */
+/* Dates and editorial columns are open on the same fabric instead of separate panels. */
+.page-home .date-strip,
+.page-home .date-strip__item + .date-strip__item,
+.page-home .home-fabric-chapter { border: 0; background: transparent; }
+.page-home .date-strip { padding-block: .8rem; }
+.page-home .home-fabric-chapter .eyebrow,
+.page-home .home-fabric-chapter .steps li::before { color: #f2d2a6; }
+.page-home .home-fabric-chapter :is(h2, h3),
+.page-home .notices > h2 { color: #fff2e8; }
+.page-home .home-fabric-chapter :is(.muted, .steps p) { color: #eddbd7; }
+.page-home .home-fabric-chapter .steps li { border: 0; padding-block: .75rem; }
+.page-home .qoq-anthem { background: transparent; }
+.page-home .notices article { color: var(--ink); }
 .home-fabric-chapter {
   position: relative;
   isolation: isolate;
   padding-block-start: clamp(48px, 7vw, 86px);
 }
-.home-fabric-chapter::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 auto;
-  height: clamp(34px, 5vw, 64px);
-  background: var(--qoq-fabric) center 89% / max(100%, 42rem) auto no-repeat;
-  mask-image: linear-gradient(180deg, #000 0%, #000c 26%, transparent 100%),
-    linear-gradient(90deg, transparent, #000 17%, #000 78%, transparent);
-  mask-composite: intersect;
-  opacity: .8;
-  pointer-events: none;
-}
-.home-fabric-chapter--story::before { transform: scaleX(-1); background-position: center 97%; }
 .home-fabric-columns, .home-fabric-columns > :nth-child(2) { position: relative; isolation: isolate; }
 .home-fabric-columns > :nth-child(2)::before {
   content: "";
@@ -83,10 +94,10 @@
   height: 1.35rem;
   background: var(--qoq-fabric) 55% 92% / 100% auto no-repeat;
   mask-image: radial-gradient(ellipse 54% 49%, #000 19%, transparent 100%);
-  opacity: .51;
+  opacity: .47;
   pointer-events: none;
 }
-.home-fabric-columns--dates > :nth-child(2)::before { inset-block-start: -.7rem; opacity: .81; }
+.home-fabric-columns--dates > :nth-child(2)::before { inset-block-start: -.7rem; opacity: .6; }
 @media (min-width: 760px) {
   .home-fabric-columns--dates > :nth-child(2)::before {
     inset: 8% auto 10% -1.85rem;
@@ -109,7 +120,7 @@
 }
 
 /* A continuous sheer-over-satin set, with small gold reflections on the folds. */
-.winners-archive { background: #1a080f; }
+.winners-archive { background: transparent; }
 .winners-archive::after {
   content: "";
   position: absolute;
@@ -122,6 +133,7 @@
   background-position: center;
   background-size: 100% 100%, 100% 100%, cover;
   background-repeat: no-repeat;
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 83%, transparent);
   pointer-events: none;
 }
 .winners-archive::before {
@@ -138,29 +150,9 @@
   opacity: .26;
   pointer-events: none;
 }
-.winners-gallery[data-enhanced] [data-winner-slide] { position: relative; }
-.winners-gallery[data-enhanced] [data-winner-slide]::after {
-  --qoq-seam-width: clamp(.8rem, 2.4vw, 2.2rem);
-  content: "";
-  position: absolute;
-  inset-block: 7% 16%;
-  inset-inline-end: calc((var(--portrait-gap) + var(--qoq-seam-width)) / -2);
-  width: var(--qoq-seam-width);
-  background: var(--qoq-fabric) 94% 77% / auto 113% no-repeat;
-  mask-image: radial-gradient(ellipse 48% 56%, #000 24%, transparent 100%);
-  transform: rotate(-8deg);
-  opacity: .38;
-  pointer-events: none;
-}
-.winners-gallery[data-enhanced] [data-winner-slide]:nth-child(even)::after {
-  background-position: 5% 80%;
-  transform: scaleX(-1) rotate(-6deg);
-}
-.winners-gallery[data-enhanced] .past-queen { position: relative; z-index: 1; }
 @media (max-width: 620px) {
   .winners-archive::after { background-size: 100% 100%; background-position: center; }
   .winners-archive::before { opacity: .15; }
-  .winners-gallery[data-enhanced] [data-winner-slide]::after { inset-block: 8% 12%; opacity: .32; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .winners-gallery::before { animation: qoq-fabric-glint 8s ease-in-out infinite alternate; }

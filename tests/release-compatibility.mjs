@@ -10,7 +10,8 @@ test('the public layout and route gates survive the feature merge', async () => 
   const read=(host,p='/')=>worker.fetch(new Request(host+p),{QOQ_PUBLIC_VOTING_ENABLED:'yes'});
   const home=await read(main); assert.equal(home.status,200); assert.equal(home.headers.get('strict-transport-security'),'max-age=31536000');
   const homeMarkup=await home.text();
-  assert.match(homeMarkup, /href="\/apply\//);
+  assert.doesNotMatch(homeMarkup, /href="\/apply\//);
+  assert.match(homeMarkup, /href="\/schedule\//);
   assert.doesNotMatch(homeMarkup, /id="store-packages"/);
   assert.equal((await read(main,'/assets/voting-gems.webp')).status,404);
   const rules=await (await read(main,'/voting-rules/')).text();
