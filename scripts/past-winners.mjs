@@ -29,8 +29,6 @@ export async function validateWinners(entries, publicDir) {
       problems.push(where + ': permission must record who agreed to publication and the date, e.g. {"by": "The winner, in writing", "date": "2026-12-01"}');
     }
     if (entry.focus !== undefined && !/^(top|center|bottom)$/.test(entry.focus)) problems.push(where + ': focus must be top, center or bottom');
-    if (entry.cutout !== undefined && entry.cutout !== 'full-length') problems.push(where + ': cutout must be full-length if supplied');
-    if (entry.crop !== undefined && entry.crop !== 'trim-border') problems.push(where + ': crop must be trim-border if supplied');
     const key = entry.year + '|' + String(entry.title).toLowerCase();
     if (seen.has(key)) problems.push(where + ': another entry already has this year and title'); seen.add(key);
     if (!PHOTO.test(entry.photo || '')) { problems.push(where + ': photo must be a file name like 2016-alexis.webp in public/assets/winners/'); continue; }
@@ -47,7 +45,7 @@ export function renderWinners(entries) {
   if (!entries.length) return '';
   const cards = entries.map(entry => `
         <li data-winner-slide><figure class="past-queen">
-            <div class="past-queen-media"${entry.cutout === 'full-length' ? ' data-winner-cutout="full-length"' : ''}${entry.crop === 'trim-border' ? ' data-winner-crop="trim-border"' : ''}><img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}></div>
+            <div class="past-queen-media"><img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}></div>
             <figcaption><span class="past-queen-year"><time datetime="${escapeHtml(entry.year)}">${escapeHtml(entry.year)}</time> · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Portrait · ${escapeHtml(entry.credit.trim())}</small></figcaption>
         </figure></li>`).join('');
   const timeline = entries.map((entry, i) =>

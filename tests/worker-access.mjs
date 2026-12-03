@@ -83,7 +83,7 @@ test('the historical archive is on the homepage and old winners links still reso
     assert.match(html, /data-winners-prev aria-controls="winners-track"/);
     assert.match(html, /data-winners-next aria-controls="winners-track"/);
     assert.match(html, /data-winners-playback aria-controls="winners-track">Pause slideshow/);
-    assert.match(html, /data-winner-cutout="full-length"><img src="\/assets\/winners\/2026-ml-tucay-transparent\.webp"/);
+    assert.match(html, /class="past-queen-media"><img src="\/assets\/winners\/2026-ml-tucay\.webp"/);
     assert.match(html, /src="\/winners\/gallery\.js"/);
     assert.equal([...html.matchAll(/data-winners-year="/g)].length, 13);
     assert.deepEqual([...html.matchAll(/<time datetime="(\d{4})">\d{4}<\/time> · (?:Miss Gay Quiapo|Queen of Quiapo)<\/span><strong>([^<]+)<\/strong>/g)]
