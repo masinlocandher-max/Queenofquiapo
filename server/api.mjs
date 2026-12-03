@@ -309,13 +309,14 @@ const APPLICANT_STAGES = {submitted:'received', under_review:'review', correctio
 async function applicantStatus(request, env) {
   requireSameOrigin(request);
   const input = await smallJson(request);
-  const reference = typeof input.reference === 'string' ? input.reference.trim().toUpperCase() : '';
+  const reference = typeof input.reference === 'string' ? input.reference.trim() : '';
   const email = typeof input.email === 'string' ? input.email.trim().toLowerCase() : '';
   const notFound = 'No application matches that reference number and email address. Check both and try again.';
-  if (!REFERENCE.test(reference) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) reject(404, notFound);
+  if (!/^QOQ-[A-F0-9]{16}$/i.test(reference) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) reject(404, notFound);
+  const canonicalReference = reference.toUpperCase();
   const legacy = env.QOQ_INTAKE_BACKEND === 'legacy';
-  const row = legacy ? await intakeRpc(env,'details',{reference})
-    : await qoqRpc(env,'qoq_intake_2027',{p_action:'status',p_data:{reference,email}});
+  const row = legacy ? await intakeRpc(env,'details',{reference:canonicalReference})
+    : await qoqRpc(env,'qoq_intake_2027',{p_action:'status',p_data:{reference:canonicalReference,email}});
   if (!row.reference || (legacy && String(row.email || '').toLowerCase()!==email)) reject(404,notFound);
   return json({reference: row.reference, submittedAt: row.submittedAt, stage: APPLICANT_STAGES[row.status] || 'received'});
 }

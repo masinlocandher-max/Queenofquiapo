@@ -11,6 +11,7 @@
   <link rel="icon" href="/assets/icon.png">
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/application-samples.css">
+  <link rel="stylesheet" href="/application-status.css">
   <script src="/script.js" defer></script>
   <script src="/apply/status.js" defer></script>
 </head>
@@ -26,14 +27,18 @@
     <section class="panel" aria-labelledby="check-title">
       <h2 id="check-title">Look up your application</h2>
       <form id="status-form" class="field-grid" method="post" novalidate>
-        <div>
+        <div class="status-field">
           <label for="status-reference">Reference number</label>
-          <input id="status-reference" name="reference" type="text" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="status-reference-hint" placeholder="QOQ-…">
-          <small class="reference-hint" id="status-reference-hint">Paste the full reference from your receipt, including QOQ-.</small>
+          <input id="status-reference" name="reference" type="text" required maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="status-reference-help">
+          <p class="status-field-help" id="status-reference-help">Copy the full reference from your receipt, including QOQ-.</p>
         </div>
-        <label>Email address you applied with<input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email"></label>
+        <div class="status-field">
+          <label for="status-email">Email address you applied with</label>
+          <input id="status-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" autocapitalize="none" spellcheck="false">
+        </div>
         <div class="wide"><button class="pearl" type="submit" id="status-submit">Check status</button></div>
       </form>
+      <p id="status-progress" class="status-progress" role="status"></p>
       <p id="status-error" class="submit-error" role="alert" tabindex="-1" hidden></p>
       <div class="receipt status-result" id="status-result" hidden aria-live="polite">
         <p class="eyebrow" id="result-ref"></p>

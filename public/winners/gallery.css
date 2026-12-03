@@ -52,23 +52,35 @@
 }
 .past-queen { height: 100%; margin: 0; text-align: center; }
 .past-queen-media {
+  --portrait-scale: 1;
+  position: relative;
   aspect-ratio: 4 / 5;
   overflow: hidden;
-  mask-image: linear-gradient(180deg, #000 82%, transparent 100%), linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
-  mask-composite: intersect;
+  mask-image: radial-gradient(ellipse 66% 65% at 50% 47%, #000 56%, #000e 69%, #0005 89%, transparent 100%);
 }
+.past-queen-media[data-winner-framing="closer"] { --portrait-scale: 1.075; }
+.past-queen-media[data-winner-framing="wider"] { --portrait-scale: .96; }
 .past-queen img {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 98%;
+  margin-block-start: 2%;
   object-fit: cover;
   object-position: center top;
-  mask-image: radial-gradient(ellipse 36% 44% at 51% 31%, #000 72%, transparent 100%), radial-gradient(ellipse 62% 55% at 50% 85%, #000 69%, transparent 100%);
+  transform: scale(var(--portrait-scale));
+  transform-origin: center top;
+  mask-image:
+    radial-gradient(ellipse 22% 25% at 50% 16%, #000 62%, #000c 73%, transparent 100%),
+    radial-gradient(ellipse 43% 40% at 50% 47%, #000 60%, #000d 73%, transparent 100%),
+    radial-gradient(ellipse 60% 49% at 50% 80%, #000 58%, #000b 72%, transparent 100%);
+}
+.past-queen-media[data-winner-cutout] {
+  mask-image: linear-gradient(180deg, #000 72%, #000c 83%, transparent 100%);
 }
 .past-queen-media[data-winner-cutout] img {
   mask: none;
   height: auto;
-  transform: scale(1.76);
+  transform: scale(1.72);
   transform-origin: center 1%;
 }
 .past-queen figcaption { display: grid; gap: .38rem; padding: .45rem .25rem 0; }
@@ -87,7 +99,7 @@
 .past-queen figcaption small { color: #e7cfcf; font: 400 .76rem/1.4 var(--sans); }
 
 .winners-gallery[data-enhanced] {
-  --portrait-width: min(70vw, 24rem, max(16rem, 49vh));
+  --portrait-width: min(70vw, 25rem, max(16rem, 51vh));
   --portrait-gap: clamp(.25rem, 1vw, 1rem);
 }
 .winners-watermark {
@@ -133,6 +145,7 @@
   cursor: pointer;
 }
 .winners-playback:hover { text-decoration: underline; text-underline-offset: .2em; }
+.winners-playback:disabled { cursor: default; text-decoration: none; }
 .winners-years {
   display: flex;
   align-items: center;
@@ -166,11 +179,17 @@
   gap: var(--portrait-gap);
   overflow-x: auto;
   padding-block: clamp(10px, 1.5vw, 19px) .75rem;
-  padding-inline: max(0px, calc((min(100%, 73rem) - var(--portrait-width)) / 2));
+  padding-inline: 0;
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   mask-image: linear-gradient(90deg, transparent, black min(3%, 2.5rem), black max(97%, calc(100% - 2.5rem)), transparent);
+}
+.winners-gallery[data-enhanced] .past-queen-grid::before,
+.winners-gallery[data-enhanced] .past-queen-grid::after {
+  content: "";
+  /* Flex spacers keep the end targets centered in engines that differ on overflowing padding. */
+  flex: 0 0 max(0px, calc((100% - var(--portrait-width)) / 2 - var(--portrait-gap)));
 }
 .winners-gallery[data-enhanced] .past-queen-grid[data-repositioning] { scroll-snap-type: none; }
 .winners-gallery[data-enhanced] .past-queen-grid:focus-visible { outline-offset: -3px; }
@@ -181,22 +200,27 @@
   cursor: pointer;
 }
 .winners-gallery[data-enhanced] .past-queen {
-  filter: brightness(.47) saturate(.72);
-  transform: scale(.83);
-  transform-origin: center 49%;
-  transition: transform 240ms ease, filter 240ms ease;
+  transform: scale(.86);
+  transform-origin: center 39%;
+  transition: transform 240ms ease;
 }
-.winners-gallery[data-enhanced] .past-queen figcaption {
-  opacity: .67;
-  transition: opacity 240ms ease;
+.winners-gallery[data-enhanced] .past-queen-media {
+  filter: brightness(.68) saturate(.82) drop-shadow(0 .5rem .8rem #11050d9c);
+  transition: filter 240ms ease;
 }
+.winners-gallery[data-enhanced] .past-queen figcaption { text-shadow: 0 2px 10px #140610; }
 .winners-gallery[data-enhanced] [data-in-focus] { cursor: default; }
-.winners-gallery[data-enhanced] [data-in-focus] .past-queen { filter: none; transform: none; }
-.winners-gallery[data-enhanced] [data-in-focus] figcaption { opacity: 1; }
+.winners-gallery[data-enhanced] [data-in-focus] .past-queen { transform: none; }
+.winners-gallery[data-enhanced] [data-in-focus] .past-queen-media {
+  filter: drop-shadow(0 .55rem 1rem #15060d75);
+}
 @media (max-width: 620px) {
   .winners-archive::before { background: #b67e64; opacity: .20; mask-position: 52% 66%; mask-size: auto 48%; }
   .winners-watermark { inset-block-start: 1.4em; }
+  .winners-gallery[data-enhanced] { --portrait-width: min(66vw, 25rem, max(16rem, 51vh)); }
+  .winners-gallery[data-enhanced] .past-queen { transform: scale(.91); }
+  .winners-gallery[data-enhanced] [data-in-focus] .past-queen { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .winners-gallery[data-enhanced] .past-queen, .winners-gallery[data-enhanced] .past-queen figcaption { transition: none; }
+  .winners-gallery[data-enhanced] .past-queen, .winners-gallery[data-enhanced] .past-queen-media { transition: none; }
 }

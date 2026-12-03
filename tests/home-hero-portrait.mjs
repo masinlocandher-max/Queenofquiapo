@@ -6,7 +6,7 @@ const publicUrl = 'https://www.queenofquiapo.com';
 const get = path => worker.fetch(new Request(publicUrl + path), {});
 const portrait = '/assets/ml-tucay-hero-alpha';
 
-test('the homepage includes the credited transparent portrait without changing the application action', async () => {
+test('the homepage preserves the credited transparent portrait and uses a safe default application action', async () => {
   const response = await get('/');
   assert.equal(response.status,200);
   const html = await response.text();
@@ -15,7 +15,7 @@ test('the homepage includes the credited transparent portrait without changing t
   assert.match(hero, /Queen of Quiapo Universe 2026/);
   assert.match(hero, /ml-tucay-hero-alpha-540\.webp\s+540w/);
   assert.match(hero, /ml-tucay-hero-alpha\.webp\s+900w/);
-  assert.match(hero, /href="\/apply\/"[^>]*data-intake-label-open="Start an application"/);
+  assert.match(hero, /href="\/apply\/#requirements"[^>]*data-intake-label-open="Start an application"[^>]*data-intake-href-open="\/apply\/">View requirements/);
   assert.match(hero, /href="\/apply\/status\/"/);
   assert.equal((await get('/vote/')).status,302);
 });

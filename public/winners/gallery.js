@@ -13,33 +13,38 @@
   const playback = gallery.querySelector('[data-winners-playback]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const size = originals.length;
+  const cloneCount = 2;
   const wrapSlide = original => {
     const clone = original.cloneNode(true);
     clone.setAttribute('aria-hidden', 'true');
     return clone;
   };
-  const before = wrapSlide(originals[size - 1]);
-  const after = wrapSlide(originals[0]);
-  track.prepend(before);
-  track.append(after);
-  const slides = [before, ...originals, after];
+  // A second copy on each end keeps both neighbors present while crossing the loop.
+  const before = originals.slice(-cloneCount).map(wrapSlide);
+  const after = originals.slice(0, cloneCount).map(wrapSlide);
+  track.prepend(...before);
+  track.append(...after);
+  const slides = [...before, ...originals, ...after];
 
-  let active = size;
-  let destination = size;
+  const latest = cloneCount + size - 1;
+  let active = latest;
+  let destination = latest;
   let frame = 0;
   let settleTimer;
   let resizeFrame = 0;
-  let jumping = false;
+  let repositionFrame = 0;
   let selectedYear = -1;
   let rotationTimer;
   let onScreen = false;
   let hovered = false;
-  let focused = false;
   let userPaused = reduceMotion.matches;
+  let explicitlyPlaying = false;
+  let automaticMove = false;
   let holdUntil = 0;
   let announceMove = true;
   const rotationDelay = 5500;
-  const logicalIndex = index => (index + size - 1) % size;
+  const logicalIndex = index => ((index - cloneCount) % size + size) % size;
+  const realIndex = index => logicalIndex(index) + cloneCount;
   const offset = slide => {
     const card = slide.getBoundingClientRect();
     const viewport = track.getBoundingClientRect();
@@ -67,7 +72,7 @@
   const centerYear = () => {
     const button = years[selectedYear].getBoundingClientRect();
     const rail = timeline.getBoundingClientRect();
-    timeline.scrollTo({left: timeline.scrollLeft + button.left + button.width / 2 - rail.left - rail.width / 2, behavior: 'instant'});
+    timeline.scrollTo({left: timeline.scrollLeft + button.left + button.width / 2 - rail.left - rail.width / 2, behavior: 'auto'});
   };
   const nearest = () => {
     let index = 0;
@@ -82,22 +87,26 @@
     return index;
   };
   const jump = index => {
-    jumping = true;
+    clearTimeout(settleTimer);
+    cancelAnimationFrame(frame);
+    frame = 0;
+    cancelAnimationFrame(repositionFrame);
     track.setAttribute('data-repositioning', '');
     track.scrollLeft = offset(slides[index]);
     destination = index;
     focus(index);
     centerYear();
-    requestAnimationFrame(() => {
+    repositionFrame = requestAnimationFrame(() => {
+      repositionFrame = 0;
       track.removeAttribute('data-repositioning');
-      jumping = false;
     });
   };
   const settle = () => {
-    if (jumping) return;
+    if (repositionFrame) return;
     clearTimeout(settleTimer);
+    automaticMove = false;
     const index = nearest();
-    if (index === 0 || index === size + 1) jump(logicalIndex(index) + 1);
+    if (index !== realIndex(index)) jump(realIndex(index));
     else {
       destination = index;
       focus(index);
@@ -106,18 +115,30 @@
     if (announceMove) say();
   };
   const go = (index, automatic = false) => {
-    if (index < 0 || index >= slides.length) return;
-    if (jumping) {
+    if (!Number.isInteger(index)) return;
+    if (index < 0 || index >= slides.length) index = realIndex(index);
+    if (repositionFrame) {
       requestAnimationFrame(() => go(index, automatic));
       return;
     }
+    if (automatic && !canRotate()) return;
+    automaticMove = automatic;
     announceMove = !automatic;
+    if (reduceMotion.matches || Math.abs(index - active) > 2) {
+      jump(realIndex(index));
+      if (announceMove) say();
+      return;
+    }
     destination = index;
-    track.scrollTo({left: offset(slides[index]), behavior: reduceMotion.matches ? 'instant' : 'smooth'});
+    track.scrollTo({left: offset(slides[index]), behavior: 'smooth'});
     clearTimeout(settleTimer);
     settleTimer = setTimeout(settle, 170);
   };
-  const canRotate = () => onScreen && !document.hidden && !hovered && !focused && !userPaused;
+  const canRotate = () => {
+    const target = document.activeElement;
+    const focused = gallery.contains(target) && !(target === playback && explicitlyPlaying);
+    return onScreen && !document.hidden && !hovered && !focused && !userPaused && !reduceMotion.matches;
+  };
   const scheduleRotation = () => {
     clearTimeout(rotationTimer);
     if (!canRotate()) return;
@@ -133,7 +154,12 @@
     scheduleRotation();
   };
   const updatePlayback = () => {
-    playback.textContent = userPaused ? 'Play slideshow' : 'Pause slideshow';
+    playback.disabled = reduceMotion.matches;
+    playback.textContent = reduceMotion.matches ? 'Slideshow off (reduced motion)' : userPaused ? 'Play slideshow' : 'Pause slideshow';
+    if ((userPaused || reduceMotion.matches) && automaticMove) {
+      automaticMove = false;
+      jump(realIndex(nearest()));
+    }
     scheduleRotation();
   };
 
@@ -141,7 +167,7 @@
   track.tabIndex = 0;
   gallery.querySelector('.winners-controls').hidden = false;
   watermark.hidden = false;
-  jump(size);
+  jump(latest);
   updatePlayback();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -153,34 +179,32 @@
     scheduleRotation();
   }
   document.addEventListener('visibilitychange', scheduleRotation);
-  reduceMotion.addEventListener('change', event => {
-    if (event.matches) userPaused = true;
+  const motionChanged = event => {
+    if (event.matches) {
+      userPaused = true;
+      explicitlyPlaying = false;
+    }
     updatePlayback();
-  });
-  gallery.addEventListener('pointerenter', event => {
+  };
+  if (reduceMotion.addEventListener) reduceMotion.addEventListener('change', motionChanged);
+  else reduceMotion.addListener(motionChanged);
+  track.addEventListener('pointerenter', event => {
     if (event.pointerType !== 'mouse') return;
     hovered = true;
     scheduleRotation();
   });
-  gallery.addEventListener('pointerleave', event => {
+  track.addEventListener('pointerleave', event => {
     if (event.pointerType !== 'mouse') return;
     hovered = false;
     scheduleRotation();
   });
-  gallery.addEventListener('focusin', () => {
-    focused = true;
-    scheduleRotation();
-  });
-  gallery.addEventListener('focusout', () => queueMicrotask(() => {
-    focused = gallery.contains(document.activeElement);
-    scheduleRotation();
-  }));
+  gallery.addEventListener('focusin', scheduleRotation);
+  gallery.addEventListener('focusout', () => queueMicrotask(scheduleRotation));
   playback.addEventListener('click', () => {
+    if (reduceMotion.matches) return;
     userPaused = !userPaused;
-    if (!userPaused) {
-      focused = false;
-      holdUntil = 0;
-    }
+    explicitlyPlaying = !userPaused;
+    if (explicitlyPlaying) holdUntil = 0;
     updatePlayback();
   });
   gallery.addEventListener('pointerdown', holdRotation, {passive: true});
@@ -197,25 +221,24 @@
     const button = event.target.closest('[data-winners-year]');
     if (!button) return;
     holdRotation();
-    const index = Number(button.dataset.winnersYear);
-    if (Math.abs(index - active) > 2) {
-      jump(index);
-      say();
-    } else go(index);
+    go(Number(button.dataset.winnersYear) + cloneCount - 1);
   });
   track.addEventListener('click', event => {
     const index = slides.indexOf(event.target.closest('[data-winner-slide]'));
-    if (index !== active) go(index);
+    if (index >= 0 && index !== active) {
+      holdRotation();
+      go(index);
+    }
   });
   track.addEventListener('keydown', event => {
-    const index = {ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: 1, End: size}[event.key];
-    if (index === undefined) return;
+    const index = {ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: cloneCount, End: latest}[event.key];
+    if (!Number.isInteger(index)) return;
     event.preventDefault();
     holdRotation();
     go(index);
   });
   track.addEventListener('scroll', () => {
-    if (jumping) return;
+    if (repositionFrame) return;
     if (!frame) frame = requestAnimationFrame(() => {
       frame = 0;
       const index = nearest();
@@ -225,8 +248,10 @@
     settleTimer = setTimeout(settle, 170);
   }, {passive: true});
   if ('onscrollend' in track) track.addEventListener('scrollend', settle);
-  new ResizeObserver(() => {
+  const onResize = () => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => jump(logicalIndex(active) + 1));
-  }).observe(track);
+    resizeFrame = requestAnimationFrame(() => jump(realIndex(destination)));
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(onResize).observe(track);
+  else window.addEventListener('resize', onResize);
 })();

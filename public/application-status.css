@@ -1,0 +1,29 @@
+/* Status lookup keeps the two fields visually equal and independent of withdrawal. */
+#status-form { grid-template-columns: minmax(0, 1fr); }
+#status-form .status-field { min-width: 0; }
+#status-form input {
+  min-height: 50px;
+  width: 100%;
+  border-color: #93766d;
+}
+#status-form input:focus-visible,
+.page-status #status-submit:focus-visible,
+.page-status #status-error:focus-visible,
+.page-status #result-title:focus-visible {
+  outline: 3px solid var(--maroon-700);
+  outline-offset: 3px;
+}
+#status-submit[aria-disabled="true"] { cursor: wait; }
+.status-field-help {
+  margin: .35rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
+.status-progress {
+  color: var(--maroon-700);
+  margin: .75rem 0 0;
+}
+.status-progress:empty { margin: 0; }
+@media (min-width: 700px) {
+  #status-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

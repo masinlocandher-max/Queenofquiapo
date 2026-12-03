@@ -8,9 +8,9 @@ function supabaseOrigin(env) {
   if(url.protocol!=='https:'||!/^[-a-z0-9]+\.supabase\.co$/.test(url.hostname)||url.username||url.password||url.port||url.pathname!=='/'||url.search||url.hash)throw new Error('Invalid service origin');
   return url.origin;
 }
-async function qoqRpc(env,name,parameters) {
+async function qoqRpc(env,name,parameters,signal) {
   if(!env.QOQ_SUPABASE_URL||!env.QOQ_PUBLISHABLE_KEY||!env.QOQ_SERVER_SECRET) reject(503,'Pageant operations are temporarily unavailable.');
-  const result=await fetch(supabaseOrigin(env)+'/rest/v1/rpc/'+name,{redirect:'manual',
+  const result=await fetch(supabaseOrigin(env)+'/rest/v1/rpc/'+name,{redirect:'manual',signal,
     method:'POST',headers:{'Content-Type':'application/json',apikey:env.QOQ_PUBLISHABLE_KEY},
     body:JSON.stringify({...parameters,p_secret:env.QOQ_SERVER_SECRET})
   });

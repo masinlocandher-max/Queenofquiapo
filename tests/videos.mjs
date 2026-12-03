@@ -7,7 +7,6 @@ import {join} from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {validateVideos, renderVideos, videoSections} from '../scripts/videos.mjs';
 
-const edition = JSON.parse(await readFile(new URL('../config/edition.json', import.meta.url), 'utf8'));
 const base = JSON.parse(await readFile(new URL('../config/videos.json', import.meta.url), 'utf8'));
 const jpeg = Buffer.from([255, 216, 255, 224, ...Array(40).fill(7), 255, 217]);
 async function site(t, files = {}) {
@@ -23,17 +22,17 @@ const hosted = {src: 'https://media.example.org/qoq-2027-screening.mp4', poster:
 test('the committed configuration publishes no video and no social link yet', async () => {
   assert.equal(base.instagram, null);
   for (const video of Object.values(base.videos)) assert.equal(video.src, null);
-  assert.deepEqual(renderVideos(await validateVideos(base, '/nonexistent'), edition), {});
+  assert.deepEqual(renderVideos(await validateVideos(base, '/nonexistent')), {});
 });
 
 test('the screening announcement renders from the edition record, with venue and captions handled', async t => {
   const root = await site(t, {'screening-poster.jpg': jpeg, 'screening.vtt': Buffer.from('WEBVTT\n')});
   const config = withVideo('screening', {...hosted, captions: 'screening.vtt', duration: '0:45'});
-  const html = renderVideos(await validateVideos(config, join(root, 'public')), edition).screening;
+  const html = renderVideos(await validateVideos(config, join(root, 'public'))).screening;
   assert.match(html, /<video class="qoq-video__player" src="https:\/\/media\.example\.org\/qoq-2027-screening\.mp4" poster="\/assets\/video\/screening-poster\.jpg" preload="none" playsinline controls/);
   assert.match(html, /<track kind="captions" src="\/assets\/video\/screening\.vtt"/);
-  assert.match(html, /Official Screening<\/strong> · January 4, 2027 · 3:00–9:00 PM/);          // from config/edition.json, not typed by hand
-  assert.match(html, /<span data-screening-venue>Venue to be announced<\/span>/);
+  assert.match(html, /Official Screening<\/strong> · <!-- event:screening-long-date --> · <!-- event:screening-window -->/);
+  assert.match(html, /<!-- event:screening-video-venue -->/); // Filled by the same Worker renderer as the Schedule page.
   assert.match(html, /0:45/);
   assert.ok(!html.includes('instagram'));
 });
@@ -42,7 +41,7 @@ test('the lyric video renders on brand, escapes every text, and links Instagram 
   const root = await site(t, {'anthem-poster.jpg': jpeg});
   const config = withVideo('anthem', {src: 'https://media.example.org/queen-of-quiapo-lyric-video.mp4', poster: 'anthem-poster.jpg', subtitle: 'Featuring <b>the queens</b> of Quiapo.'},
     {instagram: 'https://www.instagram.com/queenofquiapo'});
-  const html = renderVideos(await validateVideos(config, join(root, 'public')), edition).anthem;
+  const html = renderVideos(await validateVideos(config, join(root, 'public'))).anthem;
   assert.match(html, /<h2 id="anthem-title">Queen of Quiapo<\/h2>/);
   assert.match(html, /<em>Written by<\/em> FMB/); assert.match(html, /One night\. One crown\./);
   assert.match(html, /Featuring &lt;b&gt;the queens&lt;\/b&gt;/);

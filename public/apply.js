@@ -1,3 +1,5 @@
+import {setupApplicationAvailability} from './site.js';
+
 (() => {
   'use strict';
   const el = id => document.getElementById(id);
@@ -14,24 +16,25 @@
   const requirements = el('application-requirements'), requirementsForm = el('requirements-form');
   const agreement = el('requirements-agreement'), termsContinue = el('requirements-continue');
   const startApplication = el('application-start'), readRequirements = el('application-requirements-read'), resumeApplication = el('application-resume');
+  const canShowRequirements = typeof requirements.showModal === 'function';
   let requirementsTrigger = null, agreementMode = false;
   const termsVersion = 'screening-2027-v2';
-  const screeningDate = '2027-01-04', earliestBirthDate = '1900-01-01';
+  const birthInput = el('birth-date'), screeningDate = birthInput.max, earliestBirthDate = birthInput.min;
+  const screeningLabel = new Intl.DateTimeFormat('en-PH',{dateStyle:'long',timeZone:'Asia/Manila'}).format(new Date(screeningDate+'T00:00:00+08:00'));
   const manilaCalendar = new Intl.DateTimeFormat('en-PH',{year:'numeric',month:'2-digit',day:'2-digit',timeZone:'Asia/Manila'});
   const todayParts = Object.fromEntries(manilaCalendar.formatToParts().map(part => [part.type,part.value]));
   const today = [todayParts.year,todayParts.month,todayParts.day].join('-');
   const birthLimit = today < screeningDate ? today : screeningDate;
-  const birthInput = el('birth-date');
   birthInput.max = birthLimit;
   function ageAtScreening(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value < earliestBirthDate || value > birthLimit) return null;
     const born = new Date(value + 'T00:00:00Z');
     if (!Number.isFinite(born.getTime()) || born.toISOString().slice(0,10) !== value) return null;
-    return 2027 - Number(value.slice(0,4)) - (value.slice(5) > '01-04' ? 1 : 0);
+    return Number(screeningDate.slice(0,4)) - Number(value.slice(0,4)) - (value.slice(5) > screeningDate.slice(5) ? 1 : 0);
   }
   function showAge() {
     const age = ageAtScreening(birthInput.value);
-    el('screening-age').textContent = age === null ? 'Age is calculated on January 4, 2027, the screening date.' : 'Age on January 4, 2027: ' + age + ' years.';
+    el('screening-age').textContent = age === null ? 'Age is calculated on ' + screeningLabel + ', the screening date.' : 'Age on ' + screeningLabel + ': ' + age + ' years.';
   }
   birthInput.addEventListener('input',showAge);
   birthInput.addEventListener('change',showAge);
@@ -69,9 +72,12 @@
     el(input.id + '-error').textContent = message;
   }
   async function preparePhoto(file) {
-    if (!file.size || file.size > 40*1024*1024) throw Error('Choose a non-empty photo under 40 MB.');
+    if (!file.size || file.size > 40*1024*1024) throw Error('Choose a non-empty photo, up to 40 MB.');
+    if (/^image\/hei[cf](?:-sequence)?$/i.test(file.type) || /\.hei[cf]$/i.test(file.name)) {
+      throw Error('HEIC and HEIF are not accepted. Export the image as JPEG, then select the new file. See iPhone conversion steps above.');
+    }
     if (file.type ? !acceptedTypes.includes(file.type) : !/\.(jpe?g|png|webp)$/i.test(file.name)) {
-      throw Error('Choose a JPG, PNG or WebP photo. On iPhone, export an HEIC photo as JPEG first.');
+      throw Error('Choose a JPG, PNG or WebP photo.');
     }
     let image, imageUrl;
     try {
@@ -208,16 +214,13 @@
   formIndex.setAttribute('aria-disabled','true');
 
   function syncApplicationControls() {
-    startApplication.hidden = !available || started || !receipt.hidden || !el('withdrawn').hidden;
-    resumeApplication.hidden = !started || !receipt.hidden || !el('withdrawn').hidden;
-    readRequirements.hidden = false;
+    startApplication.hidden = !canShowRequirements || !available || started || !receipt.hidden || !el('withdrawn').hidden;
+    resumeApplication.hidden = !available || !started || !receipt.hidden || !el('withdrawn').hidden;
     const mayAgree = agreementMode && available && !started && receipt.hidden && el('withdrawn').hidden;
     el('requirements-consent-area').hidden = !mayAgree;
     const preview = el('requirements-preview');
     preview.hidden = mayAgree;
-    preview.textContent = !available
-      ? 'This is a read-only preview. The form and consent step are available only when applications are open.'
-      : 'This is a read-only preview. No information is collected here.';
+    preview.textContent = 'This is a read-only preview. No information is collected here.';
     termsContinue.disabled = !mayAgree || !agreement.checked;
   }
   function openRequirements(trigger, canAgree) {
@@ -231,7 +234,11 @@
     requirements.scrollTop = 0;
     el('requirements-title').focus({preventScroll:true});
   }
-  readRequirements.addEventListener('click', () => openRequirements(readRequirements,false));
+  if (canShowRequirements) {
+    readRequirements.setAttribute('aria-haspopup','dialog');
+    readRequirements.setAttribute('aria-controls',requirements.id);
+    readRequirements.addEventListener('click', event => { event.preventDefault(); openRequirements(readRequirements,false); });
+  }
   startApplication.addEventListener('click', () => { if (available && !started && receipt.hidden) openRequirements(startApplication,true); });
   el('requirements-close').addEventListener('click', () => requirements.close());
   agreement.addEventListener('change',syncApplicationControls);
@@ -286,58 +293,23 @@
       return true;
     } finally { clearTimeout(timeout); }
   }
-  const availabilityPanel = el('application-state');
-  const availabilityTitle = el('availability-title'), availabilityMessage = el('availability-message');
-  const pauseTitle = availabilityTitle.textContent, pauseMessage = availabilityMessage.textContent;
-  const setAvailability = (state, title, message) => {
-    availabilityPanel.dataset.state = state;
-    availabilityTitle.textContent = title;
-    availabilityMessage.textContent = message;
-    el('availability-pause-details').hidden = state !== 'paused';
-  };
-  let checking = false;
-  async function checkAvailability() {
-    if (checking) return;
-    checking = true;
-    const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 15000);
-    available = false; button.disabled = el('step-next').disabled = true; el('availability-retry').hidden = true;
-    availabilityPanel.setAttribute('aria-busy','true');
-    syncApplicationControls();
-    try {
-      const response = await fetch('/api/applications/availability', {credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
-      const data = await response.json();
-      if (!response.ok || typeof data?.open !== 'boolean') throw Error();
-      available = data.open;
-      if (typeof data.screeningVenue === 'string' && data.screeningVenue.trim()) el('receipt-venue').textContent = 'Screening venue: ' + data.screeningVenue + '.';
-      if (available) {
-        const closes = formatTime(data.closesAt);
-        setAvailability('open','Online applications are open',
-          'Review and agree to the Application Terms before starting.' + (closes ? ' Applications close on ' + closes + ' (Philippine time).' : ''));
-      } else {
-        // A stored window is not an announcement. Until intake opens, the published pause remains the public message.
-        setAvailability('paused',pauseTitle,pauseMessage);
-      }
-      el('availability-retry').hidden = available;
-    } catch {
-      setAvailability('paused',pauseTitle,pauseMessage);
-      el('availability-retry').hidden = false;
-    } finally {
-      checking = false; clearTimeout(timeout);
-      availabilityPanel.removeAttribute('aria-busy');
-      el('step-next').disabled = !started || sending || Boolean(pendingBody);
-      button.disabled = sending || !started || (!available && !pendingBody);
-      syncApplicationControls();
+  const availability = setupApplicationAvailability(el('application-state'), (state, data) => {
+    available = state === 'open';
+    if (typeof data?.screeningVenue === 'string' && data.screeningVenue.trim()) {
+      el('receipt-venue').textContent = 'Screening venue: ' + data.screeningVenue.trim() + '.';
     }
-  }
-  el('availability-retry').addEventListener('click', checkAvailability);
+    el('step-next').disabled = state === 'checking' || !started || sending || Boolean(pendingBody);
+    button.disabled = sending || !started || (!available && !pendingBody);
+    syncApplicationControls();
+  });
   const earlier = tab.get(savedReceipt);
   if (referencePattern.test(earlier?.reference || '') && uuid.test(earlier?.key || '')) {
     submissionToken = earlier.key;
     showReceipt(earlier,'',false);
-    checkAvailability();
   } else if (uuid.test(savedToken || '')) {
-    recoverReceipt().catch(() => false).finally(checkAvailability);
-  } else checkAvailability();
+    recoverReceipt().catch(() => false);
+  }
+  availability.check();
   function lock(locked) {
     steps.forEach(part => { part.disabled = locked; });
     el('step-back').disabled = el('step-next').disabled = locked;
@@ -392,10 +364,7 @@
           error.hidden = false; error.focus(); return;
         }
         if (status === 409 && /applications are not open/i.test(result?.error || '')) {
-          available = false; syncApplicationControls();
-          setAvailability('paused',pauseTitle,pauseMessage);
-          el('availability-retry').hidden = false;
-          availabilityPanel.scrollIntoView({block:'center'});
+          availability.setState('closed', null, 'New applications are not being accepted. Your entries remain in this tab.');
         }
         throw Error(message);
       }
@@ -429,7 +398,7 @@
     el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = true;
     receipt.hidden = form.hidden = formIndex.hidden = true;
     formIndex.setAttribute('aria-disabled','true');
-    checkAvailability();
+    availability.check();
     el('application-state').scrollIntoView({block:'start'});
   });
   el('withdraw-key-copy').addEventListener('click', async () => {

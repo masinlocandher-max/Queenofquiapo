@@ -79,14 +79,17 @@
   color:#f0dcd1;
   font:400 clamp(.9375rem,2.1vw,1.075rem)/1.6 var(--sans);
 }
-.home-reign-copy .home-availability {margin:0 auto .76rem}
+.home-reign-copy .home-availability {margin:0 auto}
+.home-reign-copy .intake-info {max-width:39ch;margin:.35rem auto .6rem;color:#f0dcd1;font:400 .9rem/1.5 var(--sans)}
+.home-availability button.home-reign-status-link {background:transparent;border:0;cursor:pointer}
 .home-reign-copy .intake-note {
   gap:.45rem;
+  margin:0;
   padding:.3rem .62rem;
   border-color:#eed0bd42;
   background:#25050e40;
   color:var(--reign-cream);
-  font:550 .8125rem/1.45 var(--sans);
+  font:600 .9rem/1.45 var(--sans);
 }
 .home-reign-copy .intake-note::before {
   width:.375rem;
@@ -94,7 +97,7 @@
   flex:none;
   background:#e8c59f;
 }
-.home-reign-copy .intake-note[data-state=open]::before {background:#9cd7a3}
+.home-availability[data-state=open] .intake-note::before {background:#9cd7a3}
 .home-reign-actions {
   display:flex;
   flex-wrap:wrap;
@@ -203,7 +206,7 @@
   .home-reign-copy .home-reign-edition {justify-content:flex-start}
   .home-reign-copy .home-brand-title {margin-bottom:1.38rem}
   .home-reign-copy .home-logo {width:min(100%,24.5rem)}
-  .home-reign-copy :is(.home-logo,.home-theme,.home-reign-lede,.home-availability) {margin-inline:0}
+  .home-reign-copy :is(.home-logo,.home-theme,.home-reign-lede,.home-availability,.intake-info) {margin-inline:0}
   .home-reign-copy .home-theme {font-size:clamp(1.85rem,4.23vw,3.25rem)}
   .home-reign-copy .home-reign-lede {margin-top:.82rem}
   .home-reign-actions {justify-content:flex-start}

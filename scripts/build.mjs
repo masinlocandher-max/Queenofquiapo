@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import {pastWinnersSection} from './past-winners.mjs';
 import {videoSections} from './videos.mjs';
 import {applyLayout} from './layout.mjs';
+import {addCanonical} from './discoverability.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const source=join(root,'public');
@@ -37,15 +38,17 @@ for (const [name, marker] of [['screening', '/schedule/index.html'], ['anthem', 
 for (const [url, asset] of Object.entries(assets)) {
   if (!url.endsWith('.html')) continue;
   const route = url.replace(/index\.html$/, '');
-  asset[1] = applyLayout(route, asset[1]);
+  asset[1] = addCanonical(route, applyLayout(route, asset[1]));
   if (asset[1].includes('<!-- site:')) throw Error(url + ' has an unfilled layout marker');
 }
 const api=await readFile(join(root,'server/api.mjs'),'utf8');
-const helpers=(await Promise.all(['storage','competition','payments','access','application-email'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');
+const helpers=(await Promise.all(['storage','competition','payments','access','application-email','event-schedule'].map(name=>readFile(join(root,'server',name+'.mjs'),'utf8')))).join('\n');
+const edition=JSON.parse(await readFile(join(root,'config/edition.json'),'utf8'));
+for (const name of ['screening','coronation']) assets['/'+name+'.ics']=[types['.ics'],'',true];
 const router=await readFile(join(root,'server/worker.mjs'),'utf8');
 if(!api.includes('function handleApi('))throw Error('Missing application API handler');
 await mkdir(join(root,'dist/server'),{recursive:true});
 await mkdir(join(root,'dist/.openai'),{recursive:true});
-await writeFile(join(root,'dist/server/index.js'),api+'\n'+helpers+'\nconst pageAssets='+JSON.stringify(assets)+';\n'+router);
+await writeFile(join(root,'dist/server/index.js'),api+'\n'+helpers+'\nconst publishedEdition='+JSON.stringify(edition)+';\nconst pageAssets='+JSON.stringify(assets)+';\n'+router);
 await cp(join(root,'.openai/hosting.json'),join(root,'dist/.openai/hosting.json'));
 console.log('Built pageant Worker with '+Object.keys(assets).length+' public assets.');

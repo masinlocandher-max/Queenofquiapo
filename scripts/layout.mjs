@@ -3,7 +3,7 @@
 //
 // This release is application-only: voting, candidates, results and packages are deliberately absent from navigation.
 export const CONTACT_EMAIL = 'queenofquiapo@gmail.com';
-const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Screening schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
+const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Event Schedule'], ['/apply/status/', 'Check status'], ['/apply/', 'Application']];
 
 function current(route, href) {
   if (href === '/') return route === '/';

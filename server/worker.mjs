@@ -105,6 +105,11 @@ export default {
     }
     if(type.startsWith('text/calendar'))headers['Content-Disposition']='attachment; filename="'+key.split('/').pop()+'"';
     let body=request.method==='HEAD'?null:text?value:Uint8Array.from(atob(value),c=>c.charCodeAt(0));
+    if(request.method==='GET' && ['/index.html','/schedule/index.html','/screening.ics','/coronation.ics'].includes(key)){
+      const edition=await eventSchedule(env);
+      body=type.startsWith('text/calendar')?eventCalendar(edition,key==='/screening.ics'?'screening':'coronation'):renderEventDetails(body,edition);
+    }
+    if(body && key==='/apply/index.html')body=renderEventDetails(body,publishedEdition);
     if(body && type.startsWith('text/html') && publicArea && !section){
       body=body.replace(unpublishedLink,'');
       if(!votingVisible)body=body.replace(fanSection,'').replace(fanLink,'');
