@@ -61,6 +61,10 @@ test('Apply leads with the pause and keeps the form gated until availability and
   assert.match(html, /<form id="candidate-form"[^>]*\bhidden>/);
   assert.match(html, /<button[^>]*id="application-start"[^>]*\bhidden>/);
   assert.match(script, /!available \|\| !agreementMode \|\| !agreement\.checked[\s\S]*?form\.hidden = formIndex\.hidden = false/);
+  const availability = script.match(/async function checkAvailability\(\) \{[\s\S]+?(?=\n  \})/)?.[0];
+  assert.ok(availability);
+  assert.doesNotMatch(availability, /data\.opensAt|setAvailability\('(closed|scheduled)'/);
+  assert.match(availability, /if \(available\)[\s\S]*?else \{[\s\S]*?setAvailability\('paused',pauseTitle,pauseMessage\)/);
   assert.match(read('public/index.html'), /data-intake-label-open="Start an application">Review screening requirements<\/a>/);
   assert.match(html, /photo is HEIC, export a JPEG copy/);
 });

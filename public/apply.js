@@ -309,20 +309,17 @@
       if (!response.ok || typeof data?.open !== 'boolean') throw Error();
       available = data.open;
       if (typeof data.screeningVenue === 'string' && data.screeningVenue.trim()) el('receipt-venue').textContent = 'Screening venue: ' + data.screeningVenue + '.';
-      const opens = formatTime(data.opensAt), closes = formatTime(data.closesAt);
       if (available) {
+        const closes = formatTime(data.closesAt);
         setAvailability('open','Online applications are open',
           'Review and agree to the Application Terms before starting.' + (closes ? ' Applications close on ' + closes + ' (Philippine time).' : ''));
-      } else if (opens && new Date(data.opensAt) > new Date()) {
-        setAvailability('scheduled','Online applications are not yet open','Applications are scheduled to open on ' + opens + ' (Philippine time).');
-      } else if (closes && new Date(data.closesAt) <= new Date()) {
-        setAvailability('closed','Online applications are closed','New submissions are no longer accepted. You can still check the status of an existing application.');
       } else {
+        // A stored window is not an announcement. Until intake opens, the published pause remains the public message.
         setAvailability('paused',pauseTitle,pauseMessage);
       }
       el('availability-retry').hidden = available;
     } catch {
-      setAvailability('unavailable','Application status could not be checked','The online form is unavailable in this tab. You can still review the requirements and photo samples, or check again.');
+      setAvailability('paused',pauseTitle,pauseMessage);
       el('availability-retry').hidden = false;
     } finally {
       checking = false; clearTimeout(timeout);
@@ -396,7 +393,7 @@
         }
         if (status === 409 && /applications are not open/i.test(result?.error || '')) {
           available = false; syncApplicationControls();
-          setAvailability('closed','Online applications are not open','Nothing was submitted. Your entries remain in this tab.');
+          setAvailability('paused',pauseTitle,pauseMessage);
           el('availability-retry').hidden = false;
           availabilityPanel.scrollIntoView({block:'center'});
         }
