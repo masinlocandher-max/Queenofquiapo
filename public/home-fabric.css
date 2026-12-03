@@ -116,8 +116,8 @@
   z-index: -2;
   inset: 0;
   background-image:
-    linear-gradient(180deg, #1d091944 0%, #1c0c1450 39%, #2409161a 73%, #19070dc7 100%),
-    radial-gradient(ellipse at 50% 50%, #331930db, #2c10226b 49%, transparent 73%),
+    linear-gradient(180deg, #1d091965 0%, #170b14a6 48%, #260b1b9c 78%, #19070ddb 100%),
+    radial-gradient(ellipse at 50% 51%, #281520 18%, #291522e8 42%, transparent 78%),
     var(--qoq-fabric);
   background-position: center;
   background-size: 100% 100%, 100% 100%, cover;
@@ -126,22 +126,21 @@
 }
 .winners-archive::before {
   background: linear-gradient(180deg, #fff0c5b5, #daa06cb8 66%, #9b473f75);
-  opacity: .22;
+  opacity: .13;
 }
-.winners-head h2 { text-shadow: 0 3px 22px #17050d, 0 0 31px #eabc6851; }
+.winners-head h2 { text-shadow: 0 2px 15px #17050d; }
 .winners-gallery::before {
   content: "";
   position: absolute;
   z-index: -1;
   inset: 0;
   background: var(--qoq-catchlights);
-  opacity: .76;
+  opacity: .26;
   pointer-events: none;
 }
-.winners-watermark { -webkit-text-stroke: 1px #ffdcaf54; }
 .winners-gallery[data-enhanced] [data-winner-slide] { position: relative; }
 .winners-gallery[data-enhanced] [data-winner-slide]::after {
-  --qoq-seam-width: clamp(2.1rem, 6vw, 5.35rem);
+  --qoq-seam-width: clamp(.8rem, 2.4vw, 2.2rem);
   content: "";
   position: absolute;
   inset-block: 7% 16%;
@@ -150,7 +149,7 @@
   background: var(--qoq-fabric) 94% 77% / auto 113% no-repeat;
   mask-image: radial-gradient(ellipse 48% 56%, #000 24%, transparent 100%);
   transform: rotate(-8deg);
-  opacity: .72;
+  opacity: .38;
   pointer-events: none;
 }
 .winners-gallery[data-enhanced] [data-winner-slide]:nth-child(even)::after {
@@ -160,13 +159,13 @@
 .winners-gallery[data-enhanced] .past-queen { position: relative; z-index: 1; }
 @media (max-width: 620px) {
   .winners-archive::after { background-size: 100% 100%; background-position: center; }
-  .winners-archive::before { opacity: .23; }
-  .winners-gallery[data-enhanced] [data-winner-slide]::after { inset-block: 8% 12%; opacity: .65; }
+  .winners-archive::before { opacity: .15; }
+  .winners-gallery[data-enhanced] [data-winner-slide]::after { inset-block: 8% 12%; opacity: .32; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .winners-gallery::before { animation: qoq-fabric-glint 8s ease-in-out infinite alternate; }
 }
 @keyframes qoq-fabric-glint {
-  from { opacity: .48; }
-  to { opacity: .96; }
+  from { opacity: .20; }
+  to { opacity: .36; }
 }

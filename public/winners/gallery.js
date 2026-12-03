@@ -8,7 +8,6 @@
 
   const timeline = gallery.querySelector('.winners-years');
   const years = Array.from(timeline.querySelectorAll('[data-winners-year]'));
-  const watermark = gallery.querySelector('[data-winners-watermark]');
   const status = gallery.querySelector('[data-winners-status]');
   const playback = gallery.querySelector('[data-winners-playback]');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -50,12 +49,10 @@
     active = index;
     slides[active].setAttribute('data-in-focus', '');
     const logical = logicalIndex(active);
-    const year = originals[logical].querySelector('time').textContent;
     if (logical !== selectedYear) {
       years[selectedYear]?.removeAttribute('aria-current');
       const selected = years[logical];
       selected.setAttribute('aria-current', 'true');
-      watermark.textContent = year;
       selectedYear = logical;
     }
   };
@@ -140,7 +137,6 @@
   gallery.setAttribute('data-enhanced', '');
   track.tabIndex = 0;
   gallery.querySelector('.winners-controls').hidden = false;
-  watermark.hidden = false;
   jump(size);
   updatePlayback();
   if ('IntersectionObserver' in window) {

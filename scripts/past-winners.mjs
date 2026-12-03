@@ -4,6 +4,7 @@
 // publication approval and when. With no entries, no gallery is rendered.
 import {readFile, stat} from 'node:fs/promises';
 import {join} from 'node:path';
+import {prismaticEmblem} from './brand-lockup.mjs';
 
 const MAX_PHOTO_BYTES = 600 * 1024;   // keeps the About page quick on mobile data
 const PHOTO = /^[a-z0-9][a-z0-9-]{0,80}\.(webp|jpe?g|png)$/;
@@ -29,6 +30,7 @@ export async function validateWinners(entries, publicDir) {
     }
     if (entry.focus !== undefined && !/^(top|center|bottom)$/.test(entry.focus)) problems.push(where + ': focus must be top, center or bottom');
     if (entry.cutout !== undefined && entry.cutout !== 'full-length') problems.push(where + ': cutout must be full-length if supplied');
+    if (entry.crop !== undefined && entry.crop !== 'trim-border') problems.push(where + ': crop must be trim-border if supplied');
     const key = entry.year + '|' + String(entry.title).toLowerCase();
     if (seen.has(key)) problems.push(where + ': another entry already has this year and title'); seen.add(key);
     if (!PHOTO.test(entry.photo || '')) { problems.push(where + ': photo must be a file name like 2016-alexis.webp in public/assets/winners/'); continue; }
@@ -45,7 +47,7 @@ export function renderWinners(entries) {
   if (!entries.length) return '';
   const cards = entries.map(entry => `
         <li data-winner-slide><figure class="past-queen">
-            <div class="past-queen-media"${entry.cutout === 'full-length' ? ' data-winner-cutout="full-length"' : ''}><img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}></div>
+            <div class="past-queen-media"${entry.cutout === 'full-length' ? ' data-winner-cutout="full-length"' : ''}${entry.crop === 'trim-border' ? ' data-winner-crop="trim-border"' : ''}><img src="/assets/winners/${escapeHtml(entry.photo)}" alt="${escapeHtml(entry.alt.trim())}" width="600" height="800" loading="lazy" decoding="async"${entry.focus && entry.focus !== 'center' ? ` style="object-position:center ${entry.focus}"` : ''}></div>
             <figcaption><span class="past-queen-year"><time datetime="${escapeHtml(entry.year)}">${escapeHtml(entry.year)}</time> · ${escapeHtml(entry.title.trim())}</span><strong>${escapeHtml(entry.name.trim())}</strong><small>Portrait · ${escapeHtml(entry.credit.trim())}</small></figcaption>
         </figure></li>`).join('');
   const timeline = entries.map((entry, i) =>
@@ -53,12 +55,12 @@ export function renderWinners(entries) {
   return `
     <section id="past-winners" class="winners-archive" aria-labelledby="winners-heading">
       <header class="winners-head wrap">
+        ${prismaticEmblem('archive')}
         <p class="winners-kicker">Past Winners</p>
         <h2 id="winners-heading">The crown, through time</h2>
         <p class="winners-intro">From Miss Gay Quiapo to Queen of Quiapo, meet the women who carried the crown.</p>
       </header>
       <div class="winners-gallery">
-        <span class="winners-watermark" data-winners-watermark aria-hidden="true" hidden></span>
         <div class="winners-controls wrap" hidden>
           <button class="winners-step" type="button" data-winners-prev aria-controls="winners-track">Previous</button>
           <div class="winners-years" role="group" aria-label="Jump to a year">${timeline}</div>

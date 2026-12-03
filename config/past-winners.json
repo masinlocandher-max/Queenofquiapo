@@ -16,7 +16,8 @@
     "title": "Miss Gay Quiapo",
     "name": "Ivy Mei",
     "photo": "2012-ivy-mei.webp",
-    "alt": "Ivy Mei wearing a gold gown in a vintage-framed portrait",
+    "alt": "Ivy Mei wearing a gold gown and blue-lettered sash",
+    "crop": "trim-border",
     "credit": "Courtesy of FMB&CO",
     "permission": {
       "by": "Francine Marie Bautista (FMB&CO), publication approval confirmed in chat",
