@@ -1,0 +1,106 @@
+.profile-hero {
+  background: radial-gradient(ellipse at 83% 21%, #682038 0%, transparent 61%), linear-gradient(140deg, #280710, #430d20);
+  border-block-end: 1px solid #a67a58;
+  color: #fff5f2;
+}
+
+.profile-hero__grid {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.75rem, 4.5vw, 4.5rem);
+  padding-block: clamp(2.4rem, 6.5vw, 5.75rem);
+}
+
+.profile-kicker {
+  color: var(--gold-300);
+  margin-block-end: 1.15rem;
+  letter-spacing: .13em;
+  font-size: .84rem;
+}
+
+.profile-hero h1 {
+  color: #fffaf7;
+  margin: 0;
+  letter-spacing: -.045em;
+  font-size: clamp(2.65rem, 7vw, 5.65rem);
+  line-height: .99;
+  text-wrap: balance;
+}
+
+.profile-hero h1 span {
+  display: block;
+  margin-block-start: .7rem;
+  font-size: clamp(1.38rem, 2.7vw, 2.37rem);
+  font-style: italic;
+  letter-spacing: -.015em;
+  line-height: 1.19;
+  color: var(--gold-300);
+}
+
+.profile-deck {
+  max-width: 41ch;
+  border-block-start: 1px solid #caa07772;
+  padding-block-start: 1.1rem;
+  margin: 1.4rem 0 0;
+  color: #fcf0ec;
+  font: 400 clamp(1.06rem, 1.6vw, 1.28rem)/1.62 var(--serif);
+}
+
+.profile-portrait {
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: .35rem;
+  border: 1px solid #d8bc9a;
+  border-radius: 9px;
+  background: #fff8ef;
+}
+
+.profile-portrait img {
+  display: block;
+  width: 100%;
+  border-radius: 5px;
+}
+
+.profile-portrait--hero {
+  border-color: #cfaa7d;
+  background: #f7e6c620;
+  box-shadow: 0 1.2rem 3rem #19030c64;
+}
+
+.profile-story {
+  display: grid;
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  max-width: 65rem;
+  padding-block: clamp(2.25rem, 6vw, 5rem) clamp(1.75rem, 4vw, 3.5rem);
+}
+
+.profile-story__copy {
+  max-width: 62ch;
+  margin-inline: auto;
+  font-size: clamp(1.0625rem, 1.45vw, 1.1875rem);
+  line-height: 1.72;
+}
+
+.profile-story__copy p { margin: 0; }
+.profile-story__copy p + p { margin-block-start: 1.2em; }
+
+.profile-story__closing {
+  border-inline-start: 2px solid var(--gold-500);
+  padding-inline-start: .95em;
+}
+
+.profile-related {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.5rem;
+  max-width: 65rem;
+  border-block-start: 1px solid var(--line);
+  padding-block: .5rem 0;
+}
+
+@media (min-width: 760px) {
+  .profile-hero__grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .profile-story { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+}

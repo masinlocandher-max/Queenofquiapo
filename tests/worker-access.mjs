@@ -68,7 +68,7 @@ test('the historical archive is on the homepage and old winners links still reso
   ];
   const home = await (await call(main, '/')).text();
   assert.match(home, /href="\/#past-winners">Past Winners<\/a>/);
-  assert.match(home, /href="\/#past-winners" data-close>Past Winners<\/a>/);
+  assert.match(home, /<nav class="site-nav" aria-label="Main">[^\n]*href="\/#past-winners">Past Winners<\/a>/);
   for (const host of [main, preview]) {
     for (const alias of ['/winners','/winners/','/winners/index.html']) {
       const redirect = await call(host, alias);
