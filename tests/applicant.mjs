@@ -43,11 +43,13 @@ function platform(t, count) {
 test('an applicant can check that her application arrived, and learns nothing she should not', {skip}, async t => {
   const {db, apply, status} = platform(t);
   const {body: receipt} = await apply();
-  const ok = await status(receipt.reference.toLowerCase(), '  JUANA@example.invalid ');           // typed loosely on a phone
+  const ok = await status('  ' + receipt.reference.toLowerCase() + '\t', '  JUANA@example.invalid ', '198.51.100.21'); // pasted from a second device
   assert.equal(ok.status, 200);
   assert.deepEqual(Object.keys(ok.body).sort(), ['reference', 'stage', 'submittedAt']);           // nothing else: no name, no photos, no notes
   assert.equal(ok.body.stage, 'received');
-  for (const [reference, email] of [[receipt.reference, 'someone@example.invalid'], ['QOQ-0000000000000000', 'juana@example.invalid'], ['nonsense', 'juana@example.invalid'], [receipt.reference, '']]) {
+  for (const [reference, email] of [[receipt.reference, 'someone@example.invalid'], ['QOQ-0000000000000000', 'juana@example.invalid'],
+    [receipt.reference.replace('-', '- '), 'juana@example.invalid'], [receipt.reference.replace('-', '–'), 'juana@example.invalid'],
+    ['nonsense', 'juana@example.invalid'], [receipt.reference, '']]) {
     const r = await status(reference, email);
     assert.equal(r.status, 404); assert.equal(r.body.error, 'No application matches that reference number and email address. Check both and try again.');   // one message for every miss
   }

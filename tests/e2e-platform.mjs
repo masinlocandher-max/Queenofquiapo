@@ -130,6 +130,27 @@ function applicationForm(overrides = {}) {
   return form;
 }
 
+test('screening uploads reject actual HEIC bytes even when labeled JPEG, and accept supported image bytes', {skip}, async t => {
+  const {db, media, send} = platform(t);
+  // A tiny, locally generated geometric image encoded as HEIC. No applicant image is used.
+  const heic = readFileSync(new URL('./fixtures/screening-fixture.heic', import.meta.url));
+  assert.equal(heic.subarray(4, 12).toString('ascii'), 'ftypheic');
+  const transmit = form => send(main, '/api/applications', {method: 'POST', body: form});
+  for (const [mime, filename] of [['image/heic', 'fixture.heic'], ['image/jpeg', 'renamed.jpg']]) {
+    const form = applicationForm();
+    form.set('portrait', new Blob([heic], {type: mime}), filename);
+    const result = await transmit(form);
+    assert.equal(result.status, 415);
+    assert.match((await result.json()).error, /JPEG, PNG or WebP/);
+  }
+  assert.equal(media.size, 0);
+  assert.equal(exec(db, 'select count(*) from qoq_private.applications'), '0');
+  const webp = readFileSync(new URL('../public/assets/brand.webp', import.meta.url));
+  const result = await transmit(applicationForm({portrait: new Blob([webp], {type: 'image/webp'})}));
+  assert.equal(result.status, 201);
+  assert.deepEqual([...media.values()].map(value => value.type).sort(), ['image/png', 'image/webp']);
+});
+
 test('an application is confirmed only after it is stored, and retries never duplicate it', {skip}, async t => {
   const {db, media, send, control} = platform(t);
   const submit = form => send(main, '/api/applications', {method: 'POST', body: form});

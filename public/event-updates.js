@@ -96,12 +96,6 @@ window.QOQPublic = (() => {
       meta.hidden = false;
     }).catch(() => {});
   }
-  const venues = document.querySelectorAll('[data-screening-venue]');
-  const applyLinks = document.querySelectorAll('[data-apply-open]');
-  if (venues.length || applyLinks.length) post('public.applications').then(info => {
-    if (typeof info?.screeningVenue === 'string' && info.screeningVenue.trim()) venues.forEach(node => { node.textContent = info.screeningVenue.trim(); });
-    if (info?.open === true) applyLinks.forEach(node => { node.textContent = node.dataset.applyOpen; });
-  }).catch(() => {});
   const award = document.getElementById('peoples-choice');
   if (award) {
     post('public.peoplesChoice').then(data => {

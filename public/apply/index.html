@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="/site.css">
   <link rel="stylesheet" href="/application-samples.css">
   <script src="/script.js" defer></script>
-  <script src="/apply.js" defer></script>
+  <script type="module" src="/apply.js"></script>
 </head>
 <body class="page-apply application-page">
 <!-- site:header -->
@@ -20,18 +20,37 @@
   <header class="page-head"><div class="wrap">
     <p class="eyebrow">Queen of Quiapo 2027 · Candidate application</p>
     <h1>Apply</h1>
-    <p class="lede">Read the requirements and Terms first. The form opens once you agree.</p>
-    <div class="actions">
-      <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start an application</button>
-      <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
-      <button class="journey-secondary" id="application-requirements-read" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>View requirements</button>
-      <a class="quiet-link" href="/apply/status/">Check status</a>
-    </div>
+    <section id="application-state" class="application-state" aria-labelledby="availability-heading">
+      <div role="status">
+        <h2 id="availability-heading" data-intake-heading tabindex="-1">Application availability</h2>
+        <p data-intake-info>View the requirements or check a previous application below. Enable JavaScript to check availability.</p>
+      </div>
+      <div class="actions">
+        <button class="pearl" id="application-start" type="button" aria-haspopup="dialog" aria-controls="application-requirements" hidden>Start an application</button>
+        <a class="pearl" id="application-resume" href="#application" hidden>Continue application</a>
+        <a class="quiet-link" id="application-requirements-read" href="#requirements">View requirements</a>
+        <a class="quiet-link" href="/apply/status/">Check application status</a>
+        <button class="quiet-link" type="button" id="availability-retry" data-intake-retry hidden>Check again</button>
+      </div>
+    </section>
   </div></header>
+  <section class="wrap application-preparation" id="requirements" aria-labelledby="requirements-summary">
+    <div>
+      <p class="eyebrow">Before you start</p>
+      <h2 id="requirements-summary">Requirements</h2>
+      <p>Have your legal name, date of birth, nationality, contact details, height and vital statistics ready. You’ll also need the two screening photos shown below. A passport is not required, and we do not collect passport numbers or scans.</p>
+      <p class="preparation-links"><a href="/terms/#application-terms">Application Terms</a> · <a href="/privacy/">Privacy Notice</a> · <a href="#photo-format-guide">Photo format and iPhone help</a></p>
+    </div>
+    <dl class="application-key-details">
+      <div><dt>Eligibility</dt><dd>To be announced</dd></div>
+      <div><dt>Opening date</dt><dd>To be announced</dd></div>
+      <div><dt>Application deadline</dt><dd>To be announced</dd></div>
+    </dl>
+  </section>
   <section class="wrap application-sample-preview" id="photo-samples" aria-labelledby="photo-samples-title">
     <div class="application-sample-intro">
       <h2 id="photo-samples-title">Screening photo samples</h2>
-      <p>Use a plain white background. Match the framing, not the model’s styling or appearance.</p>
+      <p>Use a plain white background for both photos. The samples show framing and background, not a required body type, swimsuit style, or appearance.</p>
     </div>
     <div class="application-sample-grid">
       <figure class="application-sample-card application-sample-card--headshot">
@@ -43,16 +62,19 @@
         <figcaption><span class="application-sample-label">Sample photo · Not a candidate</span><strong>Full-body swimsuit photo</strong><p>Show your whole body, from head to toe.</p></figcaption>
       </figure>
     </div>
+    <div class="application-photo-guide" id="photo-format-guide">
+      <h3>Photo format and iPhone help</h3>
+      <p>Choose JPG (JPEG), PNG or WebP. Each original can be up to 40 MB. The form makes a JPG copy up to 5 MB per photo and removes camera and location metadata before uploading.</p>
+      <p>HEIC and HEIF aren’t accepted. On iPhone, save the image to Files, open it in Preview if available, then tap the menu next to the filename, choose Export and select JPEG. Upload the new JPEG from Files. For new photos, go to Settings → Camera → Formats → Most Compatible before taking them. This setting does not convert existing photos.</p>
+    </div>
   </section>
   <div class="wrap apply-layout">
     <div id="application">
-      <noscript><p class="application-notice">Read the <a href="/terms/#application-terms">Application Terms</a>. Enable JavaScript to check availability and use the online form.</p></noscript>
       <nav class="form-index" aria-label="Application sections"><h2>Your application</h2><ol><li><a href="#candidate-details">Candidate details</a></li><li><a href="#measurements">Height and vital stats</a></li><li><a href="#profile">Your pageant profile</a></li><li><a href="#photos">Required photographs</a></li><li><a href="#submit">Review and send</a></li></ol><p class="section-help">Your screening photos stay private. Nothing is sent until you submit.</p></nav>
       <form id="candidate-form" method="post" enctype="multipart/form-data" action="/api/applications">
       <input type="hidden" name="submissionId">
       <input type="hidden" name="termsVersion">
       <input type="hidden" name="consent">
-      <div class="application-state" id="application-state"><div><h2>Application availability</h2><p id="availability-message" role="status">Checking application availability…</p></div><button type="button" class="journey-secondary" id="availability-retry" hidden>Check again</button></div>
       <div class="journey-progress" id="journey-progress" hidden><p id="step-label" role="status"></p><progress id="step-progress" max="5" value="1" aria-label="Application progress"></progress></div>
       <p class="form-guide" id="application-guide" hidden>All fields are required unless marked optional. Keep this page open. Your answers and photos are not saved as a draft.</p>
       <p class="submit-error" id="step-error" role="alert" tabindex="-1" hidden></p>
@@ -64,7 +86,7 @@
           <label>Mobile number <small class="optional">(optional)</small><input type="tel" name="mobile" inputmode="tel" maxlength="32" autocomplete="tel"></label>
           <label>City or municipality you represent<input type="text" name="locality" required maxlength="120" autocomplete="address-level2"></label>
           <label>Nationality<input type="text" name="nationality" required maxlength="100"></label>
-          <div><label for="birth-date">Date of birth</label><input id="birth-date" type="date" name="birthDate" min="1900-01-01" max="2027-01-04" autocomplete="bday" aria-describedby="screening-age" required><small id="screening-age" role="status">Age is calculated on January 4, 2027, the screening date.</small></div>
+          <div><label for="birth-date">Date of birth</label><input id="birth-date" type="date" name="birthDate" min="1900-01-01" max="<!-- event:screening-iso-date -->" autocomplete="bday" aria-describedby="screening-age" required><small id="screening-age" role="status">Age is calculated on <!-- event:screening-long-date -->, the screening date.</small></div>
           <label>Do you have a passport? <small class="optional">(optional)</small><select name="passportStatus" aria-describedby="passport-note"><option value="">Prefer not to say</option><option value="yes">Yes</option><option value="no">No</option></select><small id="passport-note">Status only. No passport number, expiry date or document is needed. A passport is not required to apply.</small></label>
         </div>
       </fieldset>
@@ -86,7 +108,7 @@
         </div>
       </fieldset>
       <fieldset class="form-part" hidden><legend id="photos"><span>04</span> Required photographs</legend>
-        <p class="section-help" id="photo-formats">Use a plain white background for both photos. The form prepares a smaller copy and removes camera and location metadata before uploading. If your iPhone photo won’t open, share or export it as JPEG first.</p>
+        <p class="section-help" id="photo-formats">Use a plain white background for both photos. Choose JPG, PNG or WebP, up to 40 MB each before preparation and 5 MB per upload. HEIC and HEIF need to be converted first. <a href="#photo-format-guide">See iPhone conversion steps</a>.</p>
         <div class="upload-grid">
           <div class="photo-field">
             <label for="portrait">Portrait headshot</label>
@@ -130,7 +152,7 @@
         <div><dt>Received</dt><dd id="receipt-time"></dd></div>
         <div><dt>Status</dt><dd>Submitted for screening</dd></div>
       </dl>
-      <p id="receipt-next-steps"><strong>What happens next.</strong> The organizing team will review your application. If you’re invited, Screening Day is January 4, 2027, 3:00–9:00 PM (Philippine time), with registration from 3:00–4:00 PM. <span id="receipt-venue">The venue will be announced on this website.</span></p>
+      <p id="receipt-next-steps"><strong>What happens next.</strong> The organizing team will review your application. If you’re invited, Screening Day is <!-- event:screening-long-date -->, <!-- event:screening-window --> (Philippine time), with registration from <!-- event:registration-window -->. <span id="receipt-venue"><!-- event:receipt-venue --></span></p>
       <p>Save your reference number even if you receive a confirmation email. You can <a href="/apply/status/">check your application</a> with this number and the email address you supplied.</p>
       <div class="receipt-actions"><button type="button" class="journey-secondary" id="receipt-copy">Copy reference</button><button type="button" class="journey-secondary" id="receipt-download">Download receipt</button><button type="button" class="receipt-print" id="receipt-print">Print or save this receipt</button></div><p id="receipt-feedback" role="status"></p>
       <div class="actions"><a class="pearl" href="/apply/status/" target="_blank" rel="noopener">Check status in a new tab</a><a class="text-link" href="/schedule/">View the schedule</a></div>
@@ -151,16 +173,6 @@
     </section>
     </div>
     <aside class="apply-aside">
-      <section class="panel" id="requirements" aria-labelledby="requirements-summary">
-        <p class="eyebrow">Before you start</p>
-        <h2 id="requirements-summary">Requirements</h2>
-        <ul class="application-prep">
-          <li>Legal name, date of birth, nationality, contact details, height and vital statistics.</li>
-          <li>A <strong>portrait headshot</strong> and a <strong>full-body swimsuit photo</strong>, both on a plain white background.</li>
-          <li>JPG, PNG or WebP photos straight from your phone.</li>
-          <li>No passport number or scan is ever requested.</li>
-        </ul>
-      </section>
       <section class="panel" aria-label="Privacy and help">
         <p>Your photos and details stay private to the screening team. <a href="/privacy/">Privacy Notice</a> · <a href="/terms/#application-terms">Application Terms</a></p>
         <p style="margin:0">Questions? <a href="mailto:queenofquiapo@gmail.com">queenofquiapo@gmail.com</a></p>
@@ -177,7 +189,7 @@
     </header>
     <section aria-labelledby="requirements-photos">
       <h3 id="requirements-photos">Two photos on a plain white background</h3>
-      <p>Two photos are required, both on a plain white background. These samples illustrate background and framing only. There is no required swimsuit style or body type.</p>
+      <p>Two photos are required, both on a plain white background. These samples illustrate background and framing only. They do not set a required body type, swimsuit style, or appearance.</p>
       <div class="requirements-photo-list">
         <figure class="requirements-photo requirements-photo--headshot">
           <div class="requirements-photo-frame"><img src="/assets/screening-sample-headshot.webp" width="760" height="950" alt="Sample portrait headshot, with the face and shoulders visible against a plain white background" loading="lazy" decoding="async"></div>
@@ -188,7 +200,7 @@
           <figcaption><span class="application-sample-label">Sample photo · Not a candidate</span><strong>Full-body swimsuit photo</strong><p>Show your whole body, from head to toe, with nothing cropped.</p></figcaption>
         </figure>
       </div>
-      <p>Use JPG, PNG or WebP. For screening day, wear a maroon cocktail dress, light natural makeup and a slicked-back ponytail. See the <a href="/schedule/#guide" target="_blank" rel="noopener">Screening Guide (opens a new tab)</a>.</p>
+      <p>Use JPG, PNG or WebP. For what to wear on screening day, see the <a href="/schedule/#guide" target="_blank" rel="noopener">Screening Guide (opens a new tab)</a>.</p>
     </section>
     <section aria-labelledby="requirements-terms">
       <h3 id="requirements-terms">Application terms</h3>

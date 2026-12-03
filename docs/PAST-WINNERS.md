@@ -10,7 +10,7 @@ The homepage’s Past Winners section (`/#past-winners`) shows historical titleh
 
 The build refuses to publish an entry that is missing the photo, the credit or the permission record, so an incomplete entry can never go live by accident.
 
-Portraits share a 4:5 display crop. Use `"cutout": "full-length"` for a full-length portrait with true transparency that needs to be sized to the shared stage. The slideshow starts with the latest titleholder, rotates only while visible, and provides a pause button alongside the year selector. It starts paused for visitors who prefer reduced motion.
+Portraits share a 4:5 stage with feathered edges. Optional crop tuning adjusts the rendered scale without changing the approved photo. Use `"cutout": "full-length"` for a full-length portrait with true transparency that needs to be sized to the shared stage. The slideshow starts with the latest titleholder, rotates only while visible, and provides a pause button alongside the year selector. It does not rotate while reduced motion is enabled.
 
 ## Asking for permission (copy and adapt)
 
@@ -40,6 +40,7 @@ Put the photo in `public/assets/winners/` (lower-case name like `2016-alexis.web
 - `alt`: a short description for screen readers.
 - `permission`: who agreed and when. It is checked by the build but **never shown** on the website.
 - `focus` (optional): `top`, `center` or `bottom` — which part of a tall photo to keep if it is trimmed to fit the card.
+- `framing` (optional): `closer` for a source shot from slightly farther away, or `wider` for an already tighter source. Keep the crown, face and sash visible when tuning the shared crop.
 
 Entries appear oldest first. For the December 2026 batch, FMB&CO supplied the portraits and confirmed approval for the website. The approval date records that confirmation, not individual consent dates, and the courtesy credit does not assert who photographed the portraits. The 2018 portrait has a digital correction to the sash year.
 

@@ -28,13 +28,15 @@ test('with no entries, or no list at all, there is no gallery', async t => {
 
 test('complete entries are published in chronological order, with every text escaped', async t => {
   const root = await site(t, {'2016-alexis.jpg': jpeg, '2019-queen.jpg': jpeg});
-  const list = await validateWinners([entry({year: 2019, name: 'Queen <script>alert(1)</script>', photo: '2019-queen.jpg', focus: 'top', alt: 'A "crowned" queen'}), entry()], join(root, 'public'));
+  const list = await validateWinners([entry({year: 2019, name: 'Queen <script>alert(1)</script>', photo: '2019-queen.jpg', focus: 'top', framing: 'closer', alt: 'A "crowned" queen'}), entry()], join(root, 'public'));
   const html = renderWinners(list);
   assert.deepEqual([...html.matchAll(/<time datetime="(\d{4})">/g)].map(match => match[1]), ['2016', '2019']);
   assert.match(html, /<img src="\/assets\/winners\/2016-alexis\.jpg" alt="Alexis Romualdez-Centino wearing the crown" width="600" height="800" loading="lazy"/);
   assert.match(html, /Portrait · Photo by the organizers/);
   assert.ok(!html.includes('<script>')); assert.match(html, /Queen &lt;script&gt;/); assert.match(html, /alt="A &quot;crowned&quot; queen"/);
   assert.match(html, /object-position:center top/);
+  assert.match(html, /data-winner-framing="closer"/);
+  assert.match(html, /From Miss Gay Quiapo to Queen of Quiapo, meet some of the women/);
   assert.ok(!html.includes('2026-12-01') && !html.includes('in writing'));          // the permission record is kept private
 });
 
@@ -52,6 +54,7 @@ test('nothing is published without the photo, a credit, a permission record and 
   await refuse(entry({year: '2016'}), /year/);
   await refuse(entry({year: new Date().getFullYear() + 1}), /year/);
   await refuse(entry({focus: 'left'}), /focus/);
+  await refuse(entry({framing: 'invented'}), /framing/);
   await assert.rejects(validateWinners([entry(), entry()], join(root, 'public')), /already has this year and title/);
   await writeFile(join(root, 'config/past-winners.json'), '{not json');
   await assert.rejects(pastWinnersSection(root), /not valid JSON/);

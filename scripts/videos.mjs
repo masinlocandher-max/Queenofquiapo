@@ -73,16 +73,14 @@ function player(video, playLabel) {
 }
 const follow = config => config.instagram ? `<a class="qoq-video__follow" href="${esc(config.instagram)}" target="_blank" rel="noopener">Follow @${esc(config.instagram.replace(/\/$/, '').split('/').pop())}</a>` : '';
 
-export function renderVideos(config, edition) {
+export function renderVideos(config) {
   const out = {};
   const s = config.videos.screening;
   if (s?.src) {
-    const time = edition.screening.start.replace(/^(\d+):(\d+)$/, (_, h, m) => (h % 12 || 12) + ':' + m) + '–' + edition.screening.end.replace(/^(\d+):(\d+)$/, (_, h, m) => (h % 12 || 12) + ':' + m) + ' PM';
-    const date = new Intl.DateTimeFormat('en-US', {dateStyle: 'long', timeZone: 'UTC'}).format(new Date(edition.screening.date + 'T00:00:00Z'));
     out.screening = `
       <figure class="qoq-video" data-video>
     ${player(s, 'Play the screening announcement with sound')}
-        <figcaption class="qoq-video__caption"><strong>Official Screening</strong> · ${esc(date)} · ${esc(time)}<br><span data-screening-venue>Venue to be announced</span>${config.instagram ? ' · ' + follow(config) : ''}</figcaption>
+        <figcaption class="qoq-video__caption"><strong>Official Screening</strong> · <!-- event:screening-long-date --> · <!-- event:screening-window --><br><!-- event:screening-video-venue -->${config.instagram ? ' · ' + follow(config) : ''}</figcaption>
       </figure>`;
   }
   const a = config.videos.anthem;
@@ -109,6 +107,5 @@ export async function videoSections(root, configPath = join(root, 'config/videos
   let config;
   try { config = JSON.parse(await readFile(configPath, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT') return {}; throw Error('config/videos.json is not valid JSON: ' + error.message); }
-  const edition = JSON.parse(await readFile(join(root, 'config/edition.json'), 'utf8'));
-  return renderVideos(await validateVideos(config, join(root, 'public'), options), edition);
+  return renderVideos(await validateVideos(config, join(root, 'public'), options));
 }
