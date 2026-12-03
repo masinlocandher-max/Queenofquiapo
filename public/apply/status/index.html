@@ -26,7 +26,11 @@
     <section class="panel" aria-labelledby="check-title">
       <h2 id="check-title">Look up your application</h2>
       <form id="status-form" class="field-grid" method="post" novalidate>
-        <label>Reference number<input name="reference" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="QOQ-…" inputmode="text"><small>It starts with QOQ- and is on your receipt.</small></label>
+        <div>
+          <label for="status-reference">Reference number</label>
+          <input id="status-reference" name="reference" type="text" required maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-describedby="status-reference-hint" placeholder="QOQ-…">
+          <small class="reference-hint" id="status-reference-hint">Paste the full reference from your receipt, including QOQ-.</small>
+        </div>
         <label>Email address you applied with<input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email"></label>
         <div class="wide"><button class="pearl" type="submit" id="status-submit">Check status</button></div>
       </form>
