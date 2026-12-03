@@ -76,3 +76,22 @@ test('the Beaded Terno artwork is lightweight, served locally and stays behind t
   assert.match(applyCss, /\/assets\/terno-inlay\.svg/);
   assert.doesNotMatch(applyCss, /\/review\/|terno-embroidery/);
 });
+
+test('the shared satin treatment appears at homepage and archive column seams', async () => {
+  const html = await (await get('/')).text();
+  assert.match(html, /href="\/home-fabric\.css"/);
+  assert.match(html, /home-fabric-columns--dates/);
+  assert.match(html, /home-fabric-chapter--screening/);
+  assert.match(html, /home-fabric-chapter--story/);
+  const css = await (await get('/home-fabric.css')).text();
+  assert.match(css, /home-reign-grid::after/);
+  assert.match(css, /\.winners-archive::after/);
+  assert.match(css, /\[data-winner-slide\]::after/);
+  assert.match(css, /prefers-reduced-motion: no-preference/);
+  const asset = await get('/assets/winners-satin-stage.webp');
+  assert.equal(asset.status, 200);
+  assert.equal(asset.headers.get('content-type'), 'image/webp');
+  const bytes = Buffer.from(await asset.arrayBuffer());
+  assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+  assert.ok(bytes.length < 60000);
+});
