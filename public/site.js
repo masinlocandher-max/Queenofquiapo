@@ -12,6 +12,7 @@ export function setupApplicationAvailability(root, onState = () => {}, {
   const heading = root.querySelector('[data-intake-heading]');
   const info = root.querySelector('[data-intake-info]');
   const retry = root.querySelector('[data-intake-retry]');
+  const pauseNote = root.querySelector('[data-intake-pause-note]');
   const actions = [...scope.querySelectorAll('[data-intake-label-open]')].map(node => ({
     node, label: node.textContent, href: node.getAttribute('href')
   }));
@@ -20,10 +21,11 @@ export function setupApplicationAvailability(root, onState = () => {}, {
     root.dataset.state = state;
     heading.textContent = availabilityCopy[state][0];
     info.textContent = message || availabilityCopy[state][1];
-    if (state !== 'checking' && state !== 'unavailable' && !message && retry === retry.ownerDocument.activeElement) {
-      heading.focus({preventScroll:true});
-    }
-    retry.hidden = state !== 'unavailable' && !(message && state === 'closed') && !(state === 'checking' && !retry.hidden);
+    if (pauseNote) pauseNote.hidden = state !== 'closed';
+    const showRetry = state === 'unavailable' || (state === 'closed' && (message || Object.hasOwn(root.dataset,'intakeRetryClosed')))
+      || (state === 'checking' && !retry.hidden);
+    if (!showRetry && retry === retry.ownerDocument.activeElement) heading.focus({preventScroll:true});
+    retry.hidden = !showRetry;
     if (state === 'checking') retry.setAttribute('aria-disabled','true');
     else retry.removeAttribute('aria-disabled');
     for (const {node, label, href} of actions) {

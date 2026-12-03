@@ -48,6 +48,29 @@ test('the approved samples are available on the Apply page and inside the requir
   assert.doesNotMatch(form, /ml-tucay/);
 });
 
+test('Apply preserves the published retention notice and keeps the entire form hidden until consent', () => {
+  const html = read('public/apply/index.html');
+  const script = read('public/apply.js');
+  const notice = html.match(/<section\b[^>]*id="application-state"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(notice && html.indexOf(notice) < html.indexOf('id="photo-samples"'));
+  assert.match(notice, /approved retention period for screening records/);
+  assert.match(notice, /href="\/privacy\/#s6"/);
+  assert.match(read('public/privacy/index.html'), /paused until the organizers publish the approved screening-record retention period/);
+  assert.match(html, /<form id="candidate-form"[^>]*\bhidden>/);
+  assert.match(html, /<nav class="form-index"[^>]*\bhidden>/);
+  assert.match(html, /<button[^>]*id="application-start"[^>]*\bhidden>/);
+  assert.match(script, /!available \|\| !agreementMode \|\| !agreement\.checked[\s\S]*?form\.hidden = formIndex\.hidden = false/);
+  assert.match(script, /receipt\.hidden = form\.hidden = formIndex\.hidden = true/);
+  assert.doesNotMatch(script, /data\.(opensAt|closesAt)/);
+});
+
+test('status preserves a dedicated reference input and the separately described QOQ prefix', () => {
+  const html = read('public/apply/status/index.html');
+  assert.match(html, /<label for="status-reference">Reference number<\/label>/);
+  assert.match(html, /<input id="status-reference"[^>]*type="text"[^>]*aria-describedby="status-reference-help"/);
+  assert.match(html, /id="status-reference-help">[^<]*including QOQ-/);
+});
+
 test('withdrawal is available on another device and the private key is excluded from public receipt copies',()=>{
   const form=read('public/apply/index.html');
   const status=read('public/apply/status/index.html');

@@ -16,6 +16,7 @@ import {setupApplicationAvailability} from './site.js';
   const requirements = el('application-requirements'), requirementsForm = el('requirements-form');
   const agreement = el('requirements-agreement'), termsContinue = el('requirements-continue');
   const startApplication = el('application-start'), readRequirements = el('application-requirements-read'), resumeApplication = el('application-resume');
+  const canShowRequirements = typeof requirements.showModal === 'function';
   let requirementsTrigger = null, agreementMode = false;
   const termsVersion = 'screening-2027-v2';
   const birthInput = el('birth-date'), screeningDate = birthInput.max, earliestBirthDate = birthInput.min;
@@ -213,7 +214,7 @@ import {setupApplicationAvailability} from './site.js';
   formIndex.setAttribute('aria-disabled','true');
 
   function syncApplicationControls() {
-    startApplication.hidden = !available || started || !receipt.hidden || !el('withdrawn').hidden;
+    startApplication.hidden = !canShowRequirements || !available || started || !receipt.hidden || !el('withdrawn').hidden;
     resumeApplication.hidden = !available || !started || !receipt.hidden || !el('withdrawn').hidden;
     const mayAgree = agreementMode && available && !started && receipt.hidden && el('withdrawn').hidden;
     el('requirements-consent-area').hidden = !mayAgree;
@@ -233,7 +234,7 @@ import {setupApplicationAvailability} from './site.js';
     requirements.scrollTop = 0;
     el('requirements-title').focus({preventScroll:true});
   }
-  if (typeof requirements.showModal === 'function') {
+  if (canShowRequirements) {
     readRequirements.setAttribute('aria-haspopup','dialog');
     readRequirements.setAttribute('aria-controls',requirements.id);
     readRequirements.addEventListener('click', event => { event.preventDefault(); openRequirements(readRequirements,false); });
@@ -247,6 +248,7 @@ import {setupApplicationAvailability} from './site.js';
     form.elements.termsVersion.value = termsVersion;
     form.elements.consent.value = 'yes';
     started = true;
+    form.hidden = formIndex.hidden = false;
     formIndex.removeAttribute('aria-disabled');
     el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = false;
     el('step-next').disabled = button.disabled = false;
@@ -394,7 +396,7 @@ import {setupApplicationAvailability} from './site.js';
     started = false; available = false;
     steps.forEach(part => { part.hidden = true; });
     el('journey-navigation').hidden = el('journey-progress').hidden = el('application-guide').hidden = true;
-    receipt.hidden = true; form.hidden = formIndex.hidden = false;
+    receipt.hidden = form.hidden = formIndex.hidden = true;
     formIndex.setAttribute('aria-disabled','true');
     availability.check();
     el('application-state').scrollIntoView({block:'start'});
