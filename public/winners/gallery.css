@@ -89,25 +89,14 @@
   --portrait-gap: clamp(.25rem, 1vw, 1rem);
 }
 .winners-controls {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: clamp(.35rem, 1.5vw, 1.2rem);
-  max-width: 62rem;
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  max-width: 48rem;
 }
-.winners-step, .winners-year-link { min-height: 44px; cursor: pointer; }
-.winners-step {
-  padding: .42rem .72rem;
-  border: 1px solid #f0d4a25e;
-  border-radius: 999px;
-  background: #1a091587;
-  color: var(--archive-ivory);
-  font: 620 .82rem/1.25 var(--sans);
-}
-.winners-step:hover { background: #6b2742; }
+.winners-year-link { min-height: 44px; cursor: pointer; }
 .winners-playback {
-  grid-column: 1 / -1;
-  justify-self: center;
+  align-self: center;
   min-height: 44px;
   margin-block: -.15rem -.3rem;
   padding-inline: .75rem;
@@ -158,6 +147,7 @@
   mask-image: linear-gradient(90deg, transparent, black min(3%, 2.5rem), black max(97%, calc(100% - 2.5rem)), transparent);
 }
 .winners-gallery[data-enhanced] .past-queen-grid[data-repositioning] { scroll-snap-type: none; }
+.winners-gallery[data-enhanced] .past-queen-grid[data-repositioning] :is(.past-queen, figcaption) { transition: none; }
 .winners-gallery[data-enhanced] .past-queen-grid:focus-visible { outline-offset: -3px; }
 .winners-gallery[data-enhanced] [data-winner-slide] {
   flex: 0 0 var(--portrait-width);

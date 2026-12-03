@@ -60,11 +60,10 @@ export function renderWinners(entries) {
       </header>
       <div class="winners-gallery">
         <div class="winners-controls wrap" hidden>
-          <button class="winners-step" type="button" data-winners-prev aria-controls="winners-track">Previous</button>
           <div class="winners-years" role="group" aria-label="Jump to a year">${timeline}</div>
-          <button class="winners-step" type="button" data-winners-next aria-controls="winners-track">Next</button>
           <button class="winners-playback" type="button" data-winners-playback aria-controls="winners-track">Pause slideshow</button>
           <span class="winners-sr-only" role="status" data-winners-status></span>
+          <p class="winners-sr-only" id="winners-track-help">Swipe to browse, or use the left and right arrow keys when the portrait track is focused.</p>
         </div>
         <ol class="past-queen-grid wrap" id="winners-track" aria-label="Titleholders in chronological order">${cards}
         </ol>

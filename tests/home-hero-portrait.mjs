@@ -6,7 +6,7 @@ const publicUrl = 'https://www.queenofquiapo.com';
 const get = path => worker.fetch(new Request(publicUrl + path), {});
 const portrait = '/assets/ml-tucay-hero-alpha';
 
-test('the homepage includes the credited transparent portrait without changing the application action', async () => {
+test('the homepage keeps the credited hero portrait and leads to past winners', async () => {
   const response = await get('/');
   assert.equal(response.status,200);
   const html = await response.text();
@@ -15,8 +15,7 @@ test('the homepage includes the credited transparent portrait without changing t
   assert.match(hero, /Queen of Quiapo Universe 2026/);
   assert.match(hero, /ml-tucay-hero-alpha-540\.webp\s+540w/);
   assert.match(hero, /ml-tucay-hero-alpha\.webp\s+900w/);
-  assert.match(hero, /href="\/apply\/"[^>]*data-intake-label-open="Start an application"/);
-  assert.match(hero, /href="\/apply\/status\/"/);
+  assert.match(hero, /href="#past-winners">Explore Past Winners/);
   assert.equal((await get('/vote/')).status,302);
 });
 
@@ -108,7 +107,8 @@ test('the shared satin treatment appears at homepage and archive column seams', 
   const css = await (await get('/home-fabric.css')).text();
   assert.match(css, /home-reign-grid::after/);
   assert.match(css, /\.winners-archive::after/);
-  assert.match(css, /\[data-winner-slide\]::after/);
+  assert.match(css, /\.page-home main\s*\{[^}]*var\(--qoq-fabric\)/);
+  assert.doesNotMatch(css, /\[data-winner-slide\]::after/);
   assert.match(css, /prefers-reduced-motion: no-preference/);
   const asset = await get('/assets/winners-satin-stage.webp');
   assert.equal(asset.status, 200);

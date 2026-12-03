@@ -17,14 +17,17 @@
     clone.setAttribute('aria-hidden', 'true');
     return clone;
   };
-  const before = wrapSlide(originals[size - 1]);
-  const after = wrapSlide(originals[0]);
-  track.prepend(before);
-  track.append(after);
-  const slides = [before, ...originals, after];
+  // Keep a neighboring portrait visible while the center passes an end of the loop.
+  const before = originals.slice(-2).map(wrapSlide);
+  const after = originals.slice(0, 2).map(wrapSlide);
+  track.prepend(...before);
+  track.append(...after);
+  const slides = [...before, ...originals, ...after];
+  const first = before.length;
+  const last = first + size - 1;
 
-  let active = size;
-  let destination = size;
+  let active = last;
+  let destination = last;
   let frame = 0;
   let settleTimer;
   let resizeFrame = 0;
@@ -38,7 +41,7 @@
   let holdUntil = 0;
   let announceMove = true;
   const rotationDelay = 5500;
-  const logicalIndex = index => (index + size - 1) % size;
+  const logicalIndex = index => (index - first + size) % size;
   const offset = slide => {
     const card = slide.getBoundingClientRect();
     const viewport = track.getBoundingClientRect();
@@ -94,7 +97,7 @@
     if (jumping) return;
     clearTimeout(settleTimer);
     const index = nearest();
-    if (index === 0 || index === size + 1) jump(logicalIndex(index) + 1);
+    if (index < first || index > last) jump(first + logicalIndex(index));
     else {
       destination = index;
       focus(index);
@@ -136,8 +139,9 @@
 
   gallery.setAttribute('data-enhanced', '');
   track.tabIndex = 0;
+  track.setAttribute('aria-describedby', 'winners-track-help');
   gallery.querySelector('.winners-controls').hidden = false;
-  jump(size);
+  jump(last);
   updatePlayback();
   if ('IntersectionObserver' in window) {
     new IntersectionObserver(([entry]) => {
@@ -181,19 +185,11 @@
   });
   gallery.addEventListener('pointerdown', holdRotation, {passive: true});
   gallery.addEventListener('wheel', holdRotation, {passive: true});
-  gallery.querySelector('[data-winners-prev]').addEventListener('click', () => {
-    holdRotation();
-    go(destination - 1);
-  });
-  gallery.querySelector('[data-winners-next]').addEventListener('click', () => {
-    holdRotation();
-    go(destination + 1);
-  });
   timeline.addEventListener('click', event => {
     const button = event.target.closest('[data-winners-year]');
     if (!button) return;
     holdRotation();
-    const index = Number(button.dataset.winnersYear);
+    const index = first + Number(button.dataset.winnersYear) - 1;
     if (Math.abs(index - active) > 2) {
       jump(index);
       say();
@@ -204,7 +200,7 @@
     if (index !== active) go(index);
   });
   track.addEventListener('keydown', event => {
-    const index = {ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: 1, End: size}[event.key];
+    const index = {ArrowLeft: destination - 1, ArrowRight: destination + 1, Home: first, End: last}[event.key];
     if (index === undefined) return;
     event.preventDefault();
     holdRotation();
@@ -223,6 +219,6 @@
   if ('onscrollend' in track) track.addEventListener('scrollend', settle);
   new ResizeObserver(() => {
     cancelAnimationFrame(resizeFrame);
-    resizeFrame = requestAnimationFrame(() => jump(logicalIndex(active) + 1));
+    resizeFrame = requestAnimationFrame(() => jump(first + logicalIndex(active)));
   }).observe(track);
 })();
