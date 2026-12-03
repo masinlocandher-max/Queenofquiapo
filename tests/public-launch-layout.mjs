@@ -11,6 +11,10 @@ test('public pages use the shared layout without promoting online applications o
     const html = await response.text();
     assert.match(html, /<header class="site-header"/);
     assert.match(html, /<footer class="site-footer"/);
+    assert.match(html, /<nav class="site-nav" aria-label="Main">[^\n]*>Home<\/a>[^\n]*>Past Winners<\/a>[^\n]*>Schedule<\/a>[^\n]*>Alexis Custodio<\/a><\/nav>/);
+    assert.doesNotMatch(html, /id="menu-dialog"/);
+    assert.match(html, /<address><a href="mailto:queenofquiapo@gmail\.com">[^<]+<\/a><p>Barangay 306, Quiapo, Manila<\/p><\/address>/);
+    assert.match(html, /class="site-footer__meta">[\s\S]*?href="\/privacy\/"[\s\S]*?href="\/terms\/"[\s\S]*?FMB&amp;CO\./);
     assert.doesNotMatch(html, /<a\b[^>]+href="\/(?:about|vote|candidates|results|voting-rules|contact)(?:\/|[?#])/i, path);
     assert.doesNotMatch(html, /ml-tucay-reigning-queen/);
     assert.doesNotMatch(html, /<!-- site:/);
