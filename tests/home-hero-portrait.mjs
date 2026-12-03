@@ -20,18 +20,23 @@ test('the homepage includes the credited transparent portrait without changing t
   assert.equal((await get('/vote/')).status,302);
 });
 
-test('the branded, borderless winners gallery is the next homepage chapter after the hero', async () => {
+test('the branded winners gallery is the next chapter and keeps the photos intact in clear frames', async () => {
   const html = await (await get('/')).text();
   assert.match(html, /<section class="home-hero home-hero--reigning"[\s\S]+?<\/section>\s*<section id="past-winners"/);
   for (const placement of ['header', 'archive', 'footer']) {
     assert.match(html, new RegExp('prismatic-emblem--' + placement + '[^>]+viewBox="0 111 1536 773"'));
   }
-  assert.match(html, /data-winner-crop="trim-border"[^>]*><img src="\/assets\/winners\/2012-ivy-mei\.webp"/);
-  assert.match(html, /data-winner-cutout="full-length"[^>]*><img src="\/assets\/winners\/2026-ml-tucay-transparent\.webp"/);
-  assert.doesNotMatch(html, /data-winners-watermark/);
+  assert.match(html, /<span class="brand__name">Queen of Quiapo<small>Formerly Miss Gay Quiapo<\/small>/);
+  assert.match(html, /class="past-queen-media"><img src="\/assets\/winners\/2012-ivy-mei\.webp"/);
+  assert.match(html, /class="past-queen-media"><img src="\/assets\/winners\/2026-ml-tucay\.webp"/);
+  assert.doesNotMatch(html, /data-winners-watermark|data-winner-cutout|data-winner-crop/);
   const css = await (await get('/winners/gallery.css')).text();
-  assert.match(css, /\.past-queen-media\s*\{\s*aspect-ratio: 4 \/ 5/);
-  assert.doesNotMatch(css.match(/\.past-queen img\s*\{[^}]+\}/)[0], /mask|filter/);
+  const frame = css.match(/\.past-queen-media\s*\{[^}]+\}/)[0];
+  const photo = css.match(/\.past-queen img\s*\{[^}]+\}/)[0];
+  assert.match(frame, /aspect-ratio: 4 \/ 5/);
+  assert.match(frame, /border: 1px solid rgb\([^)]*\/ 29%\)/);
+  assert.match(photo, /object-fit: contain/);
+  assert.doesNotMatch(frame + photo, /mask|filter|transform/);
   const mark = await get('/assets/quiapo-prismatic-emblem.webp');
   assert.equal(mark.headers.get('content-type'), 'image/webp');
   assert.ok((await mark.arrayBuffer()).byteLength < 18000);

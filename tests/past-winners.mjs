@@ -52,7 +52,6 @@ test('nothing is published without the photo, a credit, a permission record and 
   await refuse(entry({year: '2016'}), /year/);
   await refuse(entry({year: new Date().getFullYear() + 1}), /year/);
   await refuse(entry({focus: 'left'}), /focus/);
-  await refuse(entry({crop: 'invalid'}), /crop must be trim-border/);
   await assert.rejects(validateWinners([entry(), entry()], join(root, 'public')), /already has this year and title/);
   await writeFile(join(root, 'config/past-winners.json'), '{not json');
   await assert.rejects(pastWinnersSection(root), /not valid JSON/);

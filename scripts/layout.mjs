@@ -17,7 +17,7 @@ const links = (route, menu = false) => NAV.map(([href, label]) => `<a href="${hr
 export function header(route) {
   return `<a class="skip" href="#content">Skip to content</a>
 <header class="site-header"><div class="site-header__inner">
-  <a class="brand" href="/" aria-label="Queen of Quiapo, home">${prismaticEmblem('header')}<span class="brand__name">Queen of Quiapo<small>2027 · Quiapo, Manila</small></span></a>
+  <a class="brand" href="/" aria-label="Queen of Quiapo, home">${prismaticEmblem('header')}<span class="brand__name">Queen of Quiapo<small>Formerly Miss Gay Quiapo</small></span></a>
   <nav class="site-nav" aria-label="Main">${links(route)}</nav>
   <button class="menu-button" type="button" aria-haspopup="dialog" aria-controls="menu-dialog" data-open="menu-dialog"><span class="menu-button__icon" aria-hidden="true"></span>Menu</button>
 </div></header>`;
