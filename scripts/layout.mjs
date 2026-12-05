@@ -35,5 +35,9 @@ export function footer(route) {
 export function applyLayout(route, html) {
   if (!html.includes('<!-- site:header -->')) return html;
   if (!html.includes('<!-- site:footer -->')) throw Error(route + ' has a site header marker but no footer marker');
-  return html.replace('<!-- site:header -->', header(route)).replace('<!-- site:footer -->', footer(route));
+  if (!html.includes('</head>')) throw Error(route + ' has no </head> for the motion layer');
+  // The motion layer loads in <head> so the first paint already knows whether motion is on.
+  return html
+    .replace('</head>', '  <link rel="stylesheet" href="/motion.css">\n  <script src="/motion.js"></script>\n</head>')
+    .replace('<!-- site:header -->', header(route)).replace('<!-- site:footer -->', footer(route));
 }

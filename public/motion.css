@@ -1,0 +1,183 @@
+/* Queen of Quiapo: motion layer. Every rule is scoped to html.motion, which motion.js sets only
+   when the visitor has not asked for reduced motion. Without it, the site renders exactly as designed. */
+
+/* ---------- Easing vocabulary ---------- */
+.motion {
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-silk: cubic-bezier(.65, .05, .36, 1);
+  --gold-hi: #fff1d6;
+  --gold: #e9c08f;
+}
+
+/* ---------- Gold scroll thread and settling header ---------- */
+.motion-thread {
+  position: fixed; inset: 0 0 auto; z-index: 60; height: 2px;
+  transform-origin: 0 50%; transform: scaleX(0);
+  background: linear-gradient(90deg, #8a4a3a, var(--gold) 35%, var(--gold-hi) 60%, var(--gold));
+  box-shadow: 0 0 10px #f2c99a88;
+  pointer-events: none;
+}
+.motion .site-header { transition: box-shadow .5s var(--ease-out), background-color .5s; }
+/* Sticky only where the header is one slim row; on phones it stacks and would cost too much screen. */
+@media (min-width: 760px) { .motion .site-header { position: sticky; top: 0; z-index: 50; } }
+.motion .site-header.is-scrolled { box-shadow: 0 10px 30px #12020866, 0 1px 0 #e9c08f2e; }
+.motion :target, .motion #past-winners { scroll-margin-top: 84px; }
+
+/* ---------- Hero entrance choreography ---------- */
+.motion .home-hero--reigning { overflow: clip; }
+.motion .home-hero--reigning::before {
+  animation: satin-breathe 18s var(--ease-silk) infinite alternate;
+  transform-origin: 70% 40%;
+  will-change: transform;
+}
+@keyframes satin-breathe {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to   { transform: scale(1.045) translate3d(-1.2%, -.8%, 0); }
+}
+.motion .home-reign-edition { animation: rise .9s var(--ease-out) .1s both; }
+.motion .home-reign-edition::before { animation: gem-spin 1.4s var(--ease-out) .15s both; }
+@keyframes gem-spin { from { transform: rotate(-135deg) scale(0); } to { transform: rotate(45deg) scale(1); } }
+
+.motion .home-brand-title { position: relative; }
+.motion .home-brand-title .home-logo { animation: logo-arrive 1.5s var(--ease-out) .25s both; }
+@keyframes logo-arrive {
+  from { opacity: 0; filter: blur(14px) brightness(1.8); transform: scale(.94); clip-path: inset(0 100% 0 0); }
+  55%  { clip-path: inset(0 0 0 0); }
+  to   { opacity: 1; filter: blur(0) brightness(1); transform: scale(1); clip-path: inset(0 0 0 0); }
+}
+/* A band of light that runs only across the lettering: the logo itself is the mask. */
+.logo-sheen {
+  position: absolute; top: 0; left: 0; pointer-events: none;
+  -webkit-mask: url('/assets/brand.webp') 0 0 / 100% 100% no-repeat;
+  mask: url('/assets/brand.webp') 0 0 / 100% 100% no-repeat;
+  background: linear-gradient(105deg, transparent 38%, #fff8eecc 48%, #ffe4bd 50%, #fff8eecc 52%, transparent 62%) -150% 0 / 250% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: sheen 6.5s var(--ease-silk) 1.6s infinite;
+}
+@keyframes sheen { 0% { background-position: -150% 0; } 40%, 100% { background-position: 250% 0; } }
+
+.motion .home-theme .line-mask { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.motion .home-theme .line { display: block; animation: line-up 1.1s var(--ease-out) both; animation-delay: calc(.55s + var(--i) * .14s); }
+.motion .home-theme em { margin-top: .05em; }
+@keyframes line-up { from { transform: translate3d(0, 105%, 0) rotate(2deg); } to { transform: none; } }
+.motion .home-reign-lede { animation: rise 1s var(--ease-out) .85s both; }
+.motion .home-reign-actions { animation: rise 1s var(--ease-out) 1s both; }
+@keyframes rise { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+
+/* Portrait: rises into the frame; the beaded embroidery unfurls behind her. */
+.motion .home-reign-portrait { perspective: 1200px; }
+.motion .home-reign-portrait::before { animation: frame-unfurl 1.8s var(--ease-out) .35s both; }
+@keyframes frame-unfurl {
+  from { opacity: 0; transform: translateX(-50%) scale(.86) rotate(-4deg); filter: blur(6px); }
+  to   { opacity: 1; transform: translateX(-50%) scale(1) rotate(0); filter: none; }
+}
+.motion .home-reign-portrait__image {
+  animation: portrait-arrive 1.6s var(--ease-out) .45s both;
+  transform: translate3d(var(--px, 0), var(--py, 0), 0) rotateX(var(--rx, 0)) rotateY(var(--ry, 0));
+  transition: transform .2s linear;
+}
+@keyframes portrait-arrive { from { opacity: 0; translate: 0 40px; filter: blur(8px) saturate(.6); } to { opacity: 1; translate: 0 0; filter: none; } }
+.motion .home-reign-portrait figcaption { animation: rise 1s var(--ease-out) 1.2s both; }
+.motion .home-reign-portrait figcaption { border-image: none; position: relative; }
+.motion .home-reign-portrait figcaption::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, #f0ca9d 36% 64%, transparent);
+  transform-origin: 50%; animation: rule-draw 1.2s var(--ease-out) 1.35s both;
+}
+@keyframes rule-draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Hero content drifts gently as it scrolls away. */
+.motion .home-reign-copy { translate: 0 calc(var(--hero-scroll, 0) * -40px); opacity: calc(1 - var(--hero-scroll, 0) * .7); }
+.motion .home-reign-portrait { translate: 0 calc(var(--hero-scroll, 0) * 50px); }
+
+/* Canvas dust and the pointer spotlight. */
+.motion-dust, .motion-spot { position: absolute; inset: 0; pointer-events: none; }
+.motion-dust { z-index: 0; mix-blend-mode: screen; opacity: 0; animation: fade-in 2s ease 1s forwards; }
+.motion-spot {
+  z-index: 0; opacity: 0; transition: opacity .8s;
+  background: radial-gradient(520px circle at var(--sx, 50%) var(--sy, 40%), #ffd9b21c, transparent 65%);
+}
+.is-pointing > .motion-spot { opacity: 1; }
+.motion .home-reign-grid { position: relative; z-index: 1; }
+@keyframes fade-in { to { opacity: 1; } }
+
+/* ---------- Kinetic ribbon ---------- */
+.motion-ribbon {
+  position: relative; z-index: 1; overflow: hidden;
+  padding-block: .85rem;
+  border-block: 1px solid #e9c08f26;
+  background: linear-gradient(90deg, #1f040c, #3a0a18 50%, #1f040c);
+  -webkit-mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+  mask: linear-gradient(90deg, transparent, #000 12% 88%, transparent);
+}
+.motion-ribbon__track { display: flex; align-items: center; width: max-content; gap: 1.6rem; animation: ribbon 42s linear infinite; }
+.motion-ribbon span { font: italic 400 clamp(1.05rem, 2.2vw, 1.45rem)/1 var(--serif); letter-spacing: -.01em; color: #f3d6bd; white-space: nowrap; }
+.motion-ribbon span:nth-of-type(3n+2) { color: transparent; -webkit-text-stroke: .6px #e9c08fb3; font-style: normal; text-transform: uppercase; letter-spacing: .14em; font-size: clamp(.8rem, 1.6vw, 1rem); font-family: var(--sans); }
+.motion-ribbon i {
+  width: 9px; height: 9px; flex: none; transform: rotate(45deg);
+  background: linear-gradient(145deg, #fff1ce, #d8a476 44%, #853752 62%, #eed3bb);
+  box-shadow: 0 0 10px #f7cbaa80;
+}
+.motion-ribbon:hover .motion-ribbon__track { animation-play-state: paused; }
+@keyframes ribbon { to { transform: translate3d(-50%, 0, 0); } }
+
+/* ---------- Scroll reveals ---------- */
+.motion [data-reveal] { transition: opacity 1s var(--ease-out) var(--d, 0ms), transform 1.1s var(--ease-out) var(--d, 0ms), filter 1.1s var(--ease-out) var(--d, 0ms); }
+.motion [data-reveal]:not(.is-in) { opacity: 0; }
+.motion [data-reveal=rise]:not(.is-in) { transform: translate3d(0, 34px, 0); }
+.motion [data-reveal=slide]:not(.is-in) { transform: translate3d(-26px, 0, 0); }
+.motion [data-reveal=fade]:not(.is-in) { filter: blur(4px); }
+.motion.motion-settled [data-reveal] { opacity: 1; transform: none; filter: none; }
+
+/* The archive's emblem turns into place; the kicker's tracking opens like a fan. */
+.motion .winners-head > :first-child:not(.is-in) { transform: rotate(-25deg) scale(.6); }
+.motion .winners-kicker { transition: opacity 1s var(--ease-out) var(--d), letter-spacing 1.6s var(--ease-out) var(--d), transform 1s var(--ease-out) var(--d); }
+.motion .winners-kicker:not(.is-in) { letter-spacing: .6em; }
+
+/* The in-focus queen catches the light. */
+.motion .winners-gallery [data-in-focus] .past-queen-media { position: relative; overflow: hidden; }
+.motion .winners-gallery [data-in-focus] .past-queen-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 40%, #fff6e833 50%, transparent 60%) -100% 0 / 250% 100% no-repeat;
+  animation: sheen 5.5s var(--ease-silk) .3s infinite;
+}
+
+/* Dates: gold rule draws under each, day numerals count up, and a live day count. */
+.motion .date-strip__item { position: relative; }
+.motion .date-strip__item::after {
+  content: ""; position: absolute; left: 0; bottom: 6px; width: 3.2rem; height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+  transform-origin: 0; transform: scaleX(0); transition: transform 1.4s var(--ease-out) calc(var(--d) + .3s);
+}
+@media (min-width: 760px) { .motion .date-strip__item + .date-strip__item::after { left: clamp(16px, 3vw, 36px); } }
+.motion .date-strip__item.is-in::after { transform: scaleX(1); }
+.date-strip__countdown {
+  grid-column: 2; justify-self: start; display: inline-flex; align-items: center; gap: .45rem;
+  margin-top: .35rem; padding: .22rem .7rem .22rem .55rem; border-radius: 999px;
+  border: 1px solid #f4c6ab45; background: #fff5ef0d;
+  font: 600 .72rem/1.4 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #f6dcc4;
+}
+.date-strip__countdown b { font: 500 1rem/1 var(--serif); letter-spacing: 0; color: var(--gold-hi); }
+.date-strip__countdown i { width: 6px; height: 6px; border-radius: 50%; background: #ffd8a8; box-shadow: 0 0 0 0 #ffd8a8aa; animation: pulse 2.2s ease-out infinite; }
+@keyframes pulse { 70% { box-shadow: 0 0 0 7px #ffd8a800; } 100% { box-shadow: 0 0 0 0 #ffd8a800; } }
+
+/* Steps: numerals light up in sequence. */
+.motion .steps li::before { transition: color 1s var(--ease-out) calc(var(--d) + .25s), text-shadow 1s var(--ease-out) calc(var(--d) + .25s); }
+.motion .steps li.is-in::before { text-shadow: 0 0 14px #f2c99a66; }
+
+/* ---------- Magnetic, light-catching buttons ---------- */
+.motion .btn.is-magnetic, .motion .pearl.is-magnetic {
+  position: relative; overflow: hidden; isolation: isolate;
+  translate: var(--mx, 0) var(--my, 0);
+  transition: translate .35s var(--ease-out), background-color .25s, color .25s, box-shadow .35s;
+}
+.motion .is-magnetic::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(120px circle at var(--gx, 50%) var(--gy, 50%), #ffffff55, transparent 60%);
+  opacity: 0; transition: opacity .3s;
+}
+.motion .is-magnetic:hover::after { opacity: 1; }
+.motion .is-magnetic:hover { box-shadow: 0 0 0 1px #f4c59770, 0 10px 28px #1a050f80; }
+.motion .is-magnetic:active { translate: var(--mx, 0) calc(var(--my, 0) + 1px); }
+
+@media print { .motion-thread, .motion-dust, .motion-spot, .motion-ribbon { display: none !important; } }
