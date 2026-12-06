@@ -32,6 +32,7 @@ test('application-only deployment hides the wider public site and voting endpoin
     assert.equal((await call(host,path)).status,404,host+path);
     assert.equal((await call(host,path,{},{...baseEnv,QOQ_PUBLIC_VOTING_ENABLED:'yes'})).status,404,host+path);
   }
+  assert.equal(upstream.mock.callCount(),0,'hidden pages must not make upstream requests');
   for(const path of ['/','/apply/','/apply/status/','/schedule/','/privacy/','/terms/']){
     const response=await call(main,path);
     assert.equal(response.status,200,path);
@@ -41,7 +42,9 @@ test('application-only deployment hides the wider public site and voting endpoin
   for(const host of [main,vote,preview,org,judge])for(const actionName of ['order.create','order.status','public.catalog','public.results','public.peoplesChoice']){
     assert.equal((await action(host,actionName,{})).status,404,host+' '+actionName);
   }
-  assert.equal(upstream.mock.callCount(),0);
+  assert.deepEqual(upstream.mock.calls.map(({arguments:[url,options]})=>[url,JSON.parse(options.body).p_action]),
+    Array(2).fill([baseEnv.QOQ_SUPABASE_URL+'/rest/v1/rpc/qoq_operations','public.event']),
+    'only Homepage and Event Schedule may read the public edition; hidden APIs must not make requests');
   assert.equal((await call(org,'/')).status,401);
   assert.equal((await call(org,'/',{headers:owner})).status,200);
   assert.equal((await call(judge,'/')).status,401);
@@ -66,7 +69,7 @@ test('the historical archive is on the homepage and old winners links still reso
     [2017, 'Mari Jean Legaspi'], [2018, 'Ayesha Tolentino Lopez'], [2019, 'Queen Bolong'],
     [2020, 'Cassey Paculan'], [2024, 'Yeng Lavitoria'], [2025, 'RB Jean Buhain'], [2026, 'ML Tucay']
   ];
-  const home = await (await call(main, '/')).text();
+  const home = await (await call(main, '/', {}, {})).text();
   assert.match(home, /href="\/#past-winners">Past Winners<\/a>/);
   assert.match(home, /<nav class="site-nav" aria-label="Main">[^\n]*href="\/#past-winners">Past Winners<\/a>/);
   for (const host of [main, preview]) {
@@ -75,7 +78,7 @@ test('the historical archive is on the homepage and old winners links still reso
       assert.equal(redirect.status, 308);
       assert.equal(redirect.headers.get('location'), '/#past-winners');
     }
-    const response = await call(host, '/');
+    const response = await call(host, '/', {}, {});
     assert.equal(response.status, 200);
     const html = await response.text();
     assert.match(html, /<section id="past-winners" class="winners-archive"/);
@@ -223,7 +226,7 @@ test('secrets only go directly to the configured HTTPS Supabase origin for RPC a
 });
 
 test('public homepage carries the pageant share preview and staff entrance preserves branded access', async () => {
-  const home = await call(main,'/');
+  const home = await call(main,'/',{},{});
   assert.equal(home.status,200);
   const html = await home.text();
   assert.match(html, /property="og:site_name" content="Queen of Quiapo"/);

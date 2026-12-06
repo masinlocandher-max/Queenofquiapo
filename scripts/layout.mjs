@@ -5,7 +5,7 @@
 import {prismaticEmblem} from './brand-lockup.mjs';
 
 export const CONTACT_EMAIL = 'queenofquiapo@gmail.com';
-const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Schedule'], ['/alexis-custodio/', 'Alexis Custodio']];
+const NAV = [['/', 'Home'], ['/#past-winners', 'Past Winners'], ['/schedule/', 'Event Schedule'], ['/alexis-custodio/', 'Alexis Custodio']];
 
 function current(route, href) {
   if (href === '/') return route === '/';

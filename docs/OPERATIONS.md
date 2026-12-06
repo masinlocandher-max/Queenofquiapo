@@ -7,7 +7,7 @@ For the organizer and tabulation staff. Everything happens in the organizer desk
 1. **Applications tab.** Open each application, check both photographs, and mark it *Under review* → *Qualified for screening* (or *Correction requested* / *Not selected*). Add a note for anything the screening panel should know.
 2. A yellow **Possible duplicate** tag means the same email or mobile number applied twice. Open both before deciding.
 3. Use **Export CSV** for the registration desk list. The export is recorded in the audit log. Treat the file as confidential and delete it after the event.
-4. Applicants are told on their receipt to come 3:00–4:00 PM for registration. The venue still says "to be announced" on the website — publish it as an Announcement once confirmed.
+4. Applicants are told on their receipt to come 3:00–4:00 PM for registration. Once the venue is confirmed, record it in **Overview → Edition → Record confirmed details** and provide a verified map pin and arrivals note for the public Schedule.
 5. Confirmation emails are **not** sent by this system. Applicants keep their receipt (reference number + private withdrawal key) and can check at any time on `queenofquiapo.com/apply/status/` with their reference number and email.
 6. What applicants see there: *Received* → *In review* → *Please expect a message* (when you mark **Correction requested**) → *Reviewed* (for qualified, screened, approved **and** not selected alike). The page never reveals a decision: tell each applicant the result yourself.
 7. Set the application closing time under **Overview → Edition → Record confirmed details**. The form shows the deadline, and closes itself at that moment. Record the screening venue there too: it then appears on every new receipt.
@@ -25,9 +25,13 @@ For the organizer and tabulation staff. Everything happens in the organizer desk
 1. **Judging tab.** Add each judge with their email. Add the criteria; weights must total 100%.
    Under **Judge sign-in**, press *Issue code* for each judge and give them the code privately (in person, or a direct message — never a group chat). Judges sign in at `judge.queenofquiapo.com` with their email and the code; no ChatGPT account is needed. A code is shown once. *Reset code* if one is lost or shared; the old code and any session using it stop working immediately. Each judge should use one sign-in method throughout: the first account a judge scores with is bound to their ballot.
 2. **Rehearse.** Ask every judge to open `judge.queenofquiapo.com` on the device they will use and sign in. Judges can open the page early: it checks every 20 seconds and shows the scorecard by itself when you open judging. Do this on the venue's internet.
-3. **Overview → Edition → Record confirmed details** for the coronation venue and start time once confirmed, then publish an Announcement so visitors see them.
+3. Record the coronation venue and start time once confirmed in **Overview → Edition → Record confirmed details**. Homepage, Event Schedule and calendar downloads use that same organizer edition record. When no start time is recorded, the download remains a date-only hold. Share an Announcement as an additional reminder when useful.
 3. Check **Overview → Event readiness**. Every line is read from live records.
 4. Print the paper ballots below as a fallback.
+
+### Map pins, arrival directions and footwear
+
+Keep unconfirmed instructions marked **To be announced**. Once organizers approve a venue, provide its verified map pin and practical arrival directions with the exact venue label recorded in the organizer desk. Put these in the corresponding `arrival` entry in `config/edition.json` as `venue`, `mapUrl` (HTTPS) and `directions`; the site will show them only when the recorded venue matches. Record approved footwear wording in `screening.attire.footwear` in the same file. Direct candidates to the Screening Guide so there is only one footwear instruction to update.
 
 ## During judging
 

@@ -28,7 +28,9 @@
 
     /* ---------- Gold scroll thread + header that settles on scroll ---------- */
     const thread = make('div', 'motion-thread', body);
-    let queued = false;
+    let queued = false, lastY = scrollY, travel = 0;
+    // Phones: the stacked header hides while reading down and returns on any upward scroll.
+    const compact = matchMedia('(max-width: 759px)');
     const onScroll = () => {
       if (queued) return;
       queued = true;
@@ -37,6 +39,13 @@
         const max = root.scrollHeight - innerHeight;
         thread.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0).toFixed(4) + ')';
         header?.classList.toggle('is-scrolled', scrollY > 24);
+        if (header && compact.matches) {
+          const dy = scrollY - lastY;
+          travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
+          if (scrollY < header.offsetHeight + 20 || travel < -12) header.classList.remove('is-tucked');
+          else if (travel > 24 && !header.contains(document.activeElement)) header.classList.add('is-tucked');
+        } else header?.classList.remove('is-tucked');
+        lastY = scrollY;
         if (hero) {
           const y = clamp(scrollY / hero.offsetHeight, 0, 1);
           hero.style.setProperty('--hero-scroll', y.toFixed(3));

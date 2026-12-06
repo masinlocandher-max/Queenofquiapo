@@ -5,7 +5,20 @@
   "timezone": "Asia/Manila",
   "organizer": "FMB&CO",
   "location": "Barangay 306, Quiapo, Manila",
-  "screening": {"date": "2027-01-04", "start": "15:00", "end": "21:00", "venue": null},
-  "coronation": {"date": "2027-01-06", "start": null, "venue": null},
+  "screening": {
+    "date": "2027-01-04", "start": "15:00", "end": "21:00", "venue": null, "arrival": null,
+    "programme": [
+      {"start": "15:00", "end": "16:00", "label": "Registration"},
+      {"start": "16:00", "end": "20:00", "label": "Screening proper"},
+      {"start": "20:00", "end": "21:00", "label": "Announcement of official candidates"}
+    ],
+    "attire": {
+      "dress": "Wear a maroon cocktail dress.",
+      "makeup": "Keep your makeup light and natural.",
+      "hair": "Style your hair in a slicked-back ponytail.",
+      "footwear": null
+    }
+  },
+  "coronation": {"date": "2027-01-06", "start": null, "venue": null, "arrival": null},
   "pointsRate": {"pesos": 100, "points": 1000}
 }

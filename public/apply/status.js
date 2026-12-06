@@ -25,23 +25,73 @@
   const tidyReference = text => text.trim().toUpperCase().replace(/\s+/g, '');
   const show = (node, message) => { node.textContent = message; node.hidden = !message; if (message) node.focus(); };
 
+  const statusSubmit = $('status-submit'), referenceField = statusForm.elements.reference;
+  const emailField = statusForm.elements.email, statusProgress = $('status-progress');
+  const statusError = $('status-error'), statusResult = $('status-result');
+  let statusRequest = null;
+  function clearStatus(request) {
+    if (statusRequest !== request) return;
+    statusRequest = null;
+    statusSubmit.removeAttribute('aria-disabled');
+    statusProgress.textContent = '';
+  }
+  statusForm.addEventListener('input', () => {
+    referenceField.setCustomValidity('');
+    show(statusError, '');
+    statusResult.hidden = true;
+    if (statusRequest) {
+      statusRequest.abort();
+      clearStatus(statusRequest);
+    }
+  });
+
   statusForm.addEventListener('submit', async event => {
     event.preventDefault();
-    show($('status-error'), ''); $('status-result').hidden = true;
+    if (statusRequest) return;
+    show(statusError, '');
+    statusResult.hidden = true;
+    const reference = referenceField.value.trim();
+    const email = emailField.value.trim();
+    // Keep the hyphen and all 16 hex digits intact. Ignore outer whitespace and ASCII case only.
+    referenceField.setCustomValidity(referenceField.value && !/^QOQ-[A-F0-9]{16}$/i.test(reference)
+      ? 'Enter the full reference from your receipt, including QOQ-.' : '');
     if (!statusForm.reportValidity()) return;
-    $('status-submit').disabled = true;
+    const canonicalReference = reference.toUpperCase();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    statusRequest = controller;
+    statusSubmit.setAttribute('aria-disabled', 'true');
+    statusProgress.textContent = 'Checking application status…';
     try {
-      const response = await fetch('/api/applications/status', {method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({reference: tidyReference(statusForm.reference.value), email: statusForm.email.value.trim()})});
+      const response = await fetch('/api/applications/status', {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
+        headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({reference: canonicalReference, email})
+      });
+      if (statusRequest !== controller) return;
+      if (response.status === 404) throw Error('No application matches that reference number and email address. Check both and try again.');
+      if (response.status === 429) throw Error('Too many status checks. Wait a few minutes and try again.');
       const data = await response.json().catch(() => null);
-      if (!response.ok || !data?.stage) throw Error(typeof data?.error === 'string' ? data.error : 'Please try again in a moment.');
-      const [title, body] = stages[data.stage] || stages.received;
-      $('result-ref').textContent = 'REFERENCE ' + data.reference; $('result-title').textContent = title; $('result-body').textContent = body;
-      $('result-time').textContent = data.submittedAt ? 'Received ' + when(data.submittedAt) + ' (Philippine time).' : '';
-      $('status-result').hidden = false; $('result-title').focus();
+      if (statusRequest !== controller) return;
+      if (!response.ok || data?.reference !== canonicalReference || !Object.hasOwn(stages, data.stage)) {
+        throw Error('We can’t check your status right now. Please try again in a moment.');
+      }
+      const [title, body] = stages[data.stage];
+      $('result-ref').textContent = 'REFERENCE ' + canonicalReference;
+      $('result-title').textContent = title;
+      $('result-body').textContent = body;
+      $('result-time').textContent = Number.isFinite(Date.parse(data.submittedAt))
+        ? 'Received ' + when(data.submittedAt) + ' (Philippine time).' : '';
+      statusResult.hidden = false;
+      $('result-title').focus();
     } catch (failure) {
-      show($('status-error'), failure instanceof TypeError ? 'No connection. Check your internet and try again.' : failure.message);
-    } finally { $('status-submit').disabled = false; }
+      if (statusRequest === controller) show(statusError, failure.name === 'AbortError'
+        ? 'This check took too long. Please try again.'
+        : failure instanceof TypeError ? 'No connection. Check your internet and try again.' : failure.message);
+    } finally {
+      clearTimeout(timeout);
+      clearStatus(controller);
+    }
   });
 
   withdrawForm.addEventListener('submit', async event => {
