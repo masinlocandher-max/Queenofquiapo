@@ -186,3 +186,6 @@
 .motion .is-magnetic:active { translate: var(--mx, 0) calc(var(--my, 0) + 1px); }
 
 @media print { .motion-thread, .motion-dust, .motion-spot, .motion-ribbon { display: none !important; } }
+
+/* The application action arrives only when intake is confirmed open; let it enter, not pop. */
+.motion .home-apply { animation: rise .8s var(--ease-out) both; }
