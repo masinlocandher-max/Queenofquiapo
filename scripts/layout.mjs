@@ -13,8 +13,32 @@ function current(route, href) {
 }
 const links = route => NAV.map(([href, label]) => `<a href="${href}"${current(route, href) ? ' aria-current="page"' : ''}>${label}</a>`).join('');
 
+// The managing agency's banner. Set AGENCY.url to its website (https://…) or a mailto: address to turn
+// the offer into a link; while it is null the banner carries the message without inventing a contact.
+export const AGENCY = {
+  name: 'FMB&CO Senz Strategic Communication and Digital Solutions',
+  url: null
+};
+const esc = text => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+function agencyBanner() {
+  const offer = AGENCY.url
+    ? `<a class="agency-banner__cta" href="${esc(AGENCY.url)}"${/^https?:/.test(AGENCY.url) ? ' target="_blank" rel="noopener"' : ''}>Talk to FMB&amp;CO</a>`
+    : '';
+  const items = [
+    `<span>This website is managed by <strong>${esc(AGENCY.name)}</strong></span>`,
+    `<span>Need a website like this? <em>Websites, digital tools and strategic communication</em> for pageants, events and brands</span>`,
+    `<span>Online applications · judging and tabulation · voting · official announcements, built in one platform</span>`
+  ];
+  const run = items.join('<i aria-hidden="true"></i>') + '<i aria-hidden="true"></i>';
+  return `<aside class="agency-banner" aria-label="About this website" data-agency-banner>
+  <div class="agency-banner__viewport"><div class="agency-banner__track"><div class="agency-banner__run">${run}</div><div class="agency-banner__run" aria-hidden="true">${run}</div></div></div>
+  ${offer}<button class="agency-banner__pause" type="button" aria-pressed="false" data-agency-pause aria-label="Pause the moving banner"><svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true" focusable="false"><path d="M5 3.5v9M11 3.5v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+</aside>`;
+}
+
 export function header(route) {
   return `<a class="skip" href="#content">Skip to content</a>
+${agencyBanner()}
 <header class="site-header"><div class="site-header__inner">
   <a class="brand" href="/" aria-label="Queen of Quiapo, home">${prismaticEmblem('header')}<span class="brand__name">Queen of Quiapo<small>Formerly Miss Gay Quiapo</small></span></a>
   <nav class="site-nav" aria-label="Main">${links(route)}</nav>
@@ -38,6 +62,6 @@ export function applyLayout(route, html) {
   if (!html.includes('</head>')) throw Error(route + ' has no </head> for the motion layer');
   // The motion layer loads in <head> so the first paint already knows whether motion is on.
   return html
-    .replace('</head>', '  <link rel="stylesheet" href="/motion.css">\n  <script src="/motion.js"></script>\n</head>')
+    .replace('</head>', '  <link rel="stylesheet" href="/motion.css">\n  <link rel="stylesheet" href="/agency-banner.css">\n  <script src="/motion.js"></script>\n  <script defer src="/agency-banner.js"></script>\n</head>')
     .replace('<!-- site:header -->', header(route)).replace('<!-- site:footer -->', footer(route));
 }
